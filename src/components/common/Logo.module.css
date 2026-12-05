@@ -1,0 +1,56 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.sm .icon {
+  width: 34px;
+  height: 34px;
+}
+
+.md .icon {
+  width: 42px;
+  height: 42px;
+}
+
+.lg .icon {
+  width: 54px;
+  height: 54px;
+}
+
+.textWrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.wordmark {
+  font-weight: 900;
+  color: var(--color-text);
+  letter-spacing: -0.3px;
+}
+
+.sm .wordmark {
+  font-size: 1.2rem;
+}
+
+.md .wordmark {
+  font-size: 1.45rem;
+}
+
+.lg .wordmark {
+  font-size: 1.8rem;
+}
+
+.tagline {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-primary-hover);
+  margin-top: 2px;
+}

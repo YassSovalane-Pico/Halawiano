@@ -1,0 +1,96 @@
+'use client';
+
+import Logo from '@/components/common/Logo';
+import { ORDER_STATUS_MAP, formatDate, formatPrice } from '@/lib/constants';
+import styles from './InvoiceModal.module.css';
+
+export default function InvoiceModal({ order, onClose }) {
+  if (!order) return null;
+
+  const statusInfo = ORDER_STATUS_MAP[order.status] || {
+    label: order.status,
+    badgeClass: 'badge-pink',
+  };
+
+  return (
+    <div className={styles.backdrop} role="dialog" aria-modal="true">
+      <div className={`card ${styles.modal}`}>
+        <div className={`${styles.topActions} no-print`}>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn btn-primary"
+          >
+            طباعة الفاتورة 🖨️
+          </button>
+          <button type="button" onClick={onClose} className="btn btn-outline">
+            إغلاق
+          </button>
+        </div>
+
+        <div className={styles.invoiceBody}>
+          <div className={styles.invoiceHeader}>
+            <Logo size="md" showTagline />
+            <div className={styles.meta}>
+              <strong>فاتورة طلب #{order.orderNumber}</strong>
+              <span>{formatDate(order.createdAt)}</span>
+              <span className={`badge ${statusInfo.badgeClass}`}>
+                {statusInfo.label}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.customerBox}>
+            <div>
+              <strong>العميل:</strong> {order.userId?.fullName || 'عميل'}
+            </div>
+            <div>
+              <strong>الموبايل:</strong> {order.phone}
+            </div>
+            <div>
+              <strong>العنوان:</strong> {order.deliveryAddress}
+            </div>
+            {order.notes && (
+              <div>
+                <strong>ملاحظات:</strong> {order.notes}
+              </div>
+            )}
+          </div>
+
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>السعر</th>
+                <th>الكمية</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              {order.items.map((item, idx) => (
+                <tr key={idx}>
+                  <td>{item.name}</td>
+                  <td>{formatPrice(item.price)}</td>
+                  <td>{item.quantity}</td>
+                  <td>{formatPrice(item.price * item.quantity)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className={styles.totalBox}>
+            <div>
+              <span>طريقة الدفع:</span> <strong>الدفع عند الاستلام</strong>
+            </div>
+            <div className={styles.grandTotal}>
+              <span>الإجمالي النهائي:</span>{' '}
+              <strong>{formatPrice(order.totalAmount)}</strong>
+            </div>
+          </div>
+
+          <p className={styles.thanks}>شكراً لطلبك من حلويانو — نتمنى لك يوماً سعيداً 🍓</p>
+        </div>
+      </div>
+    </div>
+  );
+}

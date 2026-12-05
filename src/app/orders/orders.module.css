@@ -1,0 +1,167 @@
+.page {
+  padding-block: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.title {
+  font-size: 1.85rem;
+  font-weight: 900;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.successBanner {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+  border: 1px solid #a7f3d0;
+  font-weight: 700;
+}
+
+.emptyCard {
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.emptyCard p {
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+
+.ordersList {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.orderCard {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.orderTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.orderNumber {
+  font-weight: 900;
+  font-size: 1.08rem;
+  margin-left: 12px;
+}
+
+.orderDate {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.tracker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.stepDot {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.stepReached {
+  color: var(--color-primary-hover);
+}
+
+.stepReached .stepDot {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.cancelledNote {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.itemsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 10px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.itemLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.93rem;
+}
+
+.orderBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.addressText {
+  color: var(--color-text-muted);
+}
+
+.totalText strong {
+  font-size: 1.15rem;
+  color: var(--color-primary-hover);
+}
+
+@media (max-width: 720px) {
+  .tracker {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

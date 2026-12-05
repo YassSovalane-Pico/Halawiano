@@ -1,0 +1,248 @@
+/* ==========================================================================
+   Halawiano Design System — ملف الألوان والمتغيرات الأساسية
+   يمكنك تعديل أي لون أو مقاس من هنا وسيتغير في كامل الموقع تلقائياً
+   ========================================================================== */
+
+:root {
+  /* ألوان الهوية (فراولة + فانيليا + شوكولاتة) */
+  --color-primary: #ff5c8a;
+  --color-primary-hover: #e64875;
+  --color-primary-soft: #ffe5ee;
+  --color-primary-border: #ffc2d6;
+
+  --color-bg: #fff9f2;
+  --color-surface: #ffffff;
+  --color-surface-alt: #fff2e6;
+
+  --color-text: #3d2314;
+  --color-text-muted: #7a5c4d;
+  --color-border: #f0dfd1;
+
+  /* ألوان الحالات */
+  --color-success: #2ead6d;
+  --color-success-soft: #e6f7ee;
+  --color-warning: #f59e0b;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #e11d48;
+  --color-danger-soft: #ffe4e6;
+  --color-info: #3b82f6;
+  --color-info-soft: #eff6ff;
+
+  /* المسافات والحواف */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-full: 9999px;
+
+  /* الظلال */
+  --shadow-sm: 0 2px 8px rgba(61, 35, 20, 0.05);
+  --shadow-md: 0 8px 24px rgba(61, 35, 20, 0.08);
+  --shadow-lg: 0 16px 36px rgba(255, 92, 138, 0.14);
+
+  /* المقاسات */
+  --container-max: 1200px;
+  --header-height: 76px;
+  --transition: 0.2s ease;
+}
+
+/* إعادة ضبط أساسية */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-cairo), 'Cairo', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.65;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* حاوية عامة للمحتوى */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* أزرار عامة قابلة لإعادة الاستخدام */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform var(--transition), background-color var(--transition),
+    box-shadow var(--transition), border-color var(--transition);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(255, 92, 138, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #ffd4e3;
+}
+
+.btn-outline {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-danger {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+  border-color: #fecdd3;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+/* حقول الإدخال */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* البطاقات والأوسمة */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-pink {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.badge-success {
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.badge-warning {
+  background-color: var(--color-warning-soft);
+  color: #b45309;
+}
+
+.badge-danger {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.badge-info {
+  background-color: var(--color-info-soft);
+  color: #1d4ed8;
+}
+
+/* تنسيقات الطباعة للفواتير في لوحة الأدمن */
+@media print {
+  body {
+    background-color: #ffffff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
