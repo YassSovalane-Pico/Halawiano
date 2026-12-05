@@ -111,10 +111,6 @@ export default function CartPage() {
               <span>إجمالي القطع</span>
               <strong>{totalCount}</strong>
             </div>
-            <div className={styles.summaryRow}>
-              <span>آلية السداد</span>
-              <span className="badge badge-pink">نقداً عند الاستلام</span>
-            </div>
             <div className={styles.divider} />
             <div className={`${styles.summaryRow} ${styles.grandTotal}`}>
               <span>الإجمالي النهائي</span>

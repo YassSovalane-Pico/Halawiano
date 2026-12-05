@@ -38,8 +38,8 @@ export default function Footer() {
 
             <div className={styles.col}>
               <h3 className={styles.colTitle}>الخدمة</h3>
-              <Link href="/checkout">الدفع عند الاستلام</Link>
-              <Link href="/orders">التحديث الفوري</Link>
+              <Link href="/checkout">إتمام الطلب</Link>
+              <Link href="/orders">التتبع المباشر</Link>
               <Link href="/register">إنشاء حساب</Link>
             </div>
 
@@ -54,7 +54,7 @@ export default function Footer() {
 
         <div className={styles.utilityRow}>
           <span>© {new Date().getFullYear()} دار حلويانو — جميع الحقوق محفوظة</span>
-          <span>الدفع نقداً عند الاستلام • الجنيه المصري (ج.م)</span>
+          <span>الجنيه المصري (ج.م) • تحضير يومي طازج</span>
         </div>
 
         <div className={styles.disclosure}>

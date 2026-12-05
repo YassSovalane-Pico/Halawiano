@@ -34,7 +34,7 @@ export default function Navbar() {
       {/* الشريط العلوي الرفيع (36px) */}
       <div className={styles.announcementBar}>
         <div className={`container ${styles.announcementInner}`}>
-          <span>إصدار الموسم — حلويات محضرة يومياً مع الدفع نقداً عند الاستلام</span>
+          <span>إصدار الموسم — حلويات فاخرة محضرة يومياً من مطبخ الدار</span>
           <Link href="/menu" className={styles.announcementLink}>
             استعراض القائمة ←
           </Link>

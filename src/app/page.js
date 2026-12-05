@@ -51,7 +51,7 @@ export default async function HomePage() {
                 </h1>
 
                 <p className={styles.openingSupport} data-animate>
-                  اطلب أرقى التورت والحلويات الشرقية والكوكيز المحضرة يومياً من مطبخ الدار، مع تتبع فوري لمراحل التجهيز وسداد نقدي عند الاستلام.
+                  اطلب أرقى التورت والحلويات الشرقية والكوكيز المحضرة يومياً من مطبخ الدار، مع تتبع فوري لمراحل التجهيز والتوصيل.
                 </p>
 
                 <div data-animate>
@@ -130,12 +130,12 @@ export default async function HomePage() {
             <div data-animate>
               <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
                 <div className={styles.foundationArtwork}>
-                  <div className={styles.floatingChip}>الدفع عند الاستلام</div>
+                  <div className={styles.floatingChip}>مرونة كاملة في الطلب</div>
                   <div className={styles.floatingChipMuted}>حساب محفوظ</div>
                 </div>
                 <div className={styles.foundationCaption}>
-                  <strong>سداد نقدي موثوق</strong>
-                  <span>عنوان محفوظ وإتمام سريع للطلب.</span>
+                  <strong>إتمام سريع وموثوق</strong>
+                  <span>عنوان محفوظ وتجهيز فوري للطلب.</span>
                 </div>
               </Tilt3DCard>
             </div>
@@ -169,8 +169,10 @@ export default async function HomePage() {
 
             <div className={styles.metricItem}>
               <div className={styles.amberGlow} aria-hidden="true" />
-              <span className={`metallic-numeral ${styles.metricValue}`}>100%</span>
-              <span className={styles.metricLabel}>سداد نقدي آمن عند الاستلام</span>
+              <span className={`metallic-numeral ${styles.metricValue}`}>
+                {categories.length || 5}
+              </span>
+              <span className={styles.metricLabel}>أقسام متخصصة من مطبخ الدار</span>
             </div>
           </div>
         </div>
