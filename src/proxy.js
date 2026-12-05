@@ -15,7 +15,10 @@ export async function proxy(request) {
       return NextResponse.redirect(loginUrl);
     }
     if (payload.role !== 'admin') {
-      return NextResponse.redirect(new URL('/', request.url));
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('next', pathname);
+      loginUrl.searchParams.set('reason', 'admin_required');
+      return NextResponse.redirect(loginUrl);
     }
     const response = NextResponse.next();
     response.headers.set('Cache-Control', 'no-store, max-age=0');

@@ -18,6 +18,7 @@ function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
 
   const nextPath = searchParams.get('next');
+  const reason = searchParams.get('reason');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -63,6 +64,11 @@ function LoginForm() {
           <p className={styles.subtitle}>مرحباً بكم في دار حلويانو للحلويات الفاخرة</p>
         </div>
 
+        {reason === 'admin_required' && !error && (
+          <div className={styles.errorBox}>
+            هذا القسم مخصص لحساب الإدارة فقط؛ يرجى تسجيل الدخول بحساب المدير للمتابعة.
+          </div>
+        )}
         {error && <div className={styles.errorBox}>{error}</div>}
 
         <form onSubmit={handleSubmit} className={styles.form}>
