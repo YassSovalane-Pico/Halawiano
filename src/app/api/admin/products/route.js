@@ -14,6 +14,9 @@ import { logAuditEvent } from '@/lib/audit';
 
 function isValidHttpUrlOrEmpty(url) {
   if (!url) return true;
+  if (url.startsWith('/') && !url.startsWith('//') && !url.includes('..')) {
+    return true;
+  }
   try {
     const parsed = new URL(url);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
