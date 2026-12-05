@@ -52,6 +52,24 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    subtotalAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    discountLabel: {
+      type: String,
+      default: '',
+    },
+    freeGift: {
+      type: String,
+      default: '',
+    },
     deliveryAddress: {
       type: String,
       required: [true, 'عنوان التوصيل مطلوب'],
@@ -80,5 +98,12 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+orderSchema.index({ userId: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
+
+if (mongoose.models.Order && !mongoose.models.Order.schema.path('discountAmount')) {
+  delete mongoose.models.Order;
+}
 
 export default mongoose.models.Order || mongoose.model('Order', orderSchema);
