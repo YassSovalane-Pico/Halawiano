@@ -1,66 +1,213 @@
 .page {
-  padding-block: 44px 64px;
+  padding-block: 44px 72px;
   display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.coverCard {
+  position: relative;
+  padding: 36px 32px;
+}
+
+.coverGlow {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: 340px;
+  height: 240px;
+  background: radial-gradient(
+    circle,
+    rgba(205, 137, 57, 0.14) 0%,
+    rgba(174, 147, 87, 0.05) 45%,
+    transparent 75%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.coverBody {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.avatarColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatarRing {
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-gold);
+  background: radial-gradient(circle at 30% 30%, #1c1d22, #0b0c0e);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
   justify-content: center;
 }
 
-.card {
+.avatarImg {
   width: 100%;
-  max-width: 560px;
-  padding: 30px;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarInitial {
+  font-size: 2.6rem;
+  color: var(--color-gold-light);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.avatarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.removeAvatarBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.removeAvatarBtn:hover {
+  color: var(--color-danger);
+}
+
+.identityInfo {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profileName {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  line-height: 1.15;
+  color: var(--color-white);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--color-body);
+}
+
+.addressPreview {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.statCard,
+.ordersShortcut {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.statLabel {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.statNumeral {
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.ordersShortcut {
+  justify-content: center;
+  transition: border-color var(--transition);
+}
+
+.shortcutText {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-white);
+}
+
+.formsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panelCard {
+  padding: 26px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.title {
-  font-family: var(--font-serif-display);
-  font-weight: 400;
-  font-size: 1.9rem;
-}
-
-.phoneBadge {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background-color: rgba(4, 4, 6, 0.65);
-  border: 1px solid var(--color-rule);
-  font-size: 14px;
-  color: var(--color-body);
-}
-
-.phoneBadge strong {
-  color: var(--color-gold-light);
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.subHeading {
-  font-size: 16px;
+.panelTitle {
+  font-size: 18px;
   font-weight: 500;
-}
-
-.divider {
-  height: 1px;
-  background-color: var(--color-rule);
-  margin-block: 4px;
+  color: var(--color-white);
 }
 
 .successBox {
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
   background-color: var(--color-success-soft);
   color: var(--color-success);
+  border: 1px solid rgba(121, 210, 166, 0.3);
   font-weight: 500;
 }
 
 .errorBox {
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
+  border: 1px solid rgba(242, 139, 156, 0.3);
   font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .statsGrid,
+  .formsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .coverBody {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nameRow,
+  .metaRow {
+    justify-content: center;
+  }
 }

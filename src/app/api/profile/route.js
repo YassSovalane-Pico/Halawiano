@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
+import Order from '@/models/Order';
 import {
   hashPassword,
   requireUser,
@@ -14,6 +15,35 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 
+export async function GET() {
+  const { user, errorResponse } = await requireUser();
+  if (errorResponse) return errorResponse;
+
+  try {
+    await connectDB();
+    const orders = await Order.find({ userId: user._id })
+      .select('totalAmount status')
+      .lean();
+
+    const orderCount = orders.length;
+    const totalSpent = orders.reduce(
+      (sum, o) => (o.status !== 'cancelled' ? sum + Number(o.totalAmount || 0) : sum),
+      0
+    );
+
+    return NextResponse.json({
+      user: sanitizeUser(user),
+      stats: { orderCount, totalSpent },
+    });
+  } catch (error) {
+    console.error('GET /api/profile error:', error);
+    return NextResponse.json(
+      { error: 'تعذر تحميل بيانات الحساب.' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function PATCH(request) {
   const originError = verifySameOrigin(request);
   if (originError) return originError;
@@ -23,28 +53,35 @@ export async function PATCH(request) {
 
   try {
     const body = await request.json();
-    const fullName = sanitizeText(asPlainString(body.fullName), 80);
-    const defaultAddress = sanitizeText(asPlainString(body.defaultAddress), 250);
-    const currentPassword = asPlainString(body.currentPassword);
-    const newPassword = asPlainString(body.newPassword);
-
-    if (fullName.length < 2) {
-      return NextResponse.json(
-        { error: 'يجب ألا يقل الاسم عن حرفين.' },
-        { status: 400 }
-      );
-    }
-
     await connectDB();
     const dbUser = await User.findById(user._id);
     if (!dbUser) {
       return NextResponse.json({ error: 'الحساب غير موجود.' }, { status: 404 });
     }
 
-    dbUser.fullName = fullName;
-    dbUser.defaultAddress = defaultAddress;
+    if (body.fullName !== undefined) {
+      const fullName = sanitizeText(asPlainString(body.fullName), 80);
+      if (fullName.length < 2) {
+        return NextResponse.json(
+          { error: 'يجب ألا يقل الاسم عن حرفين.' },
+          { status: 400 }
+        );
+      }
+      dbUser.fullName = fullName;
+    }
 
+    if (body.defaultAddress !== undefined) {
+      dbUser.defaultAddress = sanitizeText(asPlainString(body.defaultAddress), 250);
+    }
+
+    // السماح بحذف الصورة الشخصية عند تمرير نص فارغ
+    if (body.avatar === '') {
+      dbUser.avatar = '';
+    }
+
+    const newPassword = asPlainString(body.newPassword);
     if (newPassword) {
+      const currentPassword = asPlainString(body.currentPassword);
       const passwordError = validateStrongPassword(newPassword);
       if (passwordError) {
         return NextResponse.json({ error: passwordError }, { status: 400 });
