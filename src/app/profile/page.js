@@ -308,7 +308,7 @@ export default function ProfilePage() {
             </div>
 
             <div className={styles.metaRow}>
-              <span>رقم الهاتف: {user?.phone}</span>
+              <span>رقم الهاتف: <span className="selectable">{user?.phone}</span></span>
               {user?.createdAt && (
                 <span>عضو منذ {formatDate(user.createdAt)}</span>
               )}

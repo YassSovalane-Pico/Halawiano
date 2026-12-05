@@ -31,16 +31,6 @@ export default function Navbar() {
 
   return (
     <div className={`${styles.navWrapper} no-print`}>
-      {/* الشريط العلوي الرفيع (36px) */}
-      <div className={styles.announcementBar}>
-        <div className={`container ${styles.announcementInner}`}>
-          <span>إصدار الموسم — حلويات فاخرة محضرة يومياً من مطبخ الدار</span>
-          <Link href="/menu" className={styles.announcementLink}>
-            استعراض القائمة ←
-          </Link>
-        </div>
-      </div>
-
       {/* شريط التنقل الزجاجي (Navigation Glass 64px) */}
       <header className={styles.header}>
         <div className={`container ${styles.inner}`}>

@@ -55,7 +55,6 @@
   --container-main: 1216px;
   --container-narrative: 1024px;
   --header-height: 64px;
-  --announcement-height: 36px;
 
   /* الحركات */
   --ease-action: cubic-bezier(0.4, 0, 0.2, 1);
@@ -86,6 +85,36 @@ body {
   letter-spacing: -0.02em;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+a,
+a *,
+button,
+button *,
+[role='button'],
+[role='button'] *,
+select,
+label[for],
+input[type='checkbox'] {
+  cursor: pointer;
+}
+
+.selectable,
+.selectable * {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
 }
 
 a {

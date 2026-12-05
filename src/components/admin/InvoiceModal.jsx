@@ -30,7 +30,7 @@ export default function InvoiceModal({ order, onClose }) {
           </button>
         </div>
 
-        <div className={styles.invoiceBody}>
+        <div className={`${styles.invoiceBody} selectable`}>
           <div className={styles.invoiceHeader}>
             <Logo size="md" showTagline tone="darkInk" />
             <div className={styles.meta}>

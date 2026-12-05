@@ -7,20 +7,32 @@ import styles from '../admin.module.css';
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadUsers = useCallback(async () => {
+  useEffect(() => {
+    const trimmed = search.trim();
+    // تجنب إرسال استعلام للسيرفر لحرف واحد فقط؛ اسمح بالإفراغ الفوري أو حرفين فأكثر بعد 350ms
+    if (trimmed.length === 1) return;
+
+    const delay = trimmed.length === 0 ? 0 : 350;
+    const t = setTimeout(() => setDebouncedSearch(trimmed), delay);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const loadUsers = useCallback(async (signal) => {
     setLoading(true);
     setError('');
     try {
       const params = new URLSearchParams();
-      if (search.trim()) params.set('q', search.trim());
+      if (debouncedSearch) params.set('q', debouncedSearch);
       if (statusFilter !== 'all') params.set('status', statusFilter);
 
       const res = await fetch(`/api/admin/users?${params.toString()}`, {
         cache: 'no-store',
+        signal,
       });
       const data = await res.json();
       if (!res.ok) {
@@ -28,16 +40,21 @@ export default function AdminUsersPage() {
         return;
       }
       setUsers(data.users || []);
-    } catch {
-      setError('حدث خطأ في الاتصال.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setError('حدث خطأ في الاتصال.');
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
-  }, [search, statusFilter]);
+  }, [debouncedSearch, statusFilter]);
 
   useEffect(() => {
-    const t = setTimeout(loadUsers, 200);
-    return () => clearTimeout(t);
+    const controller = new AbortController();
+    loadUsers(controller.signal);
+    return () => controller.abort();
   }, [loadUsers]);
 
   const toggleStatus = async (u) => {
@@ -145,7 +162,7 @@ export default function AdminUsersPage() {
                     <td>
                       <strong>{u.fullName}</strong>
                     </td>
-                    <td>{u.phone}</td>
+                    <td className="selectable">{u.phone}</td>
                     <td style={{ maxWidth: 220, fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
                       {u.defaultAddress || '—'}
                     </td>

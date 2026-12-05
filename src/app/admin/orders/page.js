@@ -134,14 +134,14 @@ export default function AdminOrdersPage() {
                   return (
                     <tr key={order._id}>
                       <td>
-                        <strong>{order.orderNumber}</strong>
+                        <strong className="selectable">{order.orderNumber}</strong>
                         <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
                           {formatDate(order.createdAt)}
                         </div>
                       </td>
                       <td>{order.userId?.fullName || 'عميل'}</td>
                       <td style={{ maxWidth: 230 }}>
-                        <div>{order.phone}</div>
+                        <div className="selectable">{order.phone}</div>
                         <div style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
                           {order.deliveryAddress}
                         </div>

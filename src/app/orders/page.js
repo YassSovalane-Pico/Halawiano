@@ -93,7 +93,7 @@ function OrdersContent() {
               <article key={order._id} className={`card ${styles.orderCard}`}>
                 <div className={styles.orderTop}>
                   <div>
-                    <span className={styles.orderNumber}>{order.orderNumber}</span>
+                    <span className={`${styles.orderNumber} selectable`}>{order.orderNumber}</span>
                     <span className={styles.orderDate}>{formatDate(order.createdAt)}</span>
                   </div>
                   <span className={`badge ${statusInfo.badgeClass}`}>
