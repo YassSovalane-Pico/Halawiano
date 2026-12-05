@@ -8,7 +8,6 @@ export async function proxy(request) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const payload = await verifyToken(token);
 
-  // حماية صفحات لوحة تحكم الأدمن
   if (pathname.startsWith('/admin')) {
     if (!payload) {
       const loginUrl = new URL('/login', request.url);
@@ -18,10 +17,11 @@ export async function proxy(request) {
     if (payload.role !== 'admin') {
       return NextResponse.redirect(new URL('/', request.url));
     }
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.set('Cache-Control', 'no-store, max-age=0');
+    return response;
   }
 
-  // حماية صفحات العميل التي تتطلب تسجيل دخول
   const requiresAuth = PROTECTED_CUSTOMER_PATHS.some((prefix) =>
     pathname.startsWith(prefix)
   );
@@ -31,7 +31,11 @@ export async function proxy(request) {
     return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (requiresAuth) {
+    response.headers.set('Cache-Control', 'no-store, max-age=0');
+  }
+  return response;
 }
 
 export const config = {

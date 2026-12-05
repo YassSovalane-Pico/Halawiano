@@ -3,6 +3,7 @@ import { connectDB } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import User from '@/models/User';
 import Order from '@/models/Order';
+import { escapeRegex, sanitizeText } from '@/lib/security';
 
 export async function GET(request) {
   const { errorResponse } = await requireAdmin();
@@ -11,17 +12,18 @@ export async function GET(request) {
   try {
     await connectDB();
     const { searchParams } = new URL(request.url);
-    const q = String(searchParams.get('q') || '').trim();
-    const status = String(searchParams.get('status') || '').trim();
+    const q = sanitizeText(searchParams.get('q') || '', 80);
+    const status = sanitizeText(searchParams.get('status') || '', 20);
 
     const filter = { role: 'customer' };
-    if (status && status !== 'all') {
+    if (status && ['active', 'blocked'].includes(status)) {
       filter.status = status;
     }
     if (q) {
+      const safePattern = escapeRegex(q);
       filter.$or = [
-        { fullName: { $regex: q, $options: 'i' } },
-        { phone: { $regex: q, $options: 'i' } },
+        { fullName: { $regex: safePattern, $options: 'i' } },
+        { phone: { $regex: safePattern, $options: 'i' } },
       ];
     }
 
@@ -68,7 +70,7 @@ export async function GET(request) {
   } catch (error) {
     console.error('GET /api/admin/users error:', error);
     return NextResponse.json(
-      { error: 'تعذر تحميل المستخدمين' },
+      { error: 'تعذر تحميل المستخدمين.' },
       { status: 500 }
     );
   }

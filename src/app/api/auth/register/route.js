@@ -6,42 +6,68 @@ import {
   hashPassword,
   normalizePhone,
 } from '@/lib/auth';
+import {
+  asPlainString,
+  getClientIp,
+  sanitizeText,
+  validateStrongPassword,
+  verifySameOrigin,
+} from '@/lib/security';
+import { checkRateLimit } from '@/lib/rateLimit';
+import { logAuditEvent } from '@/lib/audit';
 
 export async function POST(request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
+  const ip = getClientIp(request);
+  const rate = checkRateLimit({
+    key: `register:${ip}`,
+    limit: 6,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!rate.allowed) {
+    await logAuditEvent({
+      action: 'RATE_LIMIT_EXCEEDED',
+      targetType: 'Auth',
+      details: 'تجاوز حد محاولات إنشاء الحساب',
+      ip,
+    });
+    return rate.response;
+  }
+
   try {
     const body = await request.json();
-    const fullName = String(body.fullName || '').trim();
-    const phone = normalizePhone(body.phone);
-    const password = String(body.password || '');
-    const defaultAddress = String(body.defaultAddress || '').trim();
+    const fullName = sanitizeText(asPlainString(body.fullName), 80);
+    const phone = normalizePhone(asPlainString(body.phone));
+    const password = asPlainString(body.password);
+    const defaultAddress = sanitizeText(asPlainString(body.defaultAddress), 250);
 
     if (fullName.length < 2) {
       return NextResponse.json(
-        { error: 'يرجى إدخال الاسم بالكامل (حرفين على الأقل)' },
+        { error: 'يرجى إدخال الاسم الكامل (حرفان على الأقل).' },
         { status: 400 }
       );
     }
 
     if (!/^\+?[0-9]{8,15}$/.test(phone)) {
       return NextResponse.json(
-        { error: 'يرجى إدخال رقم موبايل صحيح' },
+        { error: 'يرجى إدخال رقم هاتف صحيح.' },
         { status: 400 }
       );
     }
 
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' },
-        { status: 400 }
-      );
+    const passwordError = validateStrongPassword(password);
+    if (passwordError) {
+      return NextResponse.json({ error: passwordError }, { status: 400 });
     }
 
     await connectDB();
 
-    const existing = await User.findOne({ phone });
+    const existing = await User.findOne({ phone }).lean();
     if (existing) {
       return NextResponse.json(
-        { error: 'رقم الموبايل مسجل بالفعل، يمكنك تسجيل الدخول مباشرة' },
+        { error: 'رقم الهاتف مسجل مسبقاً، يرجى تسجيل الدخول.' },
         { status: 409 }
       );
     }
@@ -56,11 +82,21 @@ export async function POST(request) {
       status: 'active',
     });
 
+    await logAuditEvent({
+      action: 'USER_REGISTERED',
+      actorId: user._id,
+      actorRole: 'customer',
+      targetType: 'User',
+      targetId: user._id,
+      details: `تسجيل عميل جديد: ${phone}`,
+      ip,
+    });
+
     return createSessionResponse(user, 201);
   } catch (error) {
     console.error('Register error:', error);
     return NextResponse.json(
-      { error: 'حدث خطأ أثناء إنشاء الحساب، يرجى المحاولة مرة أخرى' },
+      { error: 'تعذر إتمام التسجيل في الوقت الحالي.' },
       { status: 500 }
     );
   }

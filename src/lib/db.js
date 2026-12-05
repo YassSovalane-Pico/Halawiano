@@ -6,6 +6,9 @@ if (!MONGODB_URI) {
   throw new Error('يرجى تحديد متغير MONGODB_URI داخل ملف .env.local');
 }
 
+// تفعيل حماية Mongoose المدمجة ضد حقن استعلامات NoSQL
+mongoose.set('sanitizeFilter', true);
+
 /**
  * تخزين مؤقت للاتصال في global لتجنب فتح اتصالات متكررة أثناء التطوير (Hot Reload)
  */
