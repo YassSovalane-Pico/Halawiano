@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { connectDB } from '@/lib/db';
 import Category from '@/models/Category';
 import Product from '@/models/Product';
-import ProductCard from '@/components/store/ProductCard';
 import GsapReveal from '@/components/common/GsapReveal';
 import Tilt3DCard from '@/components/common/Tilt3DCard';
+import CakeStage3D from '@/components/store/CakeStage3D';
+import InteractiveShowcase from '@/components/store/InteractiveShowcase';
 import {
   FaqAccordion,
   OpeningSearchShell,
@@ -22,22 +23,18 @@ async function getHomeData() {
       .lean();
 
     const activeIds = categories.map((c) => c._id);
-    const [products, totalProductsCount] = await Promise.all([
-      Product.find({
-        categoryId: { $in: activeIds },
-        isAvailable: true,
-      })
-        .populate('categoryId', 'name slug')
-        .sort({ soldCount: -1, createdAt: -1 })
-        .limit(6)
-        .lean(),
-      Product.countDocuments({ isAvailable: true }),
-    ]);
+    const products = await Product.find({
+      categoryId: { $in: activeIds },
+      isAvailable: true,
+    })
+      .populate('categoryId', 'name slug')
+      .sort({ soldCount: -1, createdAt: -1 })
+      .lean();
 
     return {
       categories: JSON.parse(JSON.stringify(categories)),
       products: JSON.parse(JSON.stringify(products)),
-      totalProductsCount,
+      totalProductsCount: products.length,
     };
   } catch {
     return { categories: [], products: [], totalProductsCount: 0 };
@@ -49,55 +46,58 @@ export default async function HomePage() {
 
   return (
     <div className={styles.page}>
-      {/* 1. الافتتاحية السينمائية (900px Black Stage + Object Still-Life + Proof Rail) */}
+      {/* 1. الافتتاحية السينمائية + مسرح التورتة ثلاثي الأبعاد على اليسار */}
       <section className={styles.openingStage}>
-        {/* المشهد المظلم في الخلفية مع الإضاءة القطرية والـ Vignette */}
         <div className={styles.stageMediaLayer} aria-hidden="true">
-          <img
-            src="/images/hero-patisserie.jpg"
-            alt=""
-            className={styles.stageImage}
-          />
           <div className={styles.lightWedgeOne} />
           <div className={styles.lightWedgeTwo} />
-          <div className={styles.stageVignette} />
+          <div className={styles.cakeAmbientHalo} />
           <div className={styles.stageBottomFade} />
         </div>
 
         <div className={`container ${styles.openingContainer}`}>
-          <GsapReveal mode="mount" stagger={0.08}>
-            <div className={styles.openingCopy}>
-              <span className={styles.reviewBadge} data-animate>
-                دار حلويانو • تحضير يومي طازج
-              </span>
+          <div className={styles.openingSplit}>
+            <GsapReveal mode="mount" stagger={0.08}>
+              <div className={styles.openingCopy}>
+                <span className={styles.reviewBadge} data-animate>
+                  دار حلويانو • تحضير يومي طازج
+                </span>
 
-              <h1 className={`serif-display ${styles.openingHeadline}`} data-animate>
-                حلويات فاخرة{' '}
-                <span className="serif-italic">بلا تنازلات</span>
-              </h1>
+                <h1 className={`serif-display ${styles.openingHeadline}`} data-animate>
+                  حلويات فاخرة{' '}
+                  <span className="serif-italic">بلا تنازلات</span>
+                </h1>
 
-              <p className={styles.openingSupport} data-animate>
-                اطلب أرقى التورت والحلويات الشرقية والكوكيز المحضرة يومياً من مطبخ الدار، مع تتبع فوري لمراحل التجهيز وسداد نقدي عند الاستلام.
-              </p>
+                <p className={styles.openingSupport} data-animate>
+                  اطلب أرقى التورت والحلويات الشرقية والكوكيز المحضرة يومياً من مطبخ الدار، مع تتبع فوري لمراحل التجهيز وسداد نقدي عند الاستلام.
+                </p>
 
-              <div data-animate>
-                <OpeningSearchShell />
+                <div data-animate>
+                  <OpeningSearchShell />
+                </div>
               </div>
-            </div>
-          </GsapReveal>
+            </GsapReveal>
 
-          {/* شريط الأقسام السفلي أحادي اللون في نهاية الشاشة الأولى */}
+            {/* المساحة اليسرى: مجسم تورتة الشوكولاتة ثلاثية الأبعاد على ستاند فاخر */}
+            <div className={styles.opening3DColumn}>
+              <CakeStage3D />
+            </div>
+          </div>
+
+          {/* شريط الأقسام التفاعلي السريع في نهاية الشاشة الأولى */}
           {categories.length > 0 && (
             <div className={styles.openingProofStrip}>
-              <span className={styles.proofLabel}>أقسام الدار المعتمدة</span>
-              <div className={styles.proofLinks}>
+              <span className={styles.proofLabel}>أقسام الدار المعتمدة — اختر للتصفح</span>
+              <div className={styles.heroCategoryRail}>
                 {categories.map((cat) => (
                   <Link
                     key={cat._id}
                     href={`/menu?category=${encodeURIComponent(cat.slug)}`}
-                    className={styles.proofChip}
+                    className={styles.heroCatPill}
                   >
-                    {cat.name}
+                    <span className={styles.heroCatDot} aria-hidden="true" />
+                    <span>{cat.name}</span>
+                    <span className={styles.heroCatArrow} aria-hidden="true">←</span>
                   </Link>
                 ))}
               </div>
@@ -106,7 +106,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. فصل تحريري + شبكة خزائن العرض الليلية (Display-Case Mosaic) */}
+      {/* 2. فصل تحريري + عرض تفاعلي للأقسام وخزائن المنتجات */}
       <section className={`container ${styles.chapterSection}`}>
         <GsapReveal stagger={0.08}>
           <div className={styles.chapterLead}>
@@ -114,31 +114,12 @@ export default async function HomePage() {
               تشكيلة صيغت <span className="serif-italic">بدقة</span> تليق بضيوفكم
             </h2>
             <p className={styles.chapterSupport} data-animate>
-              توازن دقيق بين المذاق الغني والتقديم الراقي، من تورت الجاناش البلجيكي والكنافة بالمانجو إلى الكوكيز المخبوزة طازجاً.
+              انتقل بين أقسام الدار مباشرة لاستكشاف تورت الجاناش البلجيكي والكنافة بالمانجو والكوكيز المخبوزة طازجاً.
             </p>
           </div>
         </GsapReveal>
 
-        {products.length === 0 ? (
-          <div className="display-case" style={{ padding: 48, textAlign: 'center' }}>
-            <div className="masked-rim" aria-hidden="true" />
-            <p style={{ color: 'var(--color-body)' }}>لا توجد أصناف متاحة حالياً.</p>
-          </div>
-        ) : (
-          <GsapReveal className={styles.capabilityGrid} stagger={0.08}>
-            {products.map((item) => (
-              <div key={item._id} data-animate>
-                <ProductCard product={item} />
-              </div>
-            ))}
-          </GsapReveal>
-        )}
-
-        <div className={styles.centerActionWrap}>
-          <Link href="/menu" className="btn btn-outline">
-            استعراض القائمة الكاملة ←
-          </Link>
-        </div>
+        <InteractiveShowcase categories={categories} products={products} />
       </section>
 
       {/* 3. فصل الأنظمة والمكونات (Foundation Split Mosaic) */}
@@ -187,7 +168,7 @@ export default async function HomePage() {
         </GsapReveal>
       </section>
 
-      {/* 4. الاقتباس التحريري وشريط الأرقام الذهبية المعدنية (Metallic Numerical Proof) */}
+      {/* 4. الاقتباس التحريري وشريط الأرقام الذهبية المعدنية */}
       <section className={styles.quoteSection}>
         <div className="container">
           <GsapReveal stagger={0.08}>
@@ -226,7 +207,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. قسم الأسئلة الشائعة المقسم (Objection Split) */}
+      {/* 5. قسم الأسئلة الشائعة المقسم */}
       <section className={`container ${styles.faqSection}`}>
         <div className={styles.faqSplit}>
           <div className={styles.faqIntro}>
@@ -241,7 +222,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. قسم التحويل الختامي الدافئ (Warm Grain Horizon) */}
+      {/* 6. قسم التحويل الختامي الدافئ */}
       <section className={styles.warmHorizon}>
         <div className={styles.grainOverlay} aria-hidden="true" />
         <div className={`container ${styles.warmContent}`}>

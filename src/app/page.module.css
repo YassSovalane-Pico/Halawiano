@@ -12,7 +12,7 @@
 }
 
 /* ==========================================================================
-   1. الافتتاحية السينمائية (Cinematic Opening 900px)
+   1. الافتتاحية السينمائية + مسرح 3D
    ========================================================================== */
 .openingStage {
   position: relative;
@@ -30,21 +30,10 @@
   z-index: 0;
 }
 
-.stageImage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
-  opacity: 0.78;
-}
-
-/* حزم الضوء القطرية الشفافة */
 .lightWedgeOne,
 .lightWedgeTwo {
   position: absolute;
-  width: 48vw;
+  width: 44vw;
   height: 120%;
   top: -15%;
   background: linear-gradient(
@@ -52,37 +41,40 @@
     rgba(255, 255, 255, 0.08) 0%,
     rgba(255, 255, 255, 0) 75%
   );
-  filter: blur(48px);
+  filter: blur(52px);
 }
 
 .lightWedgeOne {
-  left: 12%;
-  transform: rotate(-22deg);
+  left: 8%;
+  transform: rotate(-20deg);
 }
 
 .lightWedgeTwo {
-  left: 28%;
-  transform: rotate(-14deg);
-  opacity: 0.6;
+  left: 24%;
+  transform: rotate(-12deg);
+  opacity: 0.65;
 }
 
-/* تظليل محيطي (Vignette) يترك منطقة النص اليمنى في عمق أسود مقروء */
-.stageVignette {
+.cakeAmbientHalo {
   position: absolute;
-  inset: 0;
+  left: 14%;
+  top: 26%;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
   background: radial-gradient(
-      ellipse at 25% 58%,
-      rgba(4, 4, 6, 0.1) 0%,
-      rgba(4, 4, 6, 0.75) 55%,
-      #040406 88%
-    ),
-    linear-gradient(270deg, #040406 28%, rgba(4, 4, 6, 0.72) 55%, rgba(4, 4, 6, 0.15) 100%);
+    circle,
+    rgba(205, 137, 57, 0.16) 0%,
+    rgba(174, 147, 87, 0.07) 42%,
+    rgba(4, 4, 6, 0) 72%
+  );
+  filter: blur(36px);
 }
 
 .stageBottomFade {
   position: absolute;
   inset: auto 0 0 0;
-  height: 200px;
+  height: 160px;
   background: linear-gradient(180deg, rgba(4, 4, 6, 0) 0%, #040406 100%);
 }
 
@@ -92,17 +84,32 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: 112px;
-  padding-bottom: 42px;
+  padding-top: 64px;
+  padding-bottom: 36px;
   min-height: 820px;
 }
 
+.openingSplit {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 24px;
+  flex: 1;
+}
+
 .openingCopy {
-  max-width: 540px;
+  max-width: 520px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
+}
+
+.opening3DColumn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
 }
 
 .reviewBadge {
@@ -118,7 +125,7 @@
 }
 
 .openingHeadline {
-  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-size: clamp(2.4rem, 4.8vw, 4rem);
   line-height: 1.05;
   color: var(--color-white);
 }
@@ -132,7 +139,6 @@
   max-width: 440px;
 }
 
-/* شريط البحث المدمج (400×48px rounded-10px + زر أبيض 40px radius 6px) */
 .openingShell {
   width: 100%;
   max-width: 400px;
@@ -173,41 +179,70 @@
   flex-shrink: 0;
 }
 
-/* شريط إثبات الأقسام السفلي */
+/* شريط الأقسام التفاعلي في أسفل الافتتاحية */
 .openingProofStrip {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 32px;
+  padding-top: 24px;
 }
 
 .proofLabel {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-subtle);
 }
 
-.proofLinks {
+.heroCategoryRail {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 10px;
 }
 
-.proofChip {
-  font-size: 15px;
+.heroCatPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: linear-gradient(201deg, rgba(18, 19, 23, 0.92), rgba(11, 12, 14, 0.95));
+  border: 1px solid var(--color-edge);
+  color: var(--color-label);
+  font-size: 14px;
   font-weight: 500;
-  color: var(--color-muted);
-  transition: color var(--transition);
+  transition: transform 0.2s var(--ease-action), border-color 0.2s var(--ease-action),
+    color 0.2s var(--ease-action), box-shadow 0.2s var(--ease-action);
 }
 
-.proofChip:hover {
+.heroCatPill:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-copper);
   color: var(--color-white);
+  box-shadow: 0 8px 24px rgba(204, 145, 102, 0.14);
+}
+
+.heroCatDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--color-gold);
+}
+
+.heroCatArrow {
+  font-size: 12px;
+  color: var(--color-muted);
+  transition: transform 0.2s var(--ease-action), color 0.2s var(--ease-action);
+}
+
+.heroCatPill:hover .heroCatArrow {
+  transform: translateX(-3px);
+  color: var(--color-copper);
 }
 
 /* ==========================================================================
-   2. الفصول التحريرية وخزائن العرض (Display-Case Mosaic)
+   2. الفصول التحريرية والأقسام التفاعلية
    ========================================================================== */
 .chapterSection {
-  padding-top: 176px;
+  padding-top: 150px;
 }
 
 .chapterSectionCompact {
@@ -219,7 +254,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-bottom: 48px;
+  margin-bottom: 40px;
 }
 
 .chapterHeading {
@@ -246,6 +281,71 @@
   color: var(--color-body);
 }
 
+/* بطاقات التبويب التفاعلية للأقسام */
+.interactiveTabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.tabCard {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: linear-gradient(201deg, var(--color-panel) 13.96%, var(--color-panel-deep));
+  border: 1px solid var(--color-edge);
+  color: var(--color-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-action), color 0.2s var(--ease-action),
+    transform 0.2s var(--ease-action), background-color 0.2s var(--ease-action);
+}
+
+.tabCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-muted);
+  color: var(--color-white);
+}
+
+.tabCardActive {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-black);
+}
+
+.tabCardActive:hover {
+  color: var(--color-black);
+  border-color: var(--color-white);
+}
+
+.tabTitle {
+  font-weight: 500;
+}
+
+.tabCount {
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-gold-light);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tabCardActive .tabCount {
+  background-color: var(--color-rule);
+  color: var(--color-white);
+}
+
 .capabilityGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -259,7 +359,7 @@
 }
 
 /* ==========================================================================
-   3. شبكة المزايا المصغرة (Foundation Grid 12px gap)
+   3. شبكة المزايا المصغرة
    ========================================================================== */
 .foundationGrid {
   display: grid;
@@ -398,7 +498,7 @@
 }
 
 /* ==========================================================================
-   5. الأسئلة الشائعة المقسمة (FAQ Split)
+   5. الأسئلة الشائعة المقسمة
    ========================================================================== */
 .faqSection {
   padding-block: 160px;
@@ -473,7 +573,7 @@
 }
 
 /* ==========================================================================
-   6. الأفق الدافئ الختامي (Warm Grain Horizon)
+   6. الأفق الدافئ الختامي
    ========================================================================== */
 .warmHorizon {
   position: relative;
@@ -519,7 +619,6 @@
   color: var(--color-body);
 }
 
-/* حاوية Pill الختامية (520×60px + زر أبيض 48px) */
 .emailPill {
   margin-top: 32px;
   width: 100%;
@@ -557,6 +656,10 @@
 }
 
 @media (max-width: 1024px) {
+  .openingSplit {
+    grid-template-columns: 1fr;
+  }
+
   .capabilityGrid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -570,20 +673,22 @@
 @media (max-width: 768px) {
   .openingStage,
   .openingContainer {
-    min-height: 680px;
+    min-height: auto;
   }
 
   .openingContainer {
-    padding-top: 64px;
+    padding-top: 44px;
   }
 
-  .stageImage {
-    object-position: center bottom;
-    opacity: 0.48;
+  .cakeAmbientHalo {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 280px;
   }
 
   .chapterSection {
-    padding-top: 112px;
+    padding-top: 96px;
   }
 
   .chapterSectionCompact {
