@@ -33,7 +33,7 @@ function LoginForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'تعذر تسجيل الدخول');
+        setError(data.error || 'تعذر تسجيل الدخول.');
         return;
       }
 
@@ -48,7 +48,7 @@ function LoginForm() {
       }
       router.refresh();
     } catch {
-      setError('حدث خطأ في الاتصال بالخادم');
+      setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
       setSubmitting(false);
     }
@@ -58,9 +58,9 @@ function LoginForm() {
     <div className={`container ${styles.wrapper}`}>
       <div className={`card ${styles.authCard}`}>
         <div className={styles.header}>
-          <Logo size="md" />
+          <Logo size="md" showTagline tone="darkInk" />
           <h1 className={styles.title}>تسجيل الدخول</h1>
-          <p className={styles.subtitle}>أهلاً بك من جديد في حلويانو</p>
+          <p className={styles.subtitle}>مرحباً بكم في دار حلويانو للحلويات الفاخرة</p>
         </div>
 
         {error && <div className={styles.errorBox}>{error}</div>}
@@ -68,7 +68,7 @@ function LoginForm() {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="field-group">
             <label htmlFor="phone" className="field-label">
-              رقم الموبايل
+              رقم الهاتف
             </label>
             <input
               id="phone"
@@ -101,17 +101,17 @@ function LoginForm() {
             disabled={submitting}
             className={`btn btn-primary ${styles.submitBtn}`}
           >
-            {submitting ? 'جاري الدخول...' : 'دخول'}
+            {submitting ? 'جاري التحقق...' : 'دخول إلى الحساب'}
           </button>
         </form>
 
         <p className={styles.switchText}>
-          معندكش حساب لسه؟{' '}
+          ليس لديكم حساب بعد؟{' '}
           <Link
             href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : '/register'}
             className={styles.switchLink}
           >
-            أنشئ حساب جديد
+            إنشاء حساب جديد
           </Link>
         </p>
       </div>

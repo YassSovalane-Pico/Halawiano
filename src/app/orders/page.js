@@ -9,6 +9,7 @@ import {
   formatDate,
   formatPrice,
 } from '@/lib/constants';
+import { PackageIcon } from '@/components/common/Icons';
 import styles from './orders.module.css';
 
 function OrdersContent() {
@@ -28,7 +29,7 @@ function OrdersContent() {
         setLastUpdated(new Date());
       }
     } catch {
-      // تجاهل أخطاء الشبكة المؤقتة أثناء التحديث التلقائي
+      // تجاهل الأخطاء المؤقتة أثناء التحديث التلقائي
     } finally {
       setLoading(false);
     }
@@ -36,7 +37,6 @@ function OrdersContent() {
 
   useEffect(() => {
     fetchOrders();
-    // تحديث تلقائي لحالة الطلبات كل 15 ثانية
     const intervalId = setInterval(fetchOrders, 15000);
     return () => clearInterval(intervalId);
   }, [fetchOrders]);
@@ -45,9 +45,9 @@ function OrdersContent() {
     <div className={`container ${styles.page}`}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>طلباتي 📦</h1>
+          <h1 className={styles.title}>متابعة الطلبات</h1>
           <p className={styles.subtitle}>
-            يتم تحديث حالة طلباتك تلقائياً كل 15 ثانية
+            يتم تحديث حالة طلباتكم تلقائياً كل 15 ثانية
             {lastUpdated ? ` • آخر تحديث: ${lastUpdated.toLocaleTimeString('ar-EG')}` : ''}
           </p>
         </div>
@@ -58,21 +58,23 @@ function OrdersContent() {
 
       {placedOrder && (
         <div className={styles.successBanner}>
-          تم استلام طلبك بنجاح برقم <strong>{placedOrder}</strong>! يمكنك متابعة حالته من هنا لحظة بلحظة.
+          تم استلام طلبكم بنجاح برقم <strong>{placedOrder}</strong>، ويمكنكم متابعة حالته من هذه الصفحة أولاً بأول.
         </div>
       )}
 
       {loading ? (
         <div className="card" style={{ padding: 40, textAlign: 'center' }}>
-          جاري تحميل طلباتك...
+          جاري تحميل الطلبات...
         </div>
       ) : orders.length === 0 ? (
         <div className={`card ${styles.emptyCard}`}>
-          <div style={{ fontSize: '3.5rem' }}>🍩</div>
-          <h2>مفيش طلبات سابقة لسه</h2>
-          <p>اطلب أول طلب ليك من منيو حلويانو واستمتع بأطعم الحلويات!</p>
+          <div style={{ color: 'var(--color-plum-rich)' }}>
+            <PackageIcon size={52} />
+          </div>
+          <h2>لا توجد طلبات مسجلة حتى الآن</h2>
+          <p>يمكنكم استعراض قائمة الحلويات وتقديم أول طلب لكم.</p>
           <Link href="/menu" className="btn btn-primary">
-            تصفح المنيو
+            استعراض القائمة
           </Link>
         </div>
       ) : (
@@ -98,7 +100,6 @@ function OrdersContent() {
                   </span>
                 </div>
 
-                {/* شريط تتبع الحالة */}
                 {order.status === 'cancelled' ? (
                   <div className={styles.cancelledNote}>تم إلغاء هذا الطلب.</div>
                 ) : (
@@ -148,7 +149,7 @@ function OrdersContent() {
 
 export default function OrdersPage() {
   return (
-    <Suspense fallback={<div className="container" style={{ paddingBlock: 48 }}>جاري تحميل طلباتك...</div>}>
+    <Suspense fallback={<div className="container" style={{ paddingBlock: 48 }}>جاري تحميل الطلبات...</div>}>
       <OrdersContent />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import Logo from '@/components/common/Logo';
+import { PrintIcon } from '@/components/common/Icons';
 import { ORDER_STATUS_MAP, formatDate, formatPrice } from '@/lib/constants';
 import styles from './InvoiceModal.module.css';
 
@@ -21,7 +22,8 @@ export default function InvoiceModal({ order, onClose }) {
             onClick={() => window.print()}
             className="btn btn-primary"
           >
-            طباعة الفاتورة 🖨️
+            <PrintIcon size={16} />
+            طباعة الفاتورة
           </button>
           <button type="button" onClick={onClose} className="btn btn-outline">
             إغلاق
@@ -30,9 +32,9 @@ export default function InvoiceModal({ order, onClose }) {
 
         <div className={styles.invoiceBody}>
           <div className={styles.invoiceHeader}>
-            <Logo size="md" showTagline />
+            <Logo size="md" showTagline tone="darkInk" />
             <div className={styles.meta}>
-              <strong>فاتورة طلب #{order.orderNumber}</strong>
+              <strong>فاتورة ضريبية مبسطة #{order.orderNumber}</strong>
               <span>{formatDate(order.createdAt)}</span>
               <span className={`badge ${statusInfo.badgeClass}`}>
                 {statusInfo.label}
@@ -42,13 +44,13 @@ export default function InvoiceModal({ order, onClose }) {
 
           <div className={styles.customerBox}>
             <div>
-              <strong>العميل:</strong> {order.userId?.fullName || 'عميل'}
+              <strong>اسم العميل:</strong> {order.userId?.fullName || 'عميل'}
             </div>
             <div>
-              <strong>الموبايل:</strong> {order.phone}
+              <strong>رقم الهاتف:</strong> {order.phone}
             </div>
             <div>
-              <strong>العنوان:</strong> {order.deliveryAddress}
+              <strong>عنوان التوصيل:</strong> {order.deliveryAddress}
             </div>
             {order.notes && (
               <div>
@@ -61,7 +63,7 @@ export default function InvoiceModal({ order, onClose }) {
             <thead>
               <tr>
                 <th>الصنف</th>
-                <th>السعر</th>
+                <th>سعر الوحدة</th>
                 <th>الكمية</th>
                 <th>الإجمالي</th>
               </tr>
@@ -80,7 +82,7 @@ export default function InvoiceModal({ order, onClose }) {
 
           <div className={styles.totalBox}>
             <div>
-              <span>طريقة الدفع:</span> <strong>الدفع عند الاستلام</strong>
+              <span>آلية السداد:</span> <strong>الدفع نقداً عند الاستلام</strong>
             </div>
             <div className={styles.grandTotal}>
               <span>الإجمالي النهائي:</span>{' '}
@@ -88,7 +90,9 @@ export default function InvoiceModal({ order, onClose }) {
             </div>
           </div>
 
-          <p className={styles.thanks}>شكراً لطلبك من حلويانو — نتمنى لك يوماً سعيداً 🍓</p>
+          <p className={styles.thanks}>
+            شكراً لاختياركم دار حلويانو للحلويات الفاخرة — نتشرف بخدمتكم دائماً
+          </p>
         </div>
       </div>
     </div>

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from './CartContext';
 import { formatPrice } from '@/lib/constants';
+import { PastryIcon } from '@/components/common/Icons';
+import Tilt3DCard from '@/components/common/Tilt3DCard';
 import styles from './ProductCard.module.css';
 
 export default function ProductCard({ product }) {
@@ -20,7 +22,7 @@ export default function ProductCard({ product }) {
   const categoryName = product.categoryId?.name || '';
 
   return (
-    <article className={`card ${styles.card}`}>
+    <Tilt3DCard className={`card ${styles.card}`} maxTilt={6} scale={1.02}>
       <Link href={`/menu/${product._id}`} className={styles.thumbWrap}>
         {product.image ? (
           <img
@@ -30,7 +32,9 @@ export default function ProductCard({ product }) {
             loading="lazy"
           />
         ) : (
-          <div className={styles.thumbPlaceholder}>🍰</div>
+          <div className={styles.thumbPlaceholder}>
+            <PastryIcon size={46} />
+          </div>
         )}
         {categoryName && (
           <span className={`badge badge-pink ${styles.catBadge}`}>
@@ -39,7 +43,7 @@ export default function ProductCard({ product }) {
         )}
         {!product.isAvailable && (
           <span className={`badge badge-danger ${styles.soldOutBadge}`}>
-            خلص دلوقتي
+            نفدت الكمية
           </span>
         )}
       </Link>
@@ -49,7 +53,7 @@ export default function ProductCard({ product }) {
           <h3 className={styles.title}>{product.name}</h3>
         </Link>
         <p className={styles.desc}>
-          {product.description || 'حلوى طازجة محضرة يومياً في مطبخ حلويانو.'}
+          {product.description || 'حلوى فاخرة محضرة يومياً بأجود المكونات في دار حلويانو.'}
         </p>
 
         <div className={styles.footer}>
@@ -63,11 +67,11 @@ export default function ProductCard({ product }) {
             {!product.isAvailable
               ? 'غير متاح'
               : added
-                ? 'تمت الإضافة ✓'
-                : '+ أضف للسلة'}
+                ? 'تمت الإضافة'
+                : 'إضافة للسلة'}
           </button>
         </div>
       </div>
-    </article>
+    </Tilt3DCard>
   );
 }

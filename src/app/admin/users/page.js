@@ -24,12 +24,12 @@ export default function AdminUsersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'تعذر تحميل المستخدمين');
+        setError(data.error || 'تعذر تحميل المستخدمين.');
         return;
       }
       setUsers(data.users || []);
     } catch {
-      setError('حدث خطأ في الاتصال');
+      setError('حدث خطأ في الاتصال.');
     } finally {
       setLoading(false);
     }
@@ -49,7 +49,7 @@ export default function AdminUsersPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error || 'تعذر تحديث الحالة');
+      setError(data.error || 'تعذر تحديث الحالة.');
       return;
     }
     setUsers((prev) =>
@@ -63,9 +63,9 @@ export default function AdminUsersPage() {
     <div>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>إدارة المستخدمين 👥</h1>
+          <h1 className={styles.pageTitle}>إدارة المستخدمين</h1>
           <p className={styles.pageSubtitle}>
-            متابعة بيانات العملاء وعدد طلباتهم وإجمالي إنفاقهم والتحكم في الحسابات
+            استعراض حسابات العملاء وإجمالي الطلبات والإنفاق والتحكم في صلاحية الدخول
           </p>
         </div>
       </div>
@@ -88,16 +88,16 @@ export default function AdminUsersPage() {
           type="search"
           className="field-input"
           style={{ maxWidth: 320 }}
-          placeholder="ابحث بالاسم أو رقم الموبايل..."
+          placeholder="ابحث بالاسم أو رقم الهاتف..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
         <div className={styles.filterRow} style={{ marginBottom: 0 }}>
           {[
-            { key: 'all', label: 'الكل' },
+            { key: 'all', label: 'الجميع' },
             { key: 'active', label: 'نشط' },
-            { key: 'blocked', label: 'محظور' },
+            { key: 'blocked', label: 'موقوف' },
           ].map((f) => (
             <button
               key={f.key}
@@ -117,13 +117,13 @@ export default function AdminUsersPage() {
             <thead>
               <tr>
                 <th>الاسم</th>
-                <th>الموبايل</th>
+                <th>رقم الهاتف</th>
                 <th>العنوان الافتراضي</th>
                 <th>عدد الطلبات</th>
                 <th>إجمالي الإنفاق</th>
-                <th>تاريخ التسجيل</th>
+                <th>تاريخ الانضمام</th>
                 <th>الحالة</th>
-                <th>تحكم</th>
+                <th>الإجراء</th>
               </tr>
             </thead>
             <tbody>
@@ -136,7 +136,7 @@ export default function AdminUsersPage() {
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                    لا يوجد عملاء مطابقون للبحث
+                    لا يوجد عملاء مطابقون لمعايير البحث.
                   </td>
                 </tr>
               ) : (
@@ -160,7 +160,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td>
                       <span className={`badge ${u.status === 'active' ? 'badge-success' : 'badge-danger'}`}>
-                        {u.status === 'active' ? 'نشط' : 'محظور'}
+                        {u.status === 'active' ? 'نشط' : 'موقوف'}
                       </span>
                     </td>
                     <td>
@@ -170,7 +170,7 @@ export default function AdminUsersPage() {
                         className={`btn ${u.status === 'active' ? 'btn-danger' : 'btn-secondary'}`}
                         style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                       >
-                        {u.status === 'active' ? 'حظر الحساب' : 'تفعيل الحساب'}
+                        {u.status === 'active' ? 'إيقاف الحساب' : 'تفعيل الحساب'}
                       </button>
                     </td>
                   </tr>

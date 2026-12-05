@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
 import { useCart } from '@/components/store/CartContext';
 import { formatPrice } from '@/lib/constants';
+import { CashIcon } from '@/components/common/Icons';
 import styles from './checkout.module.css';
 
 export default function CheckoutPage() {
@@ -38,10 +39,10 @@ export default function CheckoutPage() {
     return (
       <div className="container" style={{ paddingBlock: 48 }}>
         <div className="card" style={{ padding: 40, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <h2>سلتك فارغة</h2>
-          <p style={{ color: 'var(--color-text-muted)' }}>أضف حلويات للسلة قبل إتمام الطلب.</p>
+          <h2>سلة المشتريات فارغة</h2>
+          <p style={{ color: 'var(--color-text-muted)' }}>يرجى إضافة أصناف إلى السلة قبل إتمام الطلب.</p>
           <Link href="/menu" className="btn btn-primary">
-            العودة إلى المنيو
+            العودة إلى القائمة
           </Link>
         </div>
       </div>
@@ -70,14 +71,14 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'تعذر تأكيد الطلب');
+        setError(data.error || 'تعذر تأكيد الطلب.');
         return;
       }
 
       clearCart();
       router.push(`/orders?placed=${encodeURIComponent(data.order.orderNumber)}`);
     } catch {
-      setError('حدث خطأ في الاتصال بالخادم');
+      setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
       setSubmitting(false);
     }
@@ -85,7 +86,7 @@ export default function CheckoutPage() {
 
   return (
     <div className={`container ${styles.page}`}>
-      <h1 className={styles.title}>تأكيد الطلب 🧁</h1>
+      <h1 className={styles.title}>تأكيد وإرسال الطلب</h1>
 
       <div className={styles.grid}>
         <form onSubmit={handleSubmit} className={`card ${styles.formCard}`}>
@@ -95,7 +96,7 @@ export default function CheckoutPage() {
 
           <div className="field-group">
             <label htmlFor="checkout-phone" className="field-label">
-              رقم الموبايل للتواصل
+              رقم الهاتف للتواصل
             </label>
             <input
               id="checkout-phone"
@@ -115,7 +116,7 @@ export default function CheckoutPage() {
               id="checkout-address"
               rows={3}
               className="field-textarea"
-              placeholder="المحافظة، الحي، اسم الشارع، رقم العمارة والدور وأقرب علامة مميزة"
+              placeholder="الحي، اسم الشارع، رقم العقار، الدور، وأقرب معلم مميز"
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               required
@@ -130,19 +131,22 @@ export default function CheckoutPage() {
               id="checkout-notes"
               type="text"
               className="field-input"
-              placeholder="مثال: الاتصال عند الوصول للعمارة"
+              placeholder="مثال: التواصل هاتفياً قبل الوصول"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
 
           <div className={styles.paymentBox}>
-            <span>طريقة الدفع:</span>
-            <span className="badge badge-pink">الدفع نقداً عند الاستلام 💵</span>
+            <span>طريقة السداد:</span>
+            <span className="badge badge-pink">
+              <CashIcon size={15} />
+              الدفع نقداً عند الاستلام
+            </span>
           </div>
 
           <button type="submit" disabled={submitting} className="btn btn-primary">
-            {submitting ? 'جاري تأكيد الطلب...' : `تأكيد الطلب (${formatPrice(totalAmount)})`}
+            {submitting ? 'جاري إرسال الطلب...' : `تأكيد الطلب (${formatPrice(totalAmount)})`}
           </button>
         </form>
 
@@ -160,7 +164,7 @@ export default function CheckoutPage() {
           </div>
           <div className={styles.divider} />
           <div className={styles.totalRow}>
-            <span>الإجمالي المطلوب عند الاستلام</span>
+            <span>المبلغ المستحق عند الاستلام</span>
             <strong>{formatPrice(totalAmount)}</strong>
           </div>
         </aside>

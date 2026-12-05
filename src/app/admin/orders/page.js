@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import InvoiceModal from '@/components/admin/InvoiceModal';
+import { PrintIcon } from '@/components/common/Icons';
 import {
   ORDER_STATUS_LIST,
   ORDER_STATUS_MAP,
@@ -25,12 +26,12 @@ export default function AdminOrdersPage() {
       const res = await fetch(`/api/admin/orders${qs}`, { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'تعذر تحميل الطلبات');
+        setError(data.error || 'تعذر تحميل الطلبات.');
         return;
       }
       setOrders(data.orders || []);
     } catch {
-      setError('حدث خطأ في الاتصال');
+      setError('حدث خطأ في الاتصال.');
     } finally {
       setLoading(false);
     }
@@ -49,14 +50,14 @@ export default function AdminOrdersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'تعذر تحديث الحالة');
+        setError(data.error || 'تعذر تحديث الحالة.');
         return;
       }
       setOrders((prev) =>
         prev.map((o) => (o._id === orderId ? data.order : o))
       );
     } catch {
-      setError('حدث خطأ أثناء تحديث الحالة');
+      setError('حدث خطأ أثناء تحديث الحالة.');
     }
   };
 
@@ -64,9 +65,9 @@ export default function AdminOrdersPage() {
     <div>
       <div className={`${styles.pageHeader} no-print`}>
         <div>
-          <h1 className={styles.pageTitle}>إدارة الطلبات والفواتير 📦</h1>
+          <h1 className={styles.pageTitle}>إدارة الطلبات والفواتير</h1>
           <p className={styles.pageSubtitle}>
-            تحديث حالة كل طلب وطباعة فاتورة العميل
+            متابعة وتحديث حالات الطلبات واستعراض الفواتير للطباعة
           </p>
         </div>
         <button type="button" onClick={loadOrders} className="btn btn-outline">
@@ -80,7 +81,7 @@ export default function AdminOrdersPage() {
           onClick={() => setStatusFilter('all')}
           className={`${styles.pillBtn} ${statusFilter === 'all' ? styles.pillActive : ''}`}
         >
-          الكل
+          الجميع
         </button>
         {ORDER_STATUS_LIST.map((st) => (
           <button
@@ -103,11 +104,11 @@ export default function AdminOrdersPage() {
               <tr>
                 <th>رقم الطلب</th>
                 <th>العميل</th>
-                <th>الموبايل والعنوان</th>
+                <th>الهاتف والعنوان</th>
                 <th>الأصناف</th>
                 <th>الإجمالي</th>
                 <th>الحالة</th>
-                <th>تغيير الحالة</th>
+                <th>تحديث الحالة</th>
                 <th>الفاتورة</th>
               </tr>
             </thead>
@@ -121,7 +122,7 @@ export default function AdminOrdersPage() {
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                    لا توجد طلبات في هذا التصنيف
+                    لا توجد طلبات في هذا التصنيف.
                   </td>
                 </tr>
               ) : (
@@ -183,7 +184,8 @@ export default function AdminOrdersPage() {
                           className="btn btn-secondary"
                           style={{ padding: '7px 14px', fontSize: '0.84rem' }}
                         >
-                          فاتورة 🖨️
+                          <PrintIcon size={15} />
+                          فاتورة
                         </button>
                       </td>
                     </tr>

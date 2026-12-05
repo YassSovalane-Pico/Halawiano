@@ -35,7 +35,7 @@ function RegisterForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'تعذر إنشاء الحساب');
+        setError(data.error || 'تعذر إنشاء الحساب.');
         return;
       }
 
@@ -43,7 +43,7 @@ function RegisterForm() {
       router.push(nextPath && nextPath.startsWith('/') ? nextPath : '/menu');
       router.refresh();
     } catch {
-      setError('حدث خطأ في الاتصال بالخادم');
+      setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
       setSubmitting(false);
     }
@@ -53,9 +53,9 @@ function RegisterForm() {
     <div className={`container ${styles.wrapper}`}>
       <div className={`card ${styles.authCard}`}>
         <div className={styles.header}>
-          <Logo size="md" />
-          <h1 className={styles.title}>حساب جديد</h1>
-          <p className={styles.subtitle}>سجّل بياناتك مرة واحدة واطلب حلوياتك بسهولة</p>
+          <Logo size="md" showTagline tone="darkInk" />
+          <h1 className={styles.title}>إنشاء حساب جديد</h1>
+          <p className={styles.subtitle}>سجّلوا بياناتكم مرة واحدة لتسهيل طلباتكم القادمة</p>
         </div>
 
         {error && <div className={styles.errorBox}>{error}</div>}
@@ -63,13 +63,13 @@ function RegisterForm() {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="field-group">
             <label htmlFor="fullName" className="field-label">
-              الاسم بالكامل
+              الاسم الكامل
             </label>
             <input
               id="fullName"
               type="text"
               className="field-input"
-              placeholder="مثال: أحمد محمد"
+              placeholder="الاسم الثلاثي"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
@@ -78,7 +78,7 @@ function RegisterForm() {
 
           <div className="field-group">
             <label htmlFor="phone" className="field-label">
-              رقم الموبايل
+              رقم الهاتف
             </label>
             <input
               id="phone"
@@ -99,7 +99,7 @@ function RegisterForm() {
               id="defaultAddress"
               rows={2}
               className="field-textarea"
-              placeholder="الحي، الشارع، رقم العمارة والدور (اختياري ويمكن تعديله عند الطلب)"
+              placeholder="الحي، الشارع، رقم العقار والدور (اختياري)"
               value={defaultAddress}
               onChange={(e) => setDefaultAddress(e.target.value)}
             />
@@ -107,16 +107,16 @@ function RegisterForm() {
 
           <div className="field-group">
             <label htmlFor="password" className="field-label">
-              كلمة المرور
+              كلمة المرور (8 أحرف على الأقل تشمل حروفاً وأرقاماً)
             </label>
             <input
               id="password"
               type="password"
               className="field-input"
-              placeholder="6 أحرف على الأقل"
+              placeholder="مثال: Halawiano2026"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={6}
+              minLength={8}
               required
             />
           </div>
@@ -131,12 +131,12 @@ function RegisterForm() {
         </form>
 
         <p className={styles.switchText}>
-          عندك حساب بالفعل؟{' '}
+          لديكم حساب مسجل مسبقاً؟{' '}
           <Link
             href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : '/login'}
             className={styles.switchLink}
           >
-            سجّل الدخول
+            تسجيل الدخول
           </Link>
         </p>
       </div>

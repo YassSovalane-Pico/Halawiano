@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Logo from './Logo';
+import { CartIcon } from './Icons';
 import { useCart } from '../store/CartContext';
 import { useAuth } from './AuthContext';
 import styles from './Navbar.module.css';
@@ -24,7 +25,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/', label: 'الرئيسية' },
-    { href: '/menu', label: 'المنيو' },
+    { href: '/menu', label: 'قائمة الحلويات' },
     { href: '/orders', label: 'طلباتي' },
   ];
 
@@ -32,7 +33,7 @@ export default function Navbar() {
     <header className={`${styles.header} no-print`}>
       <div className={`container ${styles.inner}`}>
         <Link href="/" className={styles.brand} onClick={() => setMenuOpen(false)}>
-          <Logo size="md" />
+          <Logo size="md" tone="darkInk" />
         </Link>
 
         <nav className={styles.desktopNav} aria-label="التنقل الرئيسي">
@@ -55,11 +56,7 @@ export default function Navbar() {
 
         <div className={styles.actions}>
           <Link href="/cart" className={styles.cartBtn} aria-label="سلة المشتريات">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
+            <CartIcon size={19} />
             <span className={styles.cartText}>السلة</span>
             {totalCount > 0 && <span className={styles.cartBadge}>{totalCount}</span>}
           </Link>
@@ -70,11 +67,11 @@ export default function Navbar() {
                 <>
                   {user.role === 'admin' && (
                     <Link href="/admin" className="btn btn-secondary">
-                      لوحة التحكم
+                      لوحة الإدارة
                     </Link>
                   )}
                   <Link href="/profile" className={styles.userPill}>
-                    أهلاً، {user.fullName?.split(' ')[0] || 'عميلنا'}
+                    {user.fullName?.split(' ')[0] || 'الحساب'}
                   </Link>
                   <button type="button" onClick={handleLogout} className="btn btn-outline">
                     خروج
@@ -82,7 +79,7 @@ export default function Navbar() {
                 </>
               ) : (
                 <Link href="/login" className="btn btn-primary">
-                  دخول / تسجيل
+                  تسجيل الدخول
                 </Link>
               )}
             </div>
@@ -100,7 +97,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* قائمة الموبايل */}
       {menuOpen && (
         <div className={styles.mobileDrawer}>
           <div className={`container ${styles.mobileLinks}`}>
@@ -125,7 +121,7 @@ export default function Navbar() {
                         className="btn btn-secondary"
                         onClick={() => setMenuOpen(false)}
                       >
-                        لوحة تحكم الأدمن
+                        لوحة الإدارة
                       </Link>
                     )}
                     <Link

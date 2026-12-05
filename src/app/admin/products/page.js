@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { formatPrice } from '@/lib/constants';
+import { PastryIcon } from '@/components/common/Icons';
 import styles from '../admin.module.css';
 
 const EMPTY_FORM = {
@@ -37,7 +38,7 @@ export default function AdminProductsPage() {
       setProducts(prodData.products || []);
       setCategories(catData.categories || []);
     } catch {
-      setError('تعذر تحميل البيانات');
+      setError('تعذر تحميل البيانات.');
     } finally {
       setLoading(false);
     }
@@ -59,13 +60,13 @@ export default function AdminProductsPage() {
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'تعذر رفع الصورة');
+        setError(data.error || 'تعذر رفع الصورة.');
         return;
       }
       setForm((prev) => ({ ...prev, image: data.url }));
-      setSuccess('تم رفع الصورة على Cloudinary بنجاح ✓');
+      setSuccess('تم رفع الصورة عبر Cloudinary بنجاح.');
     } catch {
-      setError('حدث خطأ أثناء رفع الصورة');
+      setError('حدث خطأ أثناء رفع الصورة.');
     } finally {
       setUploading(false);
     }
@@ -94,7 +95,7 @@ export default function AdminProductsPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'تعذر حفظ المنتج');
+        setError(data.error || 'تعذر حفظ الصنف.');
         return;
       }
 
@@ -102,16 +103,16 @@ export default function AdminProductsPage() {
         setProducts((prev) =>
           prev.map((p) => (p._id === editingId ? data.product : p))
         );
-        setSuccess('تم تعديل الحلوى بنجاح ✓');
+        setSuccess('تم تعديل بيانات الصنف بنجاح.');
       } else {
         setProducts((prev) => [data.product, ...prev]);
-        setSuccess('تمت إضافة الحلوى بنجاح ✓');
+        setSuccess('تمت إضافة الصنف بنجاح.');
       }
 
       setEditingId(null);
       setForm(EMPTY_FORM);
     } catch {
-      setError('حدث خطأ في الاتصال');
+      setError('حدث خطأ في الاتصال.');
     } finally {
       setSaving(false);
     }
@@ -145,7 +146,7 @@ export default function AdminProductsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذه الحلوى؟')) return;
+    if (!window.confirm('هل تؤكد حذف هذا الصنف نهائياً؟')) return;
     const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setProducts((prev) => prev.filter((p) => p._id !== id));
@@ -156,9 +157,9 @@ export default function AdminProductsPage() {
     <div>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>إدارة الحلويات والأسعار 🍰</h1>
+          <h1 className={styles.pageTitle}>إدارة الأصناف والأسعار</h1>
           <p className={styles.pageSubtitle}>
-            أضف منتجات جديدة وارفع صورها عبر Cloudinary وتحكم في التوفر
+            إضافة الأصناف الجديدة، رفع الصور عبر Cloudinary، والتحكم في التوفر
           </p>
         </div>
       </div>
@@ -166,7 +167,6 @@ export default function AdminProductsPage() {
       {error && <div className={styles.alertError}>{error}</div>}
       {success && <div className={styles.alertSuccess}>{success}</div>}
 
-      {/* نموذج الإضافة والتعديل */}
       <form
         onSubmit={handleSubmit}
         className="card"
@@ -174,7 +174,7 @@ export default function AdminProductsPage() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-            {editingId ? 'تعديل حلوى' : 'إضافة حلوى جديدة'}
+            {editingId ? 'تعديل بيانات الصنف' : 'إضافة صنف جديد'}
           </h2>
           {editingId && (
             <button
@@ -192,7 +192,7 @@ export default function AdminProductsPage() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
           <div className="field-group">
-            <label className="field-label">اسم الحلوى</label>
+            <label className="field-label">اسم الصنف</label>
             <input
               type="text"
               className="field-input"
@@ -244,10 +244,10 @@ export default function AdminProductsPage() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, alignItems: 'end' }}>
           <div className="field-group">
-            <label className="field-label">رفع صورة لـ Cloudinary</label>
+            <label className="field-label">رفع صورة عبر Cloudinary</label>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/avif"
               className="field-input"
               onChange={handleImageUpload}
               disabled={uploading}
@@ -255,7 +255,7 @@ export default function AdminProductsPage() {
           </div>
 
           <div className="field-group">
-            <label className="field-label">أو رابط الصورة مباشرة (URL)</label>
+            <label className="field-label">أو إدخال رابط الصورة مباشرة (URL)</label>
             <input
               type="url"
               className="field-input"
@@ -283,12 +283,11 @@ export default function AdminProductsPage() {
                 ? 'جاري الحفظ...'
                 : editingId
                   ? 'حفظ التعديلات'
-                  : 'إضافة الحلوى'}
+                  : 'إضافة الصنف'}
           </button>
         </div>
       </form>
 
-      {/* جدول المنتجات */}
       <div className="card">
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -299,7 +298,7 @@ export default function AdminProductsPage() {
                 <th>القسم</th>
                 <th>السعر</th>
                 <th>المبيعات</th>
-                <th>الحالة</th>
+                <th>التوفر</th>
                 <th>إجراءات</th>
               </tr>
             </thead>
@@ -313,7 +312,7 @@ export default function AdminProductsPage() {
               ) : products.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                    لا توجد حلويات بعد
+                    لا توجد أصناف مسجلة بعد.
                   </td>
                 </tr>
               ) : (
@@ -327,7 +326,9 @@ export default function AdminProductsPage() {
                           style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 10 }}
                         />
                       ) : (
-                        <span style={{ fontSize: '1.6rem' }}>🍰</span>
+                        <span style={{ color: 'var(--color-plum-rich)' }}>
+                          <PastryIcon size={24} />
+                        </span>
                       )}
                     </td>
                     <td>
@@ -343,7 +344,7 @@ export default function AdminProductsPage() {
                         className={`badge ${p.isAvailable ? 'badge-success' : 'badge-danger'}`}
                         style={{ border: 'none', cursor: 'pointer' }}
                       >
-                        {p.isAvailable ? 'متاح (اضغط للإخفاء)' : 'غير متاح (اضغط للتفعيل)'}
+                        {p.isAvailable ? 'متاح (تبديل)' : 'غير متاح (تبديل)'}
                       </button>
                     </td>
                     <td>

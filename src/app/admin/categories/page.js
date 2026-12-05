@@ -19,7 +19,7 @@ export default function AdminCategoriesPage() {
       const data = await res.json();
       setCategories(data.categories || []);
     } catch {
-      setError('تعذر تحميل الأقسام');
+      setError('تعذر تحميل الأقسام.');
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ export default function AdminCategoriesPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error || 'تعذر حفظ القسم');
+      setError(data.error || 'تعذر حفظ القسم.');
       return;
     }
 
@@ -54,10 +54,10 @@ export default function AdminCategoriesPage() {
       setCategories((prev) =>
         prev.map((c) => (c._id === editingId ? data.category : c))
       );
-      setSuccess('تم تعديل القسم ✓');
+      setSuccess('تم تعديل القسم بنجاح.');
     } else {
       setCategories((prev) => [...prev, data.category]);
-      setSuccess('تمت إضافة القسم ✓');
+      setSuccess('تمت إضافة القسم بنجاح.');
     }
     setEditingId(null);
     setName('');
@@ -80,11 +80,11 @@ export default function AdminCategoriesPage() {
 
   const handleDelete = async (id) => {
     setError('');
-    if (!window.confirm('هل أنت متأكد من حذف هذا القسم؟')) return;
+    if (!window.confirm('هل تؤكد حذف هذا القسم؟')) return;
     const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error || 'تعذر حذف القسم');
+      setError(data.error || 'تعذر حذف القسم.');
       return;
     }
     setCategories((prev) => prev.filter((c) => c._id !== id));
@@ -94,8 +94,8 @@ export default function AdminCategoriesPage() {
     <div>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>إدارة الأقسام 🗂️</h1>
-          <p className={styles.pageSubtitle}>ترتيب وإظهار أو إخفاء أقسام الحلويات</p>
+          <h1 className={styles.pageTitle}>إدارة الأقسام</h1>
+          <p className={styles.pageSubtitle}>ترتيب وإظهار أو إخفاء أقسام الحلويات في المتجر</p>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export default function AdminCategoriesPage() {
           <input
             type="text"
             className="field-input"
-            placeholder="مثال: وافل وكريب"
+            placeholder="مثال: حلويات فاخرة"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -154,7 +154,7 @@ export default function AdminCategoriesPage() {
             <thead>
               <tr>
                 <th>الاسم</th>
-                <th>الرابط (Slug)</th>
+                <th>المعرّف (Slug)</th>
                 <th>الترتيب</th>
                 <th>الحالة</th>
                 <th>إجراءات</th>

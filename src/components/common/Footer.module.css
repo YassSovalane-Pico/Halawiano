@@ -1,11 +1,12 @@
 .footer {
-  margin-top: 64px;
-  background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  margin-top: 72px;
+  background-color: var(--color-plum-dark);
+  color: var(--color-ivory);
+  border-top: 2px solid var(--color-rose-gold);
 }
 
 .grid {
-  padding-block: 42px;
+  padding-block: 48px;
   display: grid;
   grid-template-columns: 1.5fr 1fr 1.2fr;
   gap: 32px;
@@ -14,13 +15,14 @@
 .brandCol {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .desc {
-  color: var(--color-text-muted);
+  color: var(--color-blush);
   font-size: 0.92rem;
-  max-width: 360px;
+  max-width: 380px;
+  opacity: 0.9;
 }
 
 .linksCol,
@@ -34,31 +36,48 @@
 .colTitle {
   font-size: 1rem;
   font-weight: 800;
+  color: var(--color-rose-gold);
   margin-bottom: 4px;
 }
 
 .linksCol a {
-  color: var(--color-text-muted);
+  color: var(--color-ivory);
   font-size: 0.92rem;
   font-weight: 600;
-  transition: color var(--transition);
+  opacity: 0.86;
+  transition: color var(--transition), opacity var(--transition);
 }
 
 .linksCol a:hover {
-  color: var(--color-primary);
+  color: var(--color-rose-gold);
+  opacity: 1;
+}
+
+.paymentPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background-color: rgba(211, 167, 158, 0.16);
+  border: 1px solid var(--color-rose-gold);
+  color: var(--color-ivory);
+  font-size: 0.84rem;
+  font-weight: 700;
 }
 
 .note {
-  color: var(--color-text-muted);
+  color: var(--color-blush);
   font-size: 0.88rem;
+  opacity: 0.88;
 }
 
 .bottomBar {
-  border-top: 1px solid var(--color-border);
-  padding-block: 14px;
+  border-top: 1px solid rgba(211, 167, 158, 0.25);
+  padding-block: 16px;
   text-align: center;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  color: var(--color-rose-gold);
 }
 
 @media (max-width: 768px) {

@@ -3,11 +3,18 @@ import { connectDB } from '@/lib/db';
 import Category from '@/models/Category';
 import Product from '@/models/Product';
 import ProductCard from '@/components/store/ProductCard';
+import Logo from '@/components/common/Logo';
+import Tilt3DCard from '@/components/common/Tilt3DCard';
+import GsapReveal from '@/components/common/GsapReveal';
+import {
+  CashIcon,
+  PastryIcon,
+  SparkleIcon,
+  TruckIcon,
+} from '@/components/common/Icons';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
-
-const CATEGORY_EMOJIS = ['🎂', '🍯', '🍩', '🍪', '🍰', '🍨', '🧁'];
 
 async function getHomeData() {
   try {
@@ -40,107 +47,147 @@ export default async function HomePage() {
 
   return (
     <div className={styles.page}>
-      {/* البنر الترحيبي */}
+      {/* الواجهة الافتتاحية الملكية الداكنة (#3C2F3A -> #6E4E58) */}
       <section className={styles.heroSection}>
         <div className={`container ${styles.heroGrid}`}>
-          <div className={styles.heroContent}>
-            <span className="badge badge-pink">طازج كل يوم من مطبخ حلويانو ✨</span>
-            <h1 className={styles.heroTitle}>
-              أحلى لحظات يومك تبدأ بقطعة حلوى من <span className={styles.highlight}>حلويانو</span>
-            </h1>
-            <p className={styles.heroSubtitle}>
-              اختر من بين أشهى التورت والحلويات الشرقية والدوناتس والكوكيز المحضرة بحب، واطلبها في ثوانٍ مع الدفع عند الاستلام.
-            </p>
-            <div className={styles.heroActions}>
-              <Link href="/menu" className="btn btn-primary">
-                اطلب الآن
-              </Link>
-              <Link href="/orders" className="btn btn-outline">
-                تتبع طلبك
-              </Link>
+          <GsapReveal mode="mount" stagger={0.1}>
+            <div className={styles.heroContent}>
+              <span className={styles.heroBadge} data-animate>
+                <SparkleIcon size={15} />
+                دار حلويانو للحلويات الفاخرة
+              </span>
+              <h1 className={styles.heroTitle} data-animate>
+                مذاق رفيع يُحضّر يومياً ليتوّج{' '}
+                <span className={styles.highlight}>أرقى مناسباتكم</span>
+              </h1>
+              <p className={styles.heroSubtitle} data-animate>
+                تشكيلة منتقاة من التورت الفاخرة والحلويات الشرقية والغربية، مُعدة بأجود المكونات الطبيعية وتصلكم حتى باب المنزل مع خدمة الدفع عند الاستلام.
+              </p>
+              <div className={styles.heroActions} data-animate>
+                <Link href="/menu" className="btn btn-luxury">
+                  استعراض القائمة
+                </Link>
+                <Link href="/orders" className={`btn ${styles.heroGhostBtn}`}>
+                  متابعة الطلبات
+                </Link>
+              </div>
             </div>
-          </div>
+          </GsapReveal>
 
-          <div className={styles.heroVisual} aria-hidden="true">
-            <div className={styles.visualCard}>
-              <div className={styles.visualEmoji}>🧁</div>
-              <div className={styles.floatingTagTop}>فراولة وفانيليا 🍓</div>
-              <div className={styles.floatingTagBottom}>دفع عند الاستلام 💵</div>
+          <GsapReveal mode="mount" stagger={0.12}>
+            <div className={styles.heroVisual} data-animate>
+              <Tilt3DCard className={styles.royalCard} maxTilt={9} scale={1.03}>
+                <div className={styles.royalCardInner}>
+                  <Logo size="lg" showTagline tone="lightInk" />
+                  <div className={styles.royalDivider}>
+                    <span />
+                    <SparkleIcon size={14} />
+                    <span />
+                  </div>
+                  <p className={styles.royalCaption}>
+                    جودة استثنائية • تغليف فاخر • توصيل موثوق
+                  </p>
+                  <div className={styles.paletteStrip} aria-hidden="true">
+                    <span style={{ backgroundColor: '#6E4E58' }} />
+                    <span style={{ backgroundColor: '#A87A7C' }} />
+                    <span style={{ backgroundColor: '#D3A79E' }} />
+                    <span style={{ backgroundColor: '#EFCFC1' }} />
+                    <span style={{ backgroundColor: '#FBF0E9' }} />
+                  </div>
+                </div>
+              </Tilt3DCard>
             </div>
-          </div>
+          </GsapReveal>
         </div>
       </section>
 
-      {/* شريط الأقسام */}
+      {/* شريط الأقسام الرسمي */}
       <section className={`container ${styles.section}`}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>تصفح حسب القسم</h2>
+          <h2 className={styles.sectionTitle}>الأقسام الرئيسية</h2>
           <Link href="/menu" className={styles.sectionLink}>
-            عرض المنيو بالكامل ←
+            عرض القائمة الكاملة ←
           </Link>
         </div>
 
         {categories.length === 0 ? (
-          <p className={styles.previewNote}>لا توجد أقسام مضافة بعد.</p>
+          <p className={styles.emptyNote}>لا توجد أقسام مفعلة في الوقت الحالي.</p>
         ) : (
-          <div className={styles.categoriesGrid}>
-            {categories.map((cat, idx) => (
-              <Link
-                key={cat._id}
-                href={`/menu?category=${encodeURIComponent(cat.slug)}`}
-                className={`card ${styles.categoryCard}`}
-              >
-                <span className={styles.categoryEmoji}>
-                  {CATEGORY_EMOJIS[idx % CATEGORY_EMOJIS.length]}
-                </span>
-                <span className={styles.categoryName}>{cat.name}</span>
-              </Link>
+          <GsapReveal className={styles.categoriesGrid} stagger={0.07}>
+            {categories.map((cat) => (
+              <div key={cat._id} data-animate>
+                <Tilt3DCard className={`card ${styles.categoryCard}`} maxTilt={8}>
+                  <Link
+                    href={`/menu?category=${encodeURIComponent(cat.slug)}`}
+                    className={styles.categoryLink}
+                  >
+                    <span className={styles.categoryIcon}>
+                      <PastryIcon size={24} />
+                    </span>
+                    <span className={styles.categoryName}>{cat.name}</span>
+                  </Link>
+                </Tilt3DCard>
+              </div>
             ))}
-          </div>
+          </GsapReveal>
         )}
       </section>
 
-      {/* مختارات حلويانو */}
+      {/* مختارات الدار */}
       <section className={`container ${styles.section}`}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>مختارات حلويانو المميزة</h2>
+          <h2 className={styles.sectionTitle}>مختارات الدار المميزة</h2>
           <Link href="/menu" className={styles.sectionLink}>
-            كل الحلويات ←
+            جميع الأصناف ←
           </Link>
         </div>
 
         {products.length === 0 ? (
-          <div className="card" style={{ padding: 32, textAlign: 'center' }}>
-            لا توجد حلويات متاحة حالياً — يمكن للأدمن إضافتها من لوحة التحكم.
+          <div className="card" style={{ padding: 36, textAlign: 'center' }}>
+            لا توجد أصناف متاحة حالياً.
           </div>
         ) : (
-          <div className={styles.productsGrid}>
+          <GsapReveal className={styles.productsGrid} stagger={0.07}>
             {products.map((item) => (
-              <ProductCard key={item._id} product={item} />
+              <div key={item._id} data-animate>
+                <ProductCard product={item} />
+              </div>
             ))}
-          </div>
+          </GsapReveal>
         )}
       </section>
 
-      {/* مميزات حلويانو */}
+      {/* معايير الدار */}
       <section className={`container ${styles.section}`}>
-        <div className={styles.featuresGrid}>
-          <div className={`card ${styles.featureCard}`}>
-            <span className={styles.featureIcon}>🍓</span>
-            <h3>مكونات طازجة يومياً</h3>
-            <p>كل الأصناف تُحضر يومياً بأجود أنواع الكريمة والشوكولاتة والفواكه.</p>
+        <GsapReveal className={styles.featuresGrid} stagger={0.09}>
+          <div data-animate>
+            <Tilt3DCard className={`card ${styles.featureCard}`} maxTilt={6}>
+              <span className={styles.featureIcon}>
+                <PastryIcon size={24} />
+              </span>
+              <h3>تحضير يومي فاخر</h3>
+              <p>تُعدّ كافة الأصناف يومياً وفق معايير دقيقة ومن أجود الخامات المختارة.</p>
+            </Tilt3DCard>
           </div>
-          <div className={`card ${styles.featureCard}`}>
-            <span className={styles.featureIcon}>🛵</span>
-            <h3>تتبع لحظي لطلبك</h3>
-            <p>تابع حالة طلبك من لحظة التجهيز حتى خروج المندوب والتسليم.</p>
+          <div data-animate>
+            <Tilt3DCard className={`card ${styles.featureCard}`} maxTilt={6}>
+              <span className={styles.featureIcon}>
+                <TruckIcon size={24} />
+              </span>
+              <h3>تتبع فوري للطلبات</h3>
+              <p>متابعة دقيقة لمراحل تجهيز طلبك وشحنه لحظة بلحظة عبر حسابك.</p>
+            </Tilt3DCard>
           </div>
-          <div className={`card ${styles.featureCard}`}>
-            <span className={styles.featureIcon}>💵</span>
-            <h3>الدفع عند الاستلام</h3>
-            <p>اطلب بكل راحة وادفع نقداً عند استلام طلبك أمام باب بيتك.</p>
+          <div data-animate>
+            <Tilt3DCard className={`card ${styles.featureCard}`} maxTilt={6}>
+              <span className={styles.featureIcon}>
+                <CashIcon size={24} />
+              </span>
+              <h3>الدفع عند الاستلام</h3>
+              <p>سداد نقدي ميسر وموثوق عند تسليم الطلب أمام باب منزلك.</p>
+            </Tilt3DCard>
           </div>
-        </div>
+        </GsapReveal>
       </section>
     </div>
   );

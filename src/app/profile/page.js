@@ -50,16 +50,16 @@ export default function ProfilePage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'تعذر حفظ التعديلات');
+        setError(data.error || 'تعذر حفظ التعديلات.');
         return;
       }
 
       setUser(data.user);
       setCurrentPassword('');
       setNewPassword('');
-      setMessage('تم تحديث بيانات حسابك بنجاح ✓');
+      setMessage('تم تحديث بيانات الحساب بنجاح.');
     } catch {
-      setError('حدث خطأ في الاتصال بالخادم');
+      setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
       setSaving(false);
     }
@@ -68,9 +68,9 @@ export default function ProfilePage() {
   return (
     <div className={`container ${styles.page}`}>
       <div className={`card ${styles.card}`}>
-        <h1 className={styles.title}>حسابي 👤</h1>
+        <h1 className={styles.title}>بيانات الحساب الشخصي</h1>
         <p className={styles.phoneBadge}>
-          رقم الموبايل المسجل: <strong>{user?.phone}</strong>
+          رقم الهاتف المسجل: <strong>{user?.phone}</strong>
         </p>
 
         {message && <div className={styles.successBox}>{message}</div>}
@@ -79,7 +79,7 @@ export default function ProfilePage() {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="field-group">
             <label htmlFor="profile-name" className="field-label">
-              الاسم بالكامل
+              الاسم الكامل
             </label>
             <input
               id="profile-name"
@@ -105,7 +105,7 @@ export default function ProfilePage() {
           </div>
 
           <div className={styles.divider} />
-          <h2 className={styles.subHeading}>تغيير كلمة المرور (اختياري)</h2>
+          <h2 className={styles.subHeading}>تحديث كلمة المرور (اختياري)</h2>
 
           <div className="field-group">
             <label htmlFor="current-pass" className="field-label">
@@ -122,13 +122,13 @@ export default function ProfilePage() {
 
           <div className="field-group">
             <label htmlFor="new-pass" className="field-label">
-              كلمة المرور الجديدة
+              كلمة المرور الجديدة (8 أحرف على الأقل تشمل حروفاً وأرقاماً)
             </label>
             <input
               id="new-pass"
               type="password"
               className="field-input"
-              minLength={6}
+              minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />

@@ -20,12 +20,12 @@ export default function AdminDashboardPage() {
         const res = await fetch('/api/admin/stats', { cache: 'no-store' });
         const json = await res.json();
         if (!res.ok) {
-          setError(json.error || 'تعذر تحميل الإحصائيات');
+          setError(json.error || 'تعذر تحميل الإحصائيات.');
           return;
         }
         setData(json);
       } catch {
-        setError('تعذر الاتصال بالخادم');
+        setError('تعذر الاتصال بالخادم.');
       } finally {
         setLoading(false);
       }
@@ -34,7 +34,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   if (loading) {
-    return <div>جاري تحميل الإحصائيات...</div>;
+    return <div>جاري تحميل المؤشرات...</div>;
   }
 
   if (error) {
@@ -47,37 +47,35 @@ export default function AdminDashboardPage() {
     <div>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>نظرة عامة والإحصائيات 📊</h1>
+          <h1 className={styles.pageTitle}>لوحة الإحصائيات والأداء</h1>
           <p className={styles.pageSubtitle}>
-            متابعة سريعة لمبيعات حلويانو والطلبات والعملاء
+            متابعة شاملة للمبيعات والطلبات والعملاء المسجلين في دار حلويانو
           </p>
         </div>
         <Link href="/admin/orders" className="btn btn-primary">
-          إدارة الطلبات ({summary.activeOrdersCount} نشط)
+          إدارة الطلبات ({summary.activeOrdersCount} قيد التنفيذ)
         </Link>
       </div>
 
-      {/* بطاقات الملخص */}
       <div className={styles.kpiGrid}>
         <div className={`card ${styles.kpiCard}`}>
           <span className={styles.kpiLabel}>مبيعات اليوم</span>
           <strong className={styles.kpiValue}>{formatPrice(summary.todayRevenue)}</strong>
         </div>
         <div className={`card ${styles.kpiCard}`}>
-          <span className={styles.kpiLabel}>مبيعات هذا الشهر</span>
+          <span className={styles.kpiLabel}>مبيعات الشهر الحالي</span>
           <strong className={styles.kpiValue}>{formatPrice(summary.monthRevenue)}</strong>
         </div>
         <div className={`card ${styles.kpiCard}`}>
-          <span className={styles.kpiLabel}>إجمالي المبيعات</span>
+          <span className={styles.kpiLabel}>إجمالي الإيرادات</span>
           <strong className={styles.kpiValue}>{formatPrice(summary.totalRevenue)}</strong>
         </div>
         <div className={`card ${styles.kpiCard}`}>
-          <span className={styles.kpiLabel}>عدد العملاء المسجلين</span>
+          <span className={styles.kpiLabel}>العملاء المسجلون</span>
           <strong className={styles.kpiValue}>{summary.totalCustomers}</strong>
         </div>
       </div>
 
-      {/* الرسوم البيانية */}
       <div
         style={{
           display: 'grid',
@@ -93,14 +91,13 @@ export default function AdminDashboardPage() {
         />
       </div>
 
-      {/* الأكثر مبيعاً */}
       <div className="card" style={{ padding: 20 }}>
         <div className={styles.pageHeader} style={{ marginBottom: 12 }}>
           <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-            أكثر الحلويات مبيعاً 🏆
+            الأصناف الأكثر طلباً
           </h2>
           <Link href="/admin/products" className="btn btn-outline">
-            إدارة الحلويات ({summary.totalProducts})
+            إدارة الأصناف ({summary.totalProducts})
           </Link>
         </div>
 
@@ -108,17 +105,17 @@ export default function AdminDashboardPage() {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>الحلوى</th>
+                <th>الصنف</th>
                 <th>السعر</th>
-                <th>عدد مرات البيع</th>
-                <th>التوفر</th>
+                <th>الكمية المباعة</th>
+                <th>الحالة</th>
               </tr>
             </thead>
             <tbody>
               {topProducts.length === 0 ? (
                 <tr>
                   <td colSpan={4} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                    لا توجد بيانات مبيعات بعد
+                    لا توجد بيانات مبيعات مسجلة حتى الآن.
                   </td>
                 </tr>
               ) : (
@@ -129,7 +126,7 @@ export default function AdminDashboardPage() {
                     </td>
                     <td>{formatPrice(p.price)}</td>
                     <td>
-                      <span className="badge badge-pink">{p.soldCount} قطعة</span>
+                      <span className="badge badge-pink">{p.soldCount} وحدة</span>
                     </td>
                     <td>
                       <span className={`badge ${p.isAvailable ? 'badge-success' : 'badge-danger'}`}>

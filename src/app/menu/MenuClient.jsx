@@ -64,19 +64,18 @@ export default function MenuClient({ initialCategories, initialProducts }) {
     <div className={`container ${styles.page}`}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>منيو حلويانو 🍰</h1>
+          <h1 className={styles.title}>قائمة الحلويات الفاخرة</h1>
           <p className={styles.subtitle}>
-            ابحث عن حلوتك المفضلة أو صفّي حسب القسم والسعر
+            تصفح أصناف الدار وابحث حسب القسم أو الفئة السعرية
           </p>
         </div>
       </div>
 
-      {/* شريط البحث والفلترة */}
       <div className={`card ${styles.filterBox}`}>
         <div className={styles.filterInputs}>
           <div className="field-group" style={{ flex: 2 }}>
             <label htmlFor="menu-search" className="field-label">
-              ابحث بالاسم
+              البحث بالاسم
             </label>
             <input
               id="menu-search"
@@ -90,7 +89,7 @@ export default function MenuClient({ initialCategories, initialProducts }) {
 
           <div className="field-group" style={{ flex: 1 }}>
             <label htmlFor="min-price" className="field-label">
-              أقل سعر (ج.م)
+              الحد الأدنى للسعر (ج.م)
             </label>
             <input
               id="min-price"
@@ -105,7 +104,7 @@ export default function MenuClient({ initialCategories, initialProducts }) {
 
           <div className="field-group" style={{ flex: 1 }}>
             <label htmlFor="max-price" className="field-label">
-              أعلى سعر (ج.م)
+              الحد الأقصى للسعر (ج.م)
             </label>
             <input
               id="max-price"
@@ -119,14 +118,13 @@ export default function MenuClient({ initialCategories, initialProducts }) {
           </div>
         </div>
 
-        {/* أزرار الأقسام */}
         <div className={styles.categoryPills}>
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
             className={`${styles.pill} ${selectedCategory === 'all' ? styles.activePill : ''}`}
           >
-            الكل
+            جميع الأقسام
           </button>
           {initialCategories.map((cat) => (
             <button
@@ -141,14 +139,13 @@ export default function MenuClient({ initialCategories, initialProducts }) {
         </div>
       </div>
 
-      {/* النتائج */}
       {loading ? (
-        <div className={styles.stateBox}>جاري تحميل الحلويات...</div>
+        <div className={styles.stateBox}>جاري تحميل القائمة...</div>
       ) : products.length === 0 ? (
         <div className={`card ${styles.stateBox}`}>
-          <p>مفيش حلويات مطابقة لبحثك حالياً 🍓</p>
+          <p>لا توجد أصناف مطابقة لخيارات البحث الحالية.</p>
           <button type="button" onClick={resetFilters} className="btn btn-secondary">
-            إعادة ضبط الفلاتر
+            إعادة تعيين الفلاتر
           </button>
         </div>
       ) : (

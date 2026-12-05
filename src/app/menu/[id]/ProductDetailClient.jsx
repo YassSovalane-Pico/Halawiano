@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/store/CartContext';
 import { formatPrice } from '@/lib/constants';
+import { PastryIcon } from '@/components/common/Icons';
 import styles from './productDetail.module.css';
 
 export default function ProductDetailClient({ product }) {
@@ -21,7 +22,7 @@ export default function ProductDetailClient({ product }) {
   return (
     <div className={`container ${styles.page}`}>
       <Link href="/menu" className={styles.backLink}>
-        → العودة إلى المنيو
+        → العودة إلى قائمة الحلويات
       </Link>
 
       <div className={`card ${styles.detailCard}`}>
@@ -29,7 +30,9 @@ export default function ProductDetailClient({ product }) {
           {product.image ? (
             <img src={product.image} alt={product.name} className={styles.image} />
           ) : (
-            <div className={styles.placeholder}>🍰</div>
+            <div className={styles.placeholder}>
+              <PastryIcon size={72} />
+            </div>
           )}
         </div>
 
@@ -39,14 +42,14 @@ export default function ProductDetailClient({ product }) {
               <span className="badge badge-pink">{product.categoryId.name}</span>
             )}
             <span className={`badge ${product.isAvailable ? 'badge-success' : 'badge-danger'}`}>
-              {product.isAvailable ? 'متاح الآن' : 'غير متاح حالياً'}
+              {product.isAvailable ? 'متاح للطلب' : 'نفدت الكمية'}
             </span>
           </div>
 
           <h1 className={styles.title}>{product.name}</h1>
           <p className={styles.price}>{formatPrice(product.price)}</p>
           <p className={styles.desc}>
-            {product.description || 'حلوى طازجة محضرة يومياً بأجود المكونات في مطبخ حلويانو.'}
+            {product.description || 'حلوى فاخرة محضرة يومياً بأجود المكونات في دار حلويانو.'}
           </p>
 
           <div className={styles.controls}>
@@ -80,8 +83,8 @@ export default function ProductDetailClient({ product }) {
               {!product.isAvailable
                 ? 'غير متاح حالياً'
                 : added
-                  ? 'تمت الإضافة للسلة ✓'
-                  : `أضف للسلة (${formatPrice(product.price * qty)})`}
+                  ? 'تمت الإضافة إلى السلة'
+                  : `إضافة إلى السلة (${formatPrice(product.price * qty)})`}
             </button>
           </div>
         </div>

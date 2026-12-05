@@ -4,15 +4,24 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Logo from '@/components/common/Logo';
+import {
+  ChartIcon,
+  GridIcon,
+  PackageIcon,
+  PastryIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+} from '@/components/common/Icons';
 import { useAuth } from '@/components/common/AuthContext';
 import styles from './AdminSidebar.module.css';
 
 const ADMIN_LINKS = [
-  { href: '/admin', label: 'الإحصائيات والملخص', icon: '📊' },
-  { href: '/admin/orders', label: 'الطلبات والفواتير', icon: '📦' },
-  { href: '/admin/products', label: 'الحلويات والأسعار', icon: '🍰' },
-  { href: '/admin/categories', label: 'الأقسام', icon: '🗂️' },
-  { href: '/admin/users', label: 'المستخدمين', icon: '👥' },
+  { href: '/admin', label: 'الإحصائيات والملخص', Icon: ChartIcon },
+  { href: '/admin/orders', label: 'الطلبات والفواتير', Icon: PackageIcon },
+  { href: '/admin/products', label: 'الأصناف والأسعار', Icon: PastryIcon },
+  { href: '/admin/categories', label: 'الأقسام', Icon: GridIcon },
+  { href: '/admin/users', label: 'المستخدمون', Icon: UsersIcon },
+  { href: '/admin/audit', label: 'سجل التدقيق الأمني', Icon: ShieldCheckIcon },
 ];
 
 export default function AdminSidebar() {
@@ -29,16 +38,15 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* شريط علوي للموبايل */}
       <div className={`${styles.mobileBar} no-print`}>
         <Link href="/admin">
-          <Logo size="sm" />
+          <Logo size="sm" tone="darkInk" />
         </Link>
         <button
           type="button"
           className={styles.toggleBtn}
           onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="قائمة لوحة التحكم"
+          aria-label="قائمة لوحة الإدارة"
         >
           {mobileOpen ? '✕' : '☰ القائمة'}
         </button>
@@ -47,28 +55,28 @@ export default function AdminSidebar() {
       <aside className={`${styles.sidebar} ${mobileOpen ? styles.open : ''} no-print`}>
         <div className={styles.brandBox}>
           <Link href="/admin" onClick={() => setMobileOpen(false)}>
-            <Logo size="md" showTagline />
+            <Logo size="md" showTagline tone="darkInk" />
           </Link>
           <span className="badge badge-pink" style={{ alignSelf: 'flex-start' }}>
-            لوحة تحكم الأدمن
+            لوحة الإدارة التنفيذية
           </span>
         </div>
 
-        <nav className={styles.nav} aria-label="قائمة الأدمن">
-          {ADMIN_LINKS.map((link) => {
+        <nav className={styles.nav} aria-label="قائمة الإدارة">
+          {ADMIN_LINKS.map(({ href, label, Icon }) => {
             const isActive =
-              link.href === '/admin'
+              href === '/admin'
                 ? pathname === '/admin'
-                : pathname.startsWith(link.href);
+                : pathname.startsWith(href);
             return (
               <Link
-                key={link.href}
-                href={link.href}
+                key={href}
+                href={href}
                 className={`${styles.navItem} ${isActive ? styles.activeItem : ''}`}
                 onClick={() => setMobileOpen(false)}
               >
-                <span>{link.icon}</span>
-                <span>{link.label}</span>
+                <Icon size={18} />
+                <span>{label}</span>
               </Link>
             );
           })}
@@ -76,7 +84,7 @@ export default function AdminSidebar() {
 
         <div className={styles.bottomActions}>
           <Link href="/" className="btn btn-outline" style={{ width: '100%' }}>
-            عرض المتجر 🛍️
+            استعراض المتجر
           </Link>
           <button
             type="button"
