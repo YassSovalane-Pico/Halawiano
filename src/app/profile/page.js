@@ -105,7 +105,7 @@ export default function ProfilePage() {
           </div>
 
           <div className={styles.divider} />
-          <h2 className={styles.subHeading}>تحديث كلمة المرور (اختياري)</h2>
+          <h2 className={styles.subHeading}>تحديث كلمة المرور</h2>
 
           <div className="field-group">
             <label htmlFor="current-pass" className="field-label">

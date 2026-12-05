@@ -81,7 +81,6 @@ export default function MenuClient({ initialCategories, initialProducts }) {
               id="menu-search"
               type="search"
               className="field-input"
-              placeholder="مثال: تورتة، كنافة، دوناتس..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -96,7 +95,6 @@ export default function MenuClient({ initialCategories, initialProducts }) {
               type="number"
               min="0"
               className="field-input"
-              placeholder="0"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
             />
@@ -111,7 +109,6 @@ export default function MenuClient({ initialCategories, initialProducts }) {
               type="number"
               min="0"
               className="field-input"
-              placeholder="1000"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
             />

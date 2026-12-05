@@ -255,11 +255,10 @@ export default function AdminProductsPage() {
           </div>
 
           <div className="field-group">
-            <label className="field-label">أو إدخال رابط الصورة مباشرة (URL)</label>
+            <label className="field-label">أو إدخال رابط الصورة مباشرة</label>
             <input
               type="url"
               className="field-input"
-              placeholder="https://..."
               value={form.image}
               onChange={(e) => setForm({ ...form, image: e.target.value })}
             />

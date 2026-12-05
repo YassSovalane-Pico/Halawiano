@@ -46,10 +46,11 @@ function OrdersContent() {
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>متابعة الطلبات</h1>
-          <p className={styles.subtitle}>
-            يتم تحديث حالة طلباتكم تلقائياً كل 15 ثانية
-            {lastUpdated ? ` • آخر تحديث: ${lastUpdated.toLocaleTimeString('ar-EG')}` : ''}
-          </p>
+          {lastUpdated && (
+            <p className={styles.subtitle}>
+              آخر تحديث: {lastUpdated.toLocaleTimeString('ar-EG')}
+            </p>
+          )}
         </div>
         <button type="button" onClick={fetchOrders} className="btn btn-outline">
           تحديث الآن

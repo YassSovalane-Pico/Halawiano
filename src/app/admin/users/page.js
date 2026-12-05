@@ -88,7 +88,7 @@ export default function AdminUsersPage() {
           type="search"
           className="field-input"
           style={{ maxWidth: 320 }}
-          placeholder="ابحث بالاسم أو رقم الهاتف..."
+          placeholder="ابحث بالاسم أو الهاتف"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

@@ -112,7 +112,6 @@ export default function AdminCategoriesPage() {
           <input
             type="text"
             className="field-input"
-            placeholder="مثال: حلويات فاخرة"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required

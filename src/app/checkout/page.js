@@ -116,7 +116,6 @@ export default function CheckoutPage() {
               id="checkout-address"
               rows={3}
               className="field-textarea"
-              placeholder="الحي، اسم الشارع، رقم العقار، الدور، وأقرب معلم مميز"
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               required
@@ -125,13 +124,12 @@ export default function CheckoutPage() {
 
           <div className="field-group">
             <label htmlFor="checkout-notes" className="field-label">
-              ملاحظات إضافية (اختياري)
+              ملاحظات إضافية
             </label>
             <input
               id="checkout-notes"
               type="text"
               className="field-input"
-              placeholder="مثال: التواصل هاتفياً قبل الوصول"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />

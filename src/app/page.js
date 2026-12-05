@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { connectDB } from '@/lib/db';
-import Category from '@/models/Category';
-import Product from '@/models/Product';
+import { getCachedActiveCatalog } from '@/lib/catalog';
 import GsapReveal from '@/components/common/GsapReveal';
 import Tilt3DCard from '@/components/common/Tilt3DCard';
 import CakeStage3D from '@/components/store/CakeStage3D';
@@ -13,28 +11,17 @@ import {
 } from '@/components/store/HomeInteractive';
 import styles from './page.module.css';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 async function getHomeData() {
   try {
-    await connectDB();
-    const categories = await Category.find({ isActive: true })
-      .sort({ sortOrder: 1, createdAt: 1 })
-      .lean();
-
-    const activeIds = categories.map((c) => c._id);
-    const products = await Product.find({
-      categoryId: { $in: activeIds },
-      isAvailable: true,
-    })
-      .populate('categoryId', 'name slug')
-      .sort({ soldCount: -1, createdAt: -1 })
-      .lean();
+    const { categories, products } = await getCachedActiveCatalog();
+    const availableProducts = products.filter((p) => p.isAvailable);
 
     return {
-      categories: JSON.parse(JSON.stringify(categories)),
-      products: JSON.parse(JSON.stringify(products)),
-      totalProductsCount: products.length,
+      categories,
+      products: availableProducts,
+      totalProductsCount: availableProducts.length,
     };
   } catch {
     return { categories: [], products: [], totalProductsCount: 0 };
@@ -59,10 +46,6 @@ export default async function HomePage() {
           <div className={styles.openingSplit}>
             <GsapReveal mode="mount" stagger={0.08}>
               <div className={styles.openingCopy}>
-                <span className={styles.reviewBadge} data-animate>
-                  دار حلويانو • تحضير يومي طازج
-                </span>
-
                 <h1 className={`serif-display ${styles.openingHeadline}`} data-animate>
                   حلويات فاخرة{' '}
                   <span className="serif-italic">بلا تنازلات</span>
@@ -87,7 +70,7 @@ export default async function HomePage() {
           {/* شريط الأقسام التفاعلي السريع في نهاية الشاشة الأولى */}
           {categories.length > 0 && (
             <div className={styles.openingProofStrip}>
-              <span className={styles.proofLabel}>أقسام الدار المعتمدة — اختر للتصفح</span>
+              <span className={styles.proofLabel}>أقسام الدار</span>
               <div className={styles.heroCategoryRail}>
                 {categories.map((cat) => (
                   <Link
@@ -122,30 +105,25 @@ export default async function HomePage() {
         <InteractiveShowcase categories={categories} products={products} />
       </section>
 
-      {/* 3. فصل الأنظمة والمكونات (Foundation Split Mosaic) */}
+      {/* 3. فصل المزايا الرئيسية */}
       <section className={`container ${styles.chapterSectionCompact}`}>
         <GsapReveal stagger={0.08}>
           <div className={styles.chapterLead}>
             <h2 className={`serif-display ${styles.sectionHeading}`} data-animate>
-              تجربة طلب <span className="serif-italic">منضبطة</span> في كل خطوة
+              تجربة طلب <span className="serif-italic">منضبطة</span>
             </h2>
-            <p className={styles.chapterSupport} data-animate>
-              نظام مصمم ليمنحك وضوحاً كاملاً من اختيار الصنف وحتى استلام الفاتورة.
-            </p>
           </div>
 
           <div className={styles.foundationGrid}>
             <div data-animate>
               <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
                 <div className={styles.foundationArtwork}>
-                  <div className={styles.floatingChip}>طلب #HLW-1042 • قيد التجهيز</div>
-                  <div className={styles.floatingChipMuted}>تحديث تلقائي كل 15 ثانية</div>
+                  <div className={styles.floatingChip}>قيد التجهيز</div>
+                  <div className={styles.floatingChipMuted}>تتبع مباشر</div>
                 </div>
                 <div className={styles.foundationCaption}>
-                  <strong>تتبع فوري ومباشر.</strong>
-                  <span>
-                    تابع انتقال طلبك من التجهيز إلى الخروج للتوصيل وحتى التسليم دون عناء المتابعة الهاتفية.
-                  </span>
+                  <strong>تتبع فوري ومباشر</strong>
+                  <span>متابعة كل مرحلة حتى التسليم.</span>
                 </div>
               </Tilt3DCard>
             </div>
@@ -153,14 +131,12 @@ export default async function HomePage() {
             <div data-animate>
               <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
                 <div className={styles.foundationArtwork}>
-                  <div className={styles.floatingChip}>الدفع نقداً عند الاستلام</div>
-                  <div className={styles.floatingChipMuted}>سجل طلبات وعنوان افتراضي محفوظ</div>
+                  <div className={styles.floatingChip}>الدفع عند الاستلام</div>
+                  <div className={styles.floatingChipMuted}>حساب محفوظ</div>
                 </div>
                 <div className={styles.foundationCaption}>
-                  <strong>موثوقية كاملة في السداد.</strong>
-                  <span>
-                    احفظ عنوانك المفضل مرة واحدة وأتمم طلباتك خلال ثوانٍ مع مراجعة الأسعار بشفافية تامة.
-                  </span>
+                  <strong>سداد نقدي موثوق</strong>
+                  <span>عنوان محفوظ وإتمام سريع للطلب.</span>
                 </div>
               </Tilt3DCard>
             </div>

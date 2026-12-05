@@ -69,7 +69,6 @@ function RegisterForm() {
               id="fullName"
               type="text"
               className="field-input"
-              placeholder="الاسم الثلاثي"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
@@ -84,7 +83,6 @@ function RegisterForm() {
               id="phone"
               type="tel"
               className="field-input"
-              placeholder="مثال: 01012345678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
@@ -99,7 +97,6 @@ function RegisterForm() {
               id="defaultAddress"
               rows={2}
               className="field-textarea"
-              placeholder="الحي، الشارع، رقم العقار والدور (اختياري)"
               value={defaultAddress}
               onChange={(e) => setDefaultAddress(e.target.value)}
             />
@@ -113,7 +110,6 @@ function RegisterForm() {
               id="password"
               type="password"
               className="field-input"
-              placeholder="مثال: Halawiano2026"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={8}

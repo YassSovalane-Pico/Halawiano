@@ -26,7 +26,7 @@ export function OpeningSearchShell() {
         id="hero-search"
         type="search"
         className={styles.openingInput}
-        placeholder="ابحث عن تورتة، كنافة، كوكيز..."
+        placeholder="ابحث في القائمة"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -59,7 +59,7 @@ export function WarmConversionPill() {
         id="warm-phone"
         type="tel"
         className={styles.pillInput}
-        placeholder="أدخل رقم هاتفك لبدء الطلب أو إنشاء حساب"
+        placeholder="رقم الهاتف"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
       />

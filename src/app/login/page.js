@@ -74,7 +74,6 @@ function LoginForm() {
               id="phone"
               type="tel"
               className="field-input"
-              placeholder="مثال: 01012345678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
@@ -89,7 +88,6 @@ function LoginForm() {
               id="password"
               type="password"
               className="field-input"
-              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
