@@ -54,13 +54,6 @@ export default function Footer() {
 
         <div className={styles.utilityRow}>
           <span>© {new Date().getFullYear()} دار حلويانو — جميع الحقوق محفوظة</span>
-          <span>الجنيه المصري (ج.م) • تحضير يومي طازج</span>
-        </div>
-
-        <div className={styles.disclosure}>
-          <p>
-            جميع الأسعار المعروضة تشمل التحضير والتغليف القياسي. يتم تأكيد الطلبات ومتابعة حالتها حصرياً عبر الحسابات المسجلة لضمان دقة التوصيل وموثوقية الخدمة وفق ضوابط الحماية المعتمدة.
-          </p>
         </div>
       </div>
     </footer>

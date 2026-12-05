@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { getCachedActiveCatalog } from '@/lib/catalog';
 import GsapReveal from '@/components/common/GsapReveal';
-import Tilt3DCard from '@/components/common/Tilt3DCard';
 import CakeStage3D from '@/components/store/CakeStage3D';
 import InteractiveShowcase from '@/components/store/InteractiveShowcase';
 import {
@@ -104,46 +103,7 @@ export default async function HomePage() {
         <InteractiveShowcase categories={categories} products={products} />
       </section>
 
-      {/* 3. فصل المزايا الرئيسية */}
-      <section className={`container ${styles.chapterSectionCompact}`}>
-        <GsapReveal stagger={0.08}>
-          <div className={styles.chapterLead}>
-            <h2 className={`serif-display ${styles.sectionHeading}`} data-animate>
-              تجربة طلب <span className="serif-italic">منضبطة</span>
-            </h2>
-          </div>
-
-          <div className={styles.foundationGrid}>
-            <div data-animate>
-              <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
-                <div className={styles.foundationArtwork}>
-                  <div className={styles.floatingChip}>قيد التجهيز</div>
-                  <div className={styles.floatingChipMuted}>تتبع مباشر</div>
-                </div>
-                <div className={styles.foundationCaption}>
-                  <strong>تتبع فوري ومباشر</strong>
-                  <span>متابعة كل مرحلة حتى التسليم.</span>
-                </div>
-              </Tilt3DCard>
-            </div>
-
-            <div data-animate>
-              <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
-                <div className={styles.foundationArtwork}>
-                  <div className={styles.floatingChip}>مرونة كاملة في الطلب</div>
-                  <div className={styles.floatingChipMuted}>حساب محفوظ</div>
-                </div>
-                <div className={styles.foundationCaption}>
-                  <strong>إتمام سريع وموثوق</strong>
-                  <span>عنوان محفوظ وتجهيز فوري للطلب.</span>
-                </div>
-              </Tilt3DCard>
-            </div>
-          </div>
-        </GsapReveal>
-      </section>
-
-      {/* 4. الاقتباس التحريري وشريط الأرقام الذهبية المعدنية */}
+      {/* 3. الاقتباس التحريري */}
       <section className={styles.quoteSection}>
         <div className="container">
           <GsapReveal stagger={0.08}>
@@ -155,26 +115,6 @@ export default async function HomePage() {
               </footer>
             </blockquote>
           </GsapReveal>
-        </div>
-
-        <div className={styles.metricBand}>
-          <div className={`container ${styles.metricGrid}`}>
-            <div className={styles.metricItem}>
-              <div className={styles.amberGlow} aria-hidden="true" />
-              <span className={`metallic-numeral ${styles.metricValue}`}>
-                {totalProductsCount || 7}+
-              </span>
-              <span className={styles.metricLabel}>صنفاً متاحاً بالتحضير اليومي</span>
-            </div>
-
-            <div className={styles.metricItem}>
-              <div className={styles.amberGlow} aria-hidden="true" />
-              <span className={`metallic-numeral ${styles.metricValue}`}>
-                {categories.length || 5}
-              </span>
-              <span className={styles.metricLabel}>أقسام متخصصة من مطبخ الدار</span>
-            </div>
-          </div>
         </div>
       </section>
 
