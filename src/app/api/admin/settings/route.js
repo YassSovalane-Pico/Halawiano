@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/db';
 import { normalizePhone, requireAdmin } from '@/lib/auth';
 import StoreSettings from '@/models/StoreSettings';
@@ -76,6 +77,7 @@ export async function PATCH(request) {
     });
 
     const settings = await getEffectiveStoreSettings();
+    revalidatePath('/');
     return NextResponse.json({ settings });
   } catch (error) {
     console.error('PATCH /api/admin/settings error:', error);

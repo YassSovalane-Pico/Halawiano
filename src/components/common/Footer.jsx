@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from './Logo';
+import WhatsAppContact from '../store/WhatsAppContact';
 import styles from './Footer.module.css';
 
 export default function Footer() {
@@ -37,10 +38,14 @@ export default function Footer() {
             </div>
 
             <div className={styles.col}>
-              <h3 className={styles.colTitle}>الخدمة</h3>
+              <h3 className={styles.colTitle}>الخدمة والتواصل</h3>
               <Link href="/checkout">إتمام الطلب</Link>
               <Link href="/orders">التتبع المباشر</Link>
-              <Link href="/register">إنشاء حساب</Link>
+              <WhatsAppContact
+                variant="footer"
+                className={styles.whatsappFooterLink}
+                label="تواصل معنا (واتساب)"
+              />
             </div>
 
             <div className={styles.col}>

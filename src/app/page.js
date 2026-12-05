@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { getCachedActiveCatalog } from '@/lib/catalog';
+import { getEffectiveStoreSettings } from '@/app/api/settings/route';
 import GsapReveal from '@/components/common/GsapReveal';
 import CakeStage3D from '@/components/store/CakeStage3D';
 import InteractiveShowcase from '@/components/store/InteractiveShowcase';
+import OffersMarquee from '@/components/store/OffersMarquee';
+import WhatsAppContact from '@/components/store/WhatsAppContact';
 import {
   OpeningSearchShell,
   WarmConversionPill,
@@ -11,23 +14,11 @@ import styles from './page.module.css';
 
 export const revalidate = 60;
 
-async function getHomeData() {
-  try {
-    const { categories, products } = await getCachedActiveCatalog();
-    const availableProducts = products.filter((p) => p.isAvailable);
-
-    return {
-      categories,
-      products: availableProducts,
-      totalProductsCount: availableProducts.length,
-    };
-  } catch {
-    return { categories: [], products: [], totalProductsCount: 0 };
-  }
-}
-
 export default async function HomePage() {
-  const { categories, products, totalProductsCount } = await getHomeData();
+  const [{ categories, products }, settings] = await Promise.all([
+    getCachedActiveCatalog(),
+    getEffectiveStoreSettings().catch(() => null),
+  ]);
 
   return (
     <div className={styles.page}>
@@ -65,7 +56,6 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* شريط الأقسام التفاعلي السريع في نهاية الشاشة الأولى */}
           {categories.length > 0 && (
             <div className={styles.openingProofStrip}>
               <span className={styles.proofLabel}>أقسام الدار</span>
@@ -103,22 +93,26 @@ export default async function HomePage() {
         <InteractiveShowcase categories={categories} products={products} />
       </section>
 
-      {/* 3. الاقتباس التحريري */}
-      <section className={styles.quoteSection}>
-        <div className="container">
-          <GsapReveal stagger={0.08}>
-            <blockquote className={`serif-display ${styles.editorialQuote}`} data-animate>
-              &ldquo;الحلوى الاستثنائية تبدأ باحترام الخامة والوقت، وتكتمل حين تصل إليكم{' '}
-              <span className="serif-italic">بذات النضارة</span> التي خرجت بها من المطبخ.&rdquo;
-              <footer className={styles.quoteAttribution}>
-                مطبخ دار حلويانو للحلويات الفاخرة
-              </footer>
-            </blockquote>
-          </GsapReveal>
-        </div>
-      </section>
+      {/* 3. شريط العروض والخصومات المتحرك */}
+      {settings?.offersEnabled !== false && (
+        <section className={styles.offersSection}>
+          <div className="container">
+            <GsapReveal stagger={0.08}>
+              <div className={styles.chapterLead}>
+                <h2 className={`serif-display ${styles.sectionHeading}`} data-animate>
+                  عروض <span className="serif-italic">وباقات</span> الدار
+                </h2>
+                <p className={styles.chapterSupport} data-animate>
+                  خصومات وهدايا تُطبّق تلقائياً داخل سلتك عند طلب أكثر من صنف.
+                </p>
+              </div>
+            </GsapReveal>
+          </div>
+          <OffersMarquee settings={settings} />
+        </section>
+      )}
 
-      {/* 5. قسم التحويل الختامي الدافئ */}
+      {/* 4. قسم التحويل الختامي الدافئ + تواصل معنا عبر واتساب */}
       <section className={styles.warmHorizon}>
         <div className={styles.grainOverlay} aria-hidden="true" />
         <div className={`container ${styles.warmContent}`}>
@@ -127,9 +121,13 @@ export default async function HomePage() {
             <span className="serif-italic">في أقل من دقيقة</span>
           </h2>
           <p className={styles.warmSupport}>
-            أنشئ حسابك برقم الهاتف أو تصفح القائمة مباشرة لتجربة طلب سلسة ودفع عند الاستلام.
+            أنشئ حسابك برقم الهاتف أو تصفح القائمة مباشرة لتجربة طلب سلسة، أو تواصل معنا مباشرة عبر واتساب.
           </p>
           <WarmConversionPill />
+          <WhatsAppContact
+            className={styles.whatsappHorizonBtn}
+            label="تواصل معنا عبر واتساب"
+          />
         </div>
       </section>
     </div>

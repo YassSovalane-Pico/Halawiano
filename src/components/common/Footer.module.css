@@ -51,11 +51,18 @@
   letter-spacing: -0.02em;
   color: var(--color-muted);
   border-radius: 2px;
-  transition: color var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color var(--transition), opacity var(--transition);
 }
 
 .col a:hover {
   color: var(--color-white);
+}
+
+.whatsappFooterLink:hover {
+  opacity: 0.85;
 }
 
 .utilityRow {
