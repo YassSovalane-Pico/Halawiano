@@ -85,11 +85,19 @@ export async function POST(request) {
     });
 
     await connectDB();
-    const updatedUser = await User.findByIdAndUpdate(
+    let updatedUser = await User.findByIdAndUpdate(
       user._id,
-      { avatar: uploadResult.secure_url },
-      { new: true }
+      { $set: { avatar: uploadResult.secure_url } },
+      { new: true, strict: false }
     );
+
+    if (!updatedUser?.avatar) {
+      await User.collection.updateOne(
+        { _id: user._id },
+        { $set: { avatar: uploadResult.secure_url } }
+      );
+      updatedUser = await User.findById(user._id).lean();
+    }
 
     await logAuditEvent({
       action: 'USER_AVATAR_UPDATED',
@@ -101,9 +109,14 @@ export async function POST(request) {
       ip,
     });
 
+    const sanitized = sanitizeUser(updatedUser);
+    if (sanitized && !sanitized.avatar) {
+      sanitized.avatar = uploadResult.secure_url;
+    }
+
     return NextResponse.json({
       avatar: uploadResult.secure_url,
-      user: sanitizeUser(updatedUser),
+      user: sanitized,
     });
   } catch (error) {
     console.error('Avatar upload error:', error);

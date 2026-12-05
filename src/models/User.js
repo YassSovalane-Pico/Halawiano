@@ -42,4 +42,8 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+if (mongoose.models.User && !mongoose.models.User.schema.path('avatar')) {
+  delete mongoose.models.User;
+}
+
 export default mongoose.models.User || mongoose.model('User', userSchema);

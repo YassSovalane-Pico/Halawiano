@@ -123,7 +123,11 @@ export default function ProfilePage() {
         setError(data.error || 'تعذر رفع الصورة الشخصية.');
         return;
       }
-      setUser(data.user);
+      setUser((prev) => ({
+        ...(prev || {}),
+        ...(data.user || {}),
+        avatar: data.avatar || data.user?.avatar || '',
+      }));
       setMessage('تم تحديث الصورة الشخصية بنجاح.');
     } catch {
       setError('حدث خطأ أثناء رفع الصورة.');
