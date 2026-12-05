@@ -6,6 +6,56 @@ import { useAuth } from '@/components/common/AuthContext';
 import { formatDate, formatPrice } from '@/lib/constants';
 import styles from './profile.module.css';
 
+/**
+ * تصغير وضغط الصورة محلياً في المتصفح قبل رفعها لضمان سرعة واستقرار الرفع
+ */
+async function compressAvatarFile(file) {
+  if (typeof window === 'undefined' || !file.type?.startsWith('image/')) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const targetW = Math.max(1, Math.round(img.width * scale));
+      const targetH = Math.max(1, Math.round(img.height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(new File([blob], 'avatar.jpg', { type: 'image/jpeg' }));
+          } else {
+            resolve(file);
+          }
+        },
+        'image/jpeg',
+        0.88
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export default function ProfilePage() {
   const { user, loading, setUser } = useAuth();
   const fileInputRef = useRef(null);
@@ -54,15 +104,16 @@ export default function ProfilePage() {
   }
 
   const handleAvatarChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
     setMessage('');
     setError('');
     setUploadingAvatar(true);
 
     try {
+      const processedFile = await compressAvatarFile(rawFile);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', processedFile);
       const res = await fetch('/api/profile/avatar', {
         method: 'POST',
         body: fd,
@@ -82,7 +133,8 @@ export default function ProfilePage() {
     }
   };
 
-  const handleRemoveAvatar = async () => {
+  const handleRemoveAvatar = async (e) => {
+    e.stopPropagation();
     setMessage('');
     setError('');
     setUploadingAvatar(true);
@@ -161,14 +213,25 @@ export default function ProfilePage() {
 
   return (
     <div className={`container ${styles.page}`}>
-      {/* بطاقة الغلاف والملف الشخصي الفاخرة */}
       <section className={`display-case ${styles.coverCard}`}>
         <div className="masked-rim" aria-hidden="true" />
         <div className={styles.coverGlow} aria-hidden="true" />
 
         <div className={styles.coverBody}>
           <div className={styles.avatarColumn}>
-            <div className={styles.avatarRing}>
+            <div
+              className={`${styles.avatarRing} ${uploadingAvatar ? styles.avatarBusy : ''}`}
+              onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && !uploadingAvatar) {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              aria-label="تحديث الصورة الشخصية"
+            >
               {user?.avatar ? (
                 <img
                   src={user.avatar}
@@ -180,38 +243,54 @@ export default function ProfilePage() {
                   {initialChar}
                 </span>
               )}
+
+              <div className={styles.avatarOverlay}>
+                {uploadingAvatar ? (
+                  <span className={styles.spinner} aria-hidden="true" />
+                ) : (
+                  <div className={styles.overlayIcons}>
+                    <button
+                      type="button"
+                      className={styles.iconCircleBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileInputRef.current?.click();
+                      }}
+                      aria-label="اختيار صورة جديدة"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                      </svg>
+                    </button>
+
+                    {user?.avatar && (
+                      <button
+                        type="button"
+                        className={`${styles.iconCircleBtn} ${styles.deleteIconBtn}`}
+                        onClick={handleRemoveAvatar}
+                        aria-label="حذف الصورة"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M8 6V4h8v2" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
+              accept="image/*"
               onChange={handleAvatarChange}
               className={styles.hiddenInput}
               aria-label="رفع صورة شخصية"
             />
-
-            <div className={styles.avatarActions}>
-              <button
-                type="button"
-                disabled={uploadingAvatar}
-                onClick={() => fileInputRef.current?.click()}
-                className="btn btn-secondary"
-                style={{ height: 32, padding: '0 14px', fontSize: 12 }}
-              >
-                {uploadingAvatar ? 'جاري الرفع...' : 'تغيير الصورة'}
-              </button>
-              {user?.avatar && (
-                <button
-                  type="button"
-                  disabled={uploadingAvatar}
-                  onClick={handleRemoveAvatar}
-                  className={styles.removeAvatarBtn}
-                >
-                  إزالة
-                </button>
-              )}
-            </div>
           </div>
 
           <div className={styles.identityInfo}>
@@ -240,7 +319,6 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      {/* شريط إحصائيات العميل بالأرقام الذهبية */}
       <section className={styles.statsGrid}>
         <div className={`display-case ${styles.statCard}`}>
           <div className="masked-rim" aria-hidden="true" />
@@ -268,7 +346,6 @@ export default function ProfilePage() {
       {message && <div className={styles.successBox}>{message}</div>}
       {error && <div className={styles.errorBox}>{error}</div>}
 
-      {/* شبكة البيانات الشخصية والأمان */}
       <section className={styles.formsGrid}>
         <form onSubmit={handleSaveInfo} className={`display-case ${styles.panelCard}`}>
           <div className="masked-rim" aria-hidden="true" />

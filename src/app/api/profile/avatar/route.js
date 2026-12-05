@@ -7,13 +7,8 @@ import { getClientIp, verifySameOrigin } from '@/lib/security';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { logAuditEvent } from '@/lib/audit';
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 ميجابايت
-const ALLOWED_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-]);
+const MAX_AVATAR_BYTES = 10 * 1024 * 1024; // 10 ميجابايت
+const ALLOWED_EXT_RE = /\.(jpe?g|png|webp|avif|gif|heic|heif)$/i;
 
 export async function POST(request) {
   const originError = verifySameOrigin(request);
@@ -51,16 +46,18 @@ export async function POST(request) {
       );
     }
 
-    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    const isImageMime = file.type?.startsWith('image/');
+    const isImageExt = ALLOWED_EXT_RE.test(file.name || '');
+    if (!isImageMime && !isImageExt) {
       return NextResponse.json(
-        { error: 'يُسمح فقط بصور JPEG أو PNG أو WebP أو AVIF.' },
+        { error: 'الملف المختار يجب أن يكون صورة صالحة.' },
         { status: 400 }
       );
     }
 
     if (file.size > MAX_AVATAR_BYTES) {
       return NextResponse.json(
-        { error: 'يجب ألا يتجاوز حجم الصورة الشخصية 2 ميجابايت.' },
+        { error: 'يجب ألا يتجاوز حجم الصورة الشخصية 10 ميجابايت.' },
         { status: 400 }
       );
     }
@@ -74,8 +71,9 @@ export async function POST(request) {
         {
           folder: 'halawiano/avatars',
           resource_type: 'image',
+          format: 'webp',
           transformation: [
-            { width: 400, height: 400, crop: 'fill', gravity: 'face' },
+            { width: 480, height: 480, crop: 'fill', gravity: 'face' },
           ],
         },
         (err, result) => {

@@ -39,12 +39,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
 }
 
 .avatarRing {
-  width: 112px;
-  height: 112px;
+  position: relative;
+  width: 118px;
+  height: 118px;
   border-radius: 9999px;
   border: 2px solid var(--color-gold);
   background: radial-gradient(circle at 30% 30%, #1c1d22, #0b0c0e);
@@ -53,6 +53,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
 .avatarImg {
@@ -62,30 +63,77 @@
 }
 
 .avatarInitial {
-  font-size: 2.6rem;
+  font-size: 2.8rem;
   color: var(--color-gold-light);
 }
 
-.hiddenInput {
-  display: none;
+.avatarOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 6, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-action);
 }
 
-.avatarActions {
+.avatarRing:hover .avatarOverlay,
+.avatarRing:focus-within .avatarOverlay,
+.avatarBusy .avatarOverlay {
+  opacity: 1;
+}
+
+.overlayIcons {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.removeAvatarBtn {
-  background: transparent;
-  border: none;
-  color: var(--color-muted);
-  font-size: 12px;
+.iconCircleBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(18, 19, 23, 0.85);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
 }
 
-.removeAvatarBtn:hover {
-  color: var(--color-danger);
+.iconCircleBtn:hover {
+  background: var(--color-white);
+  color: var(--color-black);
+  border-color: var(--color-white);
+}
+
+.deleteIconBtn:hover {
+  background: rgba(225, 29, 72, 0.9);
+  color: var(--color-white);
+  border-color: rgba(225, 29, 72, 0.9);
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--color-gold-light);
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hiddenInput {
+  display: none;
 }
 
 .identityInfo {
