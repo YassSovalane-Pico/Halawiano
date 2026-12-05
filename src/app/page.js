@@ -5,7 +5,6 @@ import Tilt3DCard from '@/components/common/Tilt3DCard';
 import CakeStage3D from '@/components/store/CakeStage3D';
 import InteractiveShowcase from '@/components/store/InteractiveShowcase';
 import {
-  FaqAccordion,
   OpeningSearchShell,
   WarmConversionPill,
 } from '@/components/store/HomeInteractive';
@@ -170,12 +169,6 @@ export default async function HomePage() {
 
             <div className={styles.metricItem}>
               <div className={styles.amberGlow} aria-hidden="true" />
-              <span className={`metallic-numeral ${styles.metricValue}`}>15s</span>
-              <span className={styles.metricLabel}>معدل التحديث التلقائي لحالة الطلب</span>
-            </div>
-
-            <div className={styles.metricItem}>
-              <div className={styles.amberGlow} aria-hidden="true" />
               <span className={`metallic-numeral ${styles.metricValue}`}>100%</span>
               <span className={styles.metricLabel}>سداد نقدي آمن عند الاستلام</span>
             </div>
@@ -183,22 +176,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. قسم الأسئلة الشائعة المقسم */}
-      <section className={`container ${styles.faqSection}`}>
-        <div className={styles.faqSplit}>
-          <div className={styles.faqIntro}>
-            <h2 className={`serif-display ${styles.sectionHeading}`}>
-              أسئلة <span className="serif-italic">شائعة</span>
-            </h2>
-            <p className={styles.faqContact}>
-              إجابات مباشرة حول آلية الطلب والتوصيل ومتابعة الحساب.
-            </p>
-          </div>
-          <FaqAccordion />
-        </div>
-      </section>
-
-      {/* 6. قسم التحويل الختامي الدافئ */}
+      {/* 5. قسم التحويل الختامي الدافئ */}
       <section className={styles.warmHorizon}>
         <div className={styles.grainOverlay} aria-hidden="true" />
         <div className={`container ${styles.warmContent}`}>

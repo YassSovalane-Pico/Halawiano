@@ -229,8 +229,8 @@ export default function CakeStage3D() {
     scene.environment = envTarget.texture;
 
     camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
-    camera.position.set(0, 2.75, 5.45);
-    camera.lookAt(0, 0.52, 0);
+    camera.position.set(0, 2.8, 5.75);
+    camera.lookAt(0, 0.48, 0);
 
     // إضاءة استوديو احترافية منخفضة التشبع
     const ambient = new THREE.AmbientLight(0xfff0cc, 0.25);
@@ -359,7 +359,7 @@ export default function CakeStage3D() {
       new THREE.LatheGeometry(lathePoints, 48),
       standMetalMat
     );
-    pedestal.position.y = -0.98;
+    pedestal.position.y = -1.005;
     pedestal.receiveShadow = true;
     stageGroup.add(pedestal);
 
@@ -368,7 +368,7 @@ export default function CakeStage3D() {
       goldRimMat
     );
     baseGoldRing.rotation.x = Math.PI / 2;
-    baseGoldRing.position.y = -0.94;
+    baseGoldRing.position.y = -0.965;
     stageGroup.add(baseGoldRing);
 
     const plate = new THREE.Mesh(
@@ -380,23 +380,23 @@ export default function CakeStage3D() {
     stageGroup.add(plate);
 
     const plateGoldRim = new THREE.Mesh(
-      new THREE.TorusGeometry(1.68, 0.02, 16, 80),
+      new THREE.TorusGeometry(1.68, 0.018, 16, 80),
       goldRimMat
     );
     plateGoldRim.rotation.x = Math.PI / 2;
-    plateGoldRim.position.y = 0.055;
+    plateGoldRim.position.y = 0.052;
     stageGroup.add(plateGoldRim);
 
     const goldBoard = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.29, 1.29, 0.018, 64),
+      new THREE.CylinderGeometry(1.29, 1.29, 0.016, 64),
       goldRimMat
     );
-    goldBoard.position.y = 0.072;
+    goldBoard.position.y = 0.075;
     stageGroup.add(goldBoard);
 
     // 2. بناء التورتة من 6 شرائح منفصلة بطبقات غنية وتفاصيل عضوية
     const cakeGroup = new THREE.Group();
-    cakeGroup.position.y = 0.085;
+    cakeGroup.position.y = 0.098;
     stageGroup.add(cakeGroup);
 
     const slices = [];
@@ -448,8 +448,8 @@ export default function CakeStage3D() {
       topGlaze.castShadow = true;
       sliceGroup.add(topGlaze);
 
-      // الغلاف الجانبي المقوس بالجاناش اللامع
-      const wallShellGeo = createOuterArcShellGeometry(cakeRadius, 1.02, -startA - arcA, arcA);
+      // الغلاف الجانبي المقوس بالجاناش اللامع (بنفس زاوية startA..startA+arcA الدقيقة)
+      const wallShellGeo = createOuterArcShellGeometry(cakeRadius, 1.02, startA, arcA);
       const wallShell = new THREE.Mesh(wallShellGeo, ganacheMat);
       wallShell.position.y = 0.51;
       wallShell.castShadow = true;
@@ -690,7 +690,7 @@ export default function CakeStage3D() {
       const targetRotX = 0.04 + pointerY * 0.12;
       stageGroup.rotation.y += (targetRotY - stageGroup.rotation.y) * 0.07;
       stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.07;
-      cakeGroup.position.y = 0.085 + scrollExplosion * 0.2;
+      cakeGroup.position.y = 0.098 + scrollExplosion * 0.2;
       keyLight.position.x = 3.8 - scrollExplosion * 2.4;
 
       // إدارة التوقيت التلقائي للإعادة السحرية بعد أكل جميع القطع
