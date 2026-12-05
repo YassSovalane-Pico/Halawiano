@@ -1,12 +1,12 @@
 .shell {
   display: flex;
   min-height: 100vh;
-  background-color: var(--color-bg);
+  background-color: var(--color-canvas);
 }
 
 .main {
   flex: 1;
-  padding: 28px;
+  padding: 32px;
   max-width: 100%;
   overflow-x: hidden;
 }
@@ -17,43 +17,46 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .pageTitle {
-  font-size: 1.7rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.01em;
+  color: var(--color-white);
 }
 
 .pageSubtitle {
-  color: var(--color-text-muted);
-  font-size: 0.92rem;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
 .kpiCard {
-  padding: 18px 20px;
+  position: relative;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .kpiLabel {
-  font-size: 0.86rem;
-  color: var(--color-text-muted);
-  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-muted);
+  font-weight: 500;
 }
 
 .kpiValue {
-  font-size: 1.55rem;
-  font-weight: 900;
-  color: var(--color-primary-hover);
+  font-size: 28px;
+  line-height: 1.15;
 }
 
 .tableWrap {
@@ -63,22 +66,26 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 
 .table th,
 .table td {
   padding: 13px 14px;
   text-align: right;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-rule);
   vertical-align: middle;
 }
 
 .table th {
-  font-weight: 800;
-  color: var(--color-text-muted);
-  background-color: var(--color-bg);
+  font-weight: 500;
+  color: var(--color-muted);
+  background-color: rgba(4, 4, 6, 0.6);
   white-space: nowrap;
+}
+
+.table td {
+  color: var(--color-label);
 }
 
 .table tr:last-child td {
@@ -88,41 +95,50 @@
 .filterRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 18px;
 }
 
 .pillBtn {
   padding: 7px 14px;
-  border-radius: var(--radius-full);
-  border: 1.5px solid var(--color-border);
-  background-color: var(--color-surface);
-  font-weight: 700;
-  font-size: 0.86rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-edge);
+  background-color: rgba(28, 29, 34, 0.55);
+  color: var(--color-body);
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
+  transition: all var(--transition);
+}
+
+.pillBtn:hover {
+  border-color: var(--color-muted);
+  color: var(--color-white);
 }
 
 .pillActive {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #ffffff;
+  background-color: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-black);
 }
 
 .alertError {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
-  font-weight: 700;
+  border: 1px solid rgba(242, 139, 156, 0.3);
+  font-weight: 500;
   margin-bottom: 14px;
 }
 
 .alertSuccess {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background-color: var(--color-success-soft);
   color: var(--color-success);
-  font-weight: 700;
+  border: 1px solid rgba(121, 210, 166, 0.3);
+  font-weight: 500;
   margin-bottom: 14px;
 }
 

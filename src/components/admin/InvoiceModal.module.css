@@ -1,7 +1,8 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(61, 35, 20, 0.5);
+  background-color: rgba(4, 4, 6, 0.78);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,7 +15,9 @@
   width: 100%;
   max-width: 680px;
   padding: 24px;
-  background-color: #ffffff;
+  background: #ffffff;
+  color: #0b0c0e;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -24,6 +27,18 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e3e9;
+}
+
+.topActions :global(.btn-primary) {
+  background-color: #0b0c0e;
+  color: #ffffff;
+}
+
+.topActions :global(.btn-outline) {
+  color: #0b0c0e;
+  border-color: #c7c9d1;
 }
 
 .invoiceBody {
@@ -39,7 +54,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 2px solid var(--color-border);
+  border-bottom: 2px solid #e2e3e9;
 }
 
 .meta {
@@ -47,35 +62,35 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .customerBox {
   padding: 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg);
+  border-radius: 8px;
+  background-color: #f6f6f8;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 
 .table th,
 .table td {
   padding: 10px 12px;
   text-align: right;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #e2e3e9;
 }
 
 .table th {
-  background-color: var(--color-bg);
-  font-weight: 800;
+  background-color: #f6f6f8;
+  font-weight: 700;
 }
 
 .totalBox {
@@ -85,19 +100,20 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-primary-soft);
+  border-radius: 8px;
+  background-color: #f6f4ee;
+  border: 1px solid #e5dcc5;
 }
 
 .grandTotal strong {
-  font-size: 1.25rem;
-  color: var(--color-primary-hover);
+  font-size: 19px;
+  color: #7c6434;
 }
 
 .thanks {
   text-align: center;
-  font-size: 0.88rem;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: #5e616e;
 }
 
 @media print {

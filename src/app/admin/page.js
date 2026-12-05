@@ -34,7 +34,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   if (loading) {
-    return <div>جاري تحميل المؤشرات...</div>;
+    return <div style={{ color: 'var(--color-muted)' }}>جاري تحميل المؤشرات...</div>;
   }
 
   if (error) {
@@ -58,21 +58,33 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className={styles.kpiGrid}>
-        <div className={`card ${styles.kpiCard}`}>
+        <div className={`display-case ${styles.kpiCard}`}>
+          <div className="masked-rim" aria-hidden="true" />
           <span className={styles.kpiLabel}>مبيعات اليوم</span>
-          <strong className={styles.kpiValue}>{formatPrice(summary.todayRevenue)}</strong>
+          <strong className={`metallic-numeral ${styles.kpiValue}`}>
+            {formatPrice(summary.todayRevenue)}
+          </strong>
         </div>
-        <div className={`card ${styles.kpiCard}`}>
+        <div className={`display-case ${styles.kpiCard}`}>
+          <div className="masked-rim" aria-hidden="true" />
           <span className={styles.kpiLabel}>مبيعات الشهر الحالي</span>
-          <strong className={styles.kpiValue}>{formatPrice(summary.monthRevenue)}</strong>
+          <strong className={`metallic-numeral ${styles.kpiValue}`}>
+            {formatPrice(summary.monthRevenue)}
+          </strong>
         </div>
-        <div className={`card ${styles.kpiCard}`}>
+        <div className={`display-case ${styles.kpiCard}`}>
+          <div className="masked-rim" aria-hidden="true" />
           <span className={styles.kpiLabel}>إجمالي الإيرادات</span>
-          <strong className={styles.kpiValue}>{formatPrice(summary.totalRevenue)}</strong>
+          <strong className={`metallic-numeral ${styles.kpiValue}`}>
+            {formatPrice(summary.totalRevenue)}
+          </strong>
         </div>
-        <div className={`card ${styles.kpiCard}`}>
+        <div className={`display-case ${styles.kpiCard}`}>
+          <div className="masked-rim" aria-hidden="true" />
           <span className={styles.kpiLabel}>العملاء المسجلون</span>
-          <strong className={styles.kpiValue}>{summary.totalCustomers}</strong>
+          <strong className={`metallic-numeral ${styles.kpiValue}`}>
+            {summary.totalCustomers}
+          </strong>
         </div>
       </div>
 
@@ -80,8 +92,8 @@ export default function AdminDashboardPage() {
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: 18,
-          marginBottom: 22,
+          gap: 16,
+          marginBottom: 24,
         }}
       >
         <DailySalesChart dailySales={dailySales} />
@@ -91,9 +103,10 @@ export default function AdminDashboardPage() {
         />
       </div>
 
-      <div className="card" style={{ padding: 20 }}>
-        <div className={styles.pageHeader} style={{ marginBottom: 12 }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
+      <div className="display-case" style={{ padding: 22 }}>
+        <div className="masked-rim" aria-hidden="true" />
+        <div className={styles.pageHeader} style={{ marginBottom: 14 }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--color-white)' }}>
             الأصناف الأكثر طلباً
           </h2>
           <Link href="/admin/products" className="btn btn-outline">
@@ -114,7 +127,7 @@ export default function AdminDashboardPage() {
             <tbody>
               {topProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                  <td colSpan={4} style={{ textAlign: 'center', color: 'var(--color-muted)' }}>
                     لا توجد بيانات مبيعات مسجلة حتى الآن.
                   </td>
                 </tr>

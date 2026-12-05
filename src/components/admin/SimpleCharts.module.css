@@ -1,5 +1,5 @@
 .chartCard {
-  padding: 20px 22px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -14,13 +14,14 @@
 }
 
 .chartTitle {
-  font-size: 1.12rem;
-  font-weight: 900;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-white);
 }
 
 .chartSub {
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: var(--color-subtle);
 }
 
 .barsContainer {
@@ -41,33 +42,34 @@
 }
 
 .barValue {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 .barTrack {
   flex: 1;
   width: 100%;
-  max-width: 38px;
-  background-color: var(--color-bg);
-  border-radius: var(--radius-sm);
+  max-width: 34px;
+  background-color: rgba(4, 4, 6, 0.75);
+  border-radius: 6px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-rule);
 }
 
 .barFill {
   width: 100%;
-  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(180deg, #fff0cc 0%, #ae9357 55%, #5c4924 100%);
+  border-radius: 6px 6px 0 0;
   transition: height 0.35s ease;
 }
 
 .barLabel {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-body);
 }
 
 .statusList {
@@ -86,20 +88,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.88rem;
+  font-size: 13px;
+  color: var(--color-body);
 }
 
 .progressTrack {
   width: 100%;
-  height: 10px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-bg);
+  height: 8px;
+  border-radius: 9999px;
+  background-color: rgba(4, 4, 6, 0.8);
+  border: 1px solid var(--color-rule);
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ae9357 0%, #fff0cc 100%);
   transition: width 0.35s ease;
 }

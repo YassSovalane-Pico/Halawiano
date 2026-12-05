@@ -40,7 +40,7 @@ export default function AdminSidebar() {
     <>
       <div className={`${styles.mobileBar} no-print`}>
         <Link href="/admin">
-          <Logo size="sm" tone="darkInk" />
+          <Logo size="sm" tone="lightInk" />
         </Link>
         <button
           type="button"
@@ -55,7 +55,7 @@ export default function AdminSidebar() {
       <aside className={`${styles.sidebar} ${mobileOpen ? styles.open : ''} no-print`}>
         <div className={styles.brandBox}>
           <Link href="/admin" onClick={() => setMobileOpen(false)}>
-            <Logo size="md" showTagline tone="darkInk" />
+            <Logo size="md" showTagline tone="lightInk" />
           </Link>
           <span className="badge badge-pink" style={{ alignSelf: 'flex-start' }}>
             لوحة الإدارة التنفيذية
