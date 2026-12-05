@@ -17,6 +17,8 @@ const ACTION_LABELS = {
   CATEGORY_CREATED: { label: 'إضافة قسم', cls: 'badge-info' },
   CATEGORY_UPDATED: { label: 'تعديل قسم', cls: 'badge-pink' },
   CATEGORY_DELETED: { label: 'حذف قسم', cls: 'badge-danger' },
+  STORE_SETTINGS_UPDATED: { label: 'تحديث العروض والواتساب', cls: 'badge-pink' },
+  USER_AVATAR_UPDATED: { label: 'تحديث صورة شخصية', cls: 'badge-info' },
 };
 
 export default function AdminAuditPage() {

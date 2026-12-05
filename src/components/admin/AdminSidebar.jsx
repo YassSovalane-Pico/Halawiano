@@ -9,6 +9,7 @@ import {
   GridIcon,
   PackageIcon,
   PastryIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from '@/components/common/Icons';
@@ -21,6 +22,7 @@ const ADMIN_LINKS = [
   { href: '/admin/products', label: 'الأصناف والأسعار', Icon: PastryIcon },
   { href: '/admin/categories', label: 'الأقسام', Icon: GridIcon },
   { href: '/admin/users', label: 'المستخدمون', Icon: UsersIcon },
+  { href: '/admin/settings', label: 'العروض والواتساب', Icon: SettingsIcon },
   { href: '/admin/audit', label: 'سجل التدقيق الأمني', Icon: ShieldCheckIcon },
 ];
 
