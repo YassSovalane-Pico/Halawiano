@@ -488,30 +488,6 @@
   color: var(--color-gold-light);
 }
 
-/* زر واتساب المميز في الأفق الدافئ */
-.whatsappHorizonBtn {
-  margin-top: 20px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 22px 0 12px;
-  border-radius: 9999px;
-  background: rgba(37, 211, 102, 0.14);
-  border: 1px solid rgba(37, 211, 102, 0.55);
-  color: var(--color-white);
-  font-size: 15px;
-  font-weight: 500;
-  transition: background-color var(--transition), border-color var(--transition),
-    transform var(--transition);
-}
-
-.whatsappHorizonBtn:hover {
-  background: rgba(37, 211, 102, 0.24);
-  border-color: #25d366;
-  transform: translateY(-2px);
-}
-
 /* ==========================================================================
    5. الأفق الدافئ الختامي
    ========================================================================== */

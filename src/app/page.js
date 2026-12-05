@@ -5,7 +5,6 @@ import GsapReveal from '@/components/common/GsapReveal';
 import CakeStage3D from '@/components/store/CakeStage3D';
 import InteractiveShowcase from '@/components/store/InteractiveShowcase';
 import OffersMarquee from '@/components/store/OffersMarquee';
-import WhatsAppContact from '@/components/store/WhatsAppContact';
 import {
   OpeningSearchShell,
   WarmConversionPill,
@@ -112,7 +111,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. قسم التحويل الختامي الدافئ + تواصل معنا عبر واتساب */}
+      {/* 4. قسم التحويل الختامي الدافئ */}
       <section className={styles.warmHorizon}>
         <div className={styles.grainOverlay} aria-hidden="true" />
         <div className={`container ${styles.warmContent}`}>
@@ -121,13 +120,9 @@ export default async function HomePage() {
             <span className="serif-italic">في أقل من دقيقة</span>
           </h2>
           <p className={styles.warmSupport}>
-            أنشئ حسابك برقم الهاتف أو تصفح القائمة مباشرة لتجربة طلب سلسة، أو تواصل معنا مباشرة عبر واتساب.
+            أنشئ حسابك برقم الهاتف أو تصفح القائمة مباشرة لتجربة طلب سلسة.
           </p>
           <WarmConversionPill />
-          <WhatsAppContact
-            className={styles.whatsappHorizonBtn}
-            label="تواصل معنا عبر واتساب"
-          />
         </div>
       </section>
     </div>

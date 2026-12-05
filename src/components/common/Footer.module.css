@@ -1,21 +1,21 @@
 .footer {
-  background: rgba(11, 12, 14, 0.5);
+  background: rgba(11, 12, 14, 0.55);
   border-top: 1px solid var(--color-rule);
-  padding-top: 40px;
-  padding-bottom: 32px;
+  padding-top: 38px;
+  padding-bottom: 28px;
 }
 
 .topGrid {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 240px 1fr;
   gap: 48px;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .brandCol {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brandNote {
@@ -26,43 +26,68 @@
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
 }
 
 .col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
 }
 
 .colTitle {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--color-white);
   margin-bottom: 2px;
 }
 
-.col a {
-  font-size: 16px;
+.col a:not(.whatsappFooterBtn) {
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.375;
   letter-spacing: -0.02em;
   color: var(--color-muted);
   border-radius: 2px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color var(--transition), opacity var(--transition);
+  transition: color var(--transition);
 }
 
-.col a:hover {
+.col a:not(.whatsappFooterBtn):hover {
   color: var(--color-white);
 }
 
-.whatsappFooterLink:hover {
-  opacity: 0.85;
+.contactNote {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted);
+  max-width: 240px;
+}
+
+.whatsappFooterBtn {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px 0 12px;
+  border-radius: 9999px;
+  background: rgba(37, 211, 102, 0.16);
+  border: 1px solid rgba(37, 211, 102, 0.65);
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.16);
+  transition: background-color var(--transition), border-color var(--transition),
+    transform var(--transition), box-shadow var(--transition);
+}
+
+.whatsappFooterBtn:hover {
+  background: rgba(37, 211, 102, 0.28);
+  border-color: #25d366;
+  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.28);
+  transform: translateY(-2px);
 }
 
 .utilityRow {
@@ -70,24 +95,24 @@
   align-items: center;
   justify-content: center;
   border-top: 1px solid var(--color-rule);
-  padding-top: 20px;
-  font-size: 14px;
+  padding-top: 18px;
+  font-size: 13px;
   color: var(--color-subtle);
 }
 
-@media (max-width: 980px) {
+@media (max-width: 900px) {
   .topGrid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
 
   .columns {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr 1fr;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 560px) {
   .columns {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
   }
 }

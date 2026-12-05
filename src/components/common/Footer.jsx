@@ -11,7 +11,7 @@ export default function Footer() {
           <div className={styles.brandCol}>
             <Logo size="sm" tone="lightInk" />
             <p className={styles.brandNote}>
-              دار حلويانو للحلويات الفاخرة — تحضير يومي بأجود الخامات وتوصيل مباشر.
+              دار حلويانو للحلويات الفاخرة — تحضير يومي بأجود الخامات.
             </p>
           </div>
 
@@ -26,33 +26,20 @@ export default function Footer() {
             <div className={styles.col}>
               <h3 className={styles.colTitle}>الحساب</h3>
               <Link href="/orders">متابعة الطلبات</Link>
-              <Link href="/profile">البيانات الشخصية</Link>
+              <Link href="/profile">حسابي</Link>
               <Link href="/login">تسجيل الدخول</Link>
             </div>
 
             <div className={styles.col}>
-              <h3 className={styles.colTitle}>الأقسام</h3>
-              <Link href="/menu?category=cakes">تورت وكيك</Link>
-              <Link href="/menu?category=oriental">حلويات شرقية</Link>
-              <Link href="/menu?category=cookies">كوكيز وبراونيز</Link>
-            </div>
-
-            <div className={styles.col}>
-              <h3 className={styles.colTitle}>الخدمة والتواصل</h3>
-              <Link href="/checkout">إتمام الطلب</Link>
-              <Link href="/orders">التتبع المباشر</Link>
+              <h3 className={styles.colTitle}>تواصل معنا</h3>
+              <p className={styles.contactNote}>
+                للاستفسارات والطلبات الخاصة، يسعدنا تواصلكم المباشر.
+              </p>
               <WhatsAppContact
-                variant="footer"
-                className={styles.whatsappFooterLink}
-                label="تواصل معنا (واتساب)"
+                variant="pill"
+                className={styles.whatsappFooterBtn}
+                label="تواصل معنا عبر واتساب"
               />
-            </div>
-
-            <div className={styles.col}>
-              <h3 className={styles.colTitle}>الإدارة</h3>
-              <Link href="/admin">لوحة المؤشرات</Link>
-              <Link href="/admin/orders">إدارة الطلبات</Link>
-              <Link href="/admin/audit">التدقيق الأمني</Link>
             </div>
           </div>
         </div>
