@@ -12,7 +12,16 @@ import styles from './checkout.module.css';
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const { items, isReady, totalAmount, clearCart } = useCart();
+  const {
+    items,
+    isReady,
+    subtotalAmount,
+    discountAmount,
+    discountLabel,
+    freeGift,
+    totalAmount,
+    clearCart,
+  } = useCart();
 
   const [phone, setPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -161,6 +170,24 @@ export default function CheckoutPage() {
             ))}
           </div>
           <div className={styles.divider} />
+          {discountAmount > 0 && (
+            <>
+              <div className={styles.summaryItem}>
+                <span>المجموع الفرعي</span>
+                <strong>{formatPrice(subtotalAmount)}</strong>
+              </div>
+              <div className={styles.summaryItem} style={{ color: 'var(--color-success)' }}>
+                <span>{discountLabel}</span>
+                <strong>- {formatPrice(discountAmount)}</strong>
+              </div>
+            </>
+          )}
+          {freeGift && (
+            <div className={styles.summaryItem}>
+              <span>هدية مجانية</span>
+              <span className="badge badge-pink">{freeGift}</span>
+            </div>
+          )}
           <div className={styles.totalRow}>
             <span>المبلغ المستحق عند الاستلام</span>
             <strong>{formatPrice(totalAmount)}</strong>

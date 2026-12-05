@@ -1,16 +1,21 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  DEFAULT_STORE_SETTINGS,
+  calculateOrderBenefits,
+} from '@/lib/offers';
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'halawiano_cart';
 
 /**
  * سياق السلة (Cart Context)
- * يحفظ المنتجات المختارة في localStorage لتظل موجودة بعد تحديث الصفحة
+ * يحفظ المنتجات محلياً ويحسب الخصومات والهدايا التلقائية وفق إعدادات المتجر
  */
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
+  const [settings, setSettings] = useState(DEFAULT_STORE_SETTINGS);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -23,10 +28,25 @@ export function CartProvider({ children }) {
         }
       }
     } catch {
-      // تجاهل أي بيانات تالفة في التخزين المحلي
+      // تجاهل أي بيانات تالفة
     } finally {
       setIsReady(true);
     }
+  }, []);
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.settings) setSettings(data.settings);
+        }
+      } catch {
+        // الإبقاء على الإعدادات الافتراضية
+      }
+    }
+    loadSettings();
   }, []);
 
   useEffect(() => {
@@ -81,19 +101,25 @@ export function CartProvider({ children }) {
     setItems([]);
   };
 
-  const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalAmount = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
+  const benefits = useMemo(
+    () => calculateOrderBenefits({ items, settings }),
+    [items, settings]
   );
 
   return (
     <CartContext.Provider
       value={{
         items,
+        settings,
         isReady,
-        totalCount,
-        totalAmount,
+        totalCount: benefits.totalQty,
+        subtotalAmount: benefits.subtotalAmount,
+        discountPct: benefits.discountPct,
+        discountAmount: benefits.discountAmount,
+        discountLabel: benefits.discountLabel,
+        freeGift: benefits.freeGift,
+        freeGiftWrap: benefits.freeGiftWrap,
+        totalAmount: benefits.totalAmount,
         addItem,
         updateQuantity,
         removeItem,

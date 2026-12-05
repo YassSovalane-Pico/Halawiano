@@ -77,6 +77,18 @@ export default function InvoiceModal({ order, onClose }) {
                   <td>{formatPrice(item.price * item.quantity)}</td>
                 </tr>
               ))}
+              {order.discountAmount > 0 && (
+                <tr>
+                  <td colSpan={3}><strong>{order.discountLabel || 'خصم باقة'}</strong></td>
+                  <td><strong>- {formatPrice(order.discountAmount)}</strong></td>
+                </tr>
+              )}
+              {order.freeGift && (
+                <tr>
+                  <td colSpan={3}>هدية مضافة مع الطلب</td>
+                  <td>{order.freeGift}</td>
+                </tr>
+              )}
             </tbody>
           </table>
 

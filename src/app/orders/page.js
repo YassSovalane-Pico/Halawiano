@@ -129,6 +129,18 @@ function OrdersContent() {
                       <strong>{formatPrice(item.price * item.quantity)}</strong>
                     </div>
                   ))}
+                  {order.discountAmount > 0 && (
+                    <div className={styles.itemLine} style={{ color: 'var(--color-success)' }}>
+                      <span>{order.discountLabel || 'خصم باقة'}</span>
+                      <strong>- {formatPrice(order.discountAmount)}</strong>
+                    </div>
+                  )}
+                  {order.freeGift && (
+                    <div className={styles.itemLine}>
+                      <span>هدية مضافة</span>
+                      <span className="badge badge-pink">{order.freeGift}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className={styles.orderBottom}>

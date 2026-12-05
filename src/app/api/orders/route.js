@@ -1,10 +1,14 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { normalizePhone, requireUser } from '@/lib/auth';
+import Counter from '@/models/Counter';
 import Order from '@/models/Order';
 import Product from '@/models/Product';
 import '@/models/Category';
+import { getEffectiveStoreSettings } from '@/app/api/settings/route';
+import { calculateOrderBenefits } from '@/lib/offers';
 import {
   asPlainString,
   getClientIp,
@@ -126,15 +130,26 @@ export async function POST(request) {
       totalAmount += dbProduct.price * qty;
     }
 
-    const count = await Order.countDocuments();
-    const randomSuffix = Math.floor(10 + Math.random() * 90);
-    const orderNumber = `HLW-${1001 + count}${randomSuffix}`;
+    const counter = await Counter.findOneAndUpdate(
+      { _id: 'orderNumber' },
+      { $inc: { seq: 1 } },
+      { upsert: true, returnDocument: 'after' }
+    ).lean();
+    const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+    const orderNumber = `HLW-${1000 + counter.seq}-${suffix}`;
+
+    const settings = await getEffectiveStoreSettings();
+    const benefits = calculateOrderBenefits({ items: verifiedItems, settings });
 
     const order = await Order.create({
       orderNumber,
       userId: user._id,
       items: verifiedItems,
-      totalAmount,
+      subtotalAmount: benefits.subtotalAmount,
+      discountAmount: benefits.discountAmount,
+      discountLabel: benefits.discountLabel,
+      freeGift: benefits.freeGift,
+      totalAmount: benefits.totalAmount,
       deliveryAddress,
       phone,
       notes,
@@ -142,14 +157,21 @@ export async function POST(request) {
       status: 'new',
     });
 
-    await Promise.all(
-      verifiedItems.map((item) =>
-        Product.updateOne(
-          { _id: item.productId },
-          { $inc: { soldCount: item.quantity } }
-        )
-      )
-    );
+    const soldUpdates = verifiedItems.map((item) => ({
+      updateOne: {
+        filter: { _id: item.productId },
+        update: { $inc: { soldCount: item.quantity } },
+      },
+    }));
+
+    after(async () => {
+      try {
+        await connectDB();
+        await Product.bulkWrite(soldUpdates);
+      } catch (err) {
+        console.error('Background soldCount update error:', err);
+      }
+    });
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {

@@ -11,6 +11,11 @@ export default function CartPage() {
     items,
     isReady,
     totalCount,
+    subtotalAmount,
+    discountAmount,
+    discountLabel,
+    freeGift,
+    freeGiftWrap,
     totalAmount,
     updateQuantity,
     removeItem,
@@ -111,6 +116,28 @@ export default function CartPage() {
               <span>إجمالي القطع</span>
               <strong>{totalCount}</strong>
             </div>
+            <div className={styles.summaryRow}>
+              <span>المجموع الفرعي</span>
+              <strong>{formatPrice(subtotalAmount)}</strong>
+            </div>
+            {discountAmount > 0 && (
+              <div className={styles.summaryRow} style={{ color: 'var(--color-success)' }}>
+                <span>{discountLabel}</span>
+                <strong>- {formatPrice(discountAmount)}</strong>
+              </div>
+            )}
+            {freeGift && (
+              <div className={styles.summaryRow}>
+                <span>هدية مضافة</span>
+                <span className="badge badge-pink">{freeGift}</span>
+              </div>
+            )}
+            {freeGiftWrap && (
+              <div className={styles.summaryRow}>
+                <span>تغليف الهدايا</span>
+                <span className="badge badge-success">مجاني</span>
+              </div>
+            )}
             <div className={styles.divider} />
             <div className={`${styles.summaryRow} ${styles.grandTotal}`}>
               <span>الإجمالي النهائي</span>
