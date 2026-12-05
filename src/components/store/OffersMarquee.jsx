@@ -21,22 +21,32 @@ export default function OffersMarquee({ settings }) {
             className={`display-case reflection-card ${styles.offerCard}`}
           >
             <div className="masked-rim" aria-hidden="true" />
-            <div className={styles.offerTop}>
+            <div className={styles.offerMediaBox}>
+              <img
+                src={offer.image}
+                alt={offer.title}
+                className={styles.offerMediaImg}
+                loading="lazy"
+              />
+              <div className={styles.offerMediaFade} aria-hidden="true" />
               <span className={styles.offerBadge}>{offer.badge}</span>
-              <div className={styles.offerMetricWrap}>
-                <div className={styles.offerAmberGlow} aria-hidden="true" />
-                <span className={`metallic-numeral ${styles.offerHighlight}`}>
-                  {offer.highlight}
-                </span>
+            </div>
+
+            <div className={styles.offerContent}>
+              <div className={styles.offerTop}>
+                <h3 className={styles.offerTitle}>{offer.title}</h3>
+                <div className={styles.offerMetricWrap}>
+                  <div className={styles.offerAmberGlow} aria-hidden="true" />
+                  <span className={`metallic-numeral ${styles.offerHighlight}`}>
+                    {offer.highlight}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <div className={styles.offerBody}>
-              <h3 className={styles.offerTitle}>{offer.title}</h3>
               <p className={styles.offerDesc}>{offer.description}</p>
-            </div>
 
-            <span className={styles.offerCta}>اطلب الآن واستفد من العرض ←</span>
+              <span className={styles.offerCta}>اطلب الآن واستفد من العرض ←</span>
+            </div>
           </Link>
         ))}
       </div>

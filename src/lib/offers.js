@@ -91,6 +91,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
       highlight: `${cfg.tier1DiscountPct}%`,
       title: `باقة التذوق (${cfg.tier1MinQty} قطع فأكثر)`,
       description: `خصم تلقائي ${cfg.tier1DiscountPct}% يُطبق مباشرة في سلة المشتريات عند طلب ${cfg.tier1MinQty} قطع أو أكثر.`,
+      image: '/images/products/strawberry-cake.jpg',
     },
     {
       id: 'gift-1',
@@ -98,6 +99,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
       highlight: 'هدية',
       title: `قطعة مجانية عند ${cfg.giftMinQty} قطع`,
       description: `احصل على ${cfg.giftLabel} تلقائياً مع طلبك بمجرد وصول السلة إلى ${cfg.giftMinQty} قطع.`,
+      image: '/images/products/double-chip-cookies.jpg',
     },
     {
       id: 'tier-2',
@@ -105,6 +107,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
       highlight: `${cfg.tier2DiscountPct}%`,
       title: `خصم الضيافة (${cfg.tier2MinQty} قطع فأكثر)`,
       description: `وفّر ${cfg.tier2DiscountPct}% من إجمالي الفاتورة تلقائياً لتجمعات العائلة والزيارات الراقية.`,
+      image: '/images/products/chocolate-ganache-cake.jpg',
     },
     {
       id: 'tier-3',
@@ -112,6 +115,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
       highlight: `${cfg.tier3DiscountPct}%`,
       title: `العرض الأكبر (${cfg.tier3MinQty} قطع فأكثر)`,
       description: `أعلى خصم تلقائي ${cfg.tier3DiscountPct}% بالإضافة إلى هدية الدار المجانية في طلب واحد.`,
+      image: '/images/products/glazed-donuts-box.jpg',
     },
     {
       id: 'wrap-1',
@@ -119,6 +123,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
       highlight: 'مجاني',
       title: `تغليف هدايا فاخر فوق ${cfg.giftWrapMinAmount} ج.م`,
       description: `ترتيب وتغليف خاص للحلويات يحفظ شكلها وجودتها عند وصول الطلب إلى ${cfg.giftWrapMinAmount} ج.م.`,
+      image: '/images/products/blueberry-cheesecake.jpg',
     },
     {
       id: 'cakes-duo',
@@ -126,6 +131,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
       highlight: 'مزدوج',
       title: 'اجمع بين التورت والشرقي بخصم واحد',
       description: 'اختر أي أصناف مختلفة من القائمة وتُحسب جميعها معاً للوصول إلى شريحة الخصم والهدية.',
+      image: '/images/products/mango-kunafa.jpg',
     },
   ];
 }

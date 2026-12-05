@@ -362,40 +362,38 @@
    3. شريط العروض والخصومات المتحرك (45s Marquee Display Cases)
    ========================================================================== */
 .offersSection {
-  margin-top: 144px;
-  overflow: hidden;
+  margin-top: 120px;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .marqueeViewport {
   width: 100%;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   direction: ltr;
-  padding-block: 10px;
+  padding-block: 48px;
   mask-image: linear-gradient(
     90deg,
     transparent 0%,
-    #000000 8%,
-    #000000 92%,
+    #000000 7%,
+    #000000 93%,
     transparent 100%
   );
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent 0%,
-    #000000 8%,
-    #000000 92%,
+    #000000 7%,
+    #000000 93%,
     transparent 100%
   );
 }
 
 .marqueeTrack {
   display: flex;
-  gap: 20px;
+  gap: 24px;
   width: max-content;
-  animation: offersMarquee 45s linear infinite;
-}
-
-.marqueeViewport:hover .marqueeTrack {
-  animation-play-state: paused;
+  animation: offersMarquee 26s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -414,32 +412,99 @@
 }
 
 .offerCard {
+  position: relative;
+  z-index: 1;
   direction: rtl;
-  width: 340px;
-  min-height: 250px;
-  padding: 24px;
+  width: 396px;
+  min-height: 404px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-edge);
+  background: linear-gradient(180deg, #13151a 0%, #090a0d 100%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+    box-shadow 0.28s ease 0s,
+    border-color 0.25s ease 0s;
+}
+
+.offerCard:hover {
+  z-index: 50;
+  transform: scale(1.1) translateY(-14px);
+  border-color: rgba(174, 147, 87, 0.78);
+  box-shadow: 0 32px 68px rgba(0, 0, 0, 0.92),
+    0 0 36px rgba(205, 137, 57, 0.22);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.45s,
+    box-shadow 0.36s ease 0.45s,
+    border-color 0.3s ease 0.45s;
+}
+
+.offerMediaBox {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  overflow: hidden;
+  background-color: #090a0d;
   flex-shrink: 0;
 }
 
-.offerTop {
+.offerMediaImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease 0s;
+}
+
+.offerCard:hover .offerMediaImg {
+  transform: scale(1.06);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+}
+
+.offerMediaFade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 10, 13, 0.12) 0%,
+    rgba(9, 10, 13, 0.35) 55%,
+    #111318 100%
+  );
+  pointer-events: none;
+}
+
+.offerBadge {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-gold-light);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(174, 147, 87, 0.45);
+  background-color: rgba(10, 11, 14, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.offerContent {
+  flex: 1;
+  padding: 18px 24px 24px;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   justify-content: space-between;
   gap: 12px;
 }
 
-.offerBadge {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-copper);
-  padding: 4px 10px;
-  border-radius: 9999px;
-  border: 1px solid rgba(204, 145, 102, 0.35);
-  background-color: rgba(204, 145, 102, 0.12);
+.offerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .offerMetricWrap {
@@ -447,6 +512,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .offerAmberGlow {
@@ -463,26 +529,22 @@
   line-height: 1;
 }
 
-.offerBody {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .offerTitle {
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-white);
+  line-height: 1.35;
 }
 
 .offerDesc {
   font-size: 14px;
   font-weight: 300;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--color-muted);
 }
 
 .offerCta {
+  margin-top: auto;
   font-size: 13px;
   font-weight: 500;
   color: var(--color-gold-light);
