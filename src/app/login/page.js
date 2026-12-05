@@ -58,7 +58,7 @@ function LoginForm() {
     <div className={`container ${styles.wrapper}`}>
       <div className={`card ${styles.authCard}`}>
         <div className={styles.header}>
-          <Logo size="md" showTagline tone="darkInk" />
+          <Logo size="md" showTagline tone="lightInk" />
           <h1 className={styles.title}>تسجيل الدخول</h1>
           <p className={styles.subtitle}>مرحباً بكم في دار حلويانو للحلويات الفاخرة</p>
         </div>

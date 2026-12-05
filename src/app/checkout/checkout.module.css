@@ -1,13 +1,15 @@
 .page {
-  padding-block: 36px;
+  padding-block: 44px 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .title {
-  font-size: 1.85rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 2.1rem;
+  letter-spacing: 0.01em;
 }
 
 .grid {
@@ -19,35 +21,38 @@
 
 .formCard,
 .summaryCard {
-  padding: 24px;
+  padding: 26px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 .cardHeading {
-  font-size: 1.2rem;
-  font-weight: 900;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-white);
 }
 
 .errorBox {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
-  font-weight: 700;
-  font-size: 0.9rem;
+  border: 1px solid rgba(242, 139, 156, 0.3);
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .paymentBox {
   padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: rgba(28, 29, 34, 0.6);
+  border: 1px solid var(--color-edge);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 14px;
 }
 
 .itemsList {
@@ -60,24 +65,29 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 0.94rem;
+  font-size: 14px;
+  color: var(--color-body);
+}
+
+.summaryItem strong {
+  color: var(--color-white);
 }
 
 .divider {
   height: 1px;
-  background-color: var(--color-border);
+  background-color: var(--color-rule);
 }
 
 .totalRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .totalRow strong {
-  font-size: 1.25rem;
-  color: var(--color-primary-hover);
+  font-size: 20px;
+  color: var(--color-gold-light);
 }
 
 @media (max-width: 860px) {

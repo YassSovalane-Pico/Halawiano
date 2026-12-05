@@ -1,5 +1,5 @@
 .page {
-  padding-block: 36px;
+  padding-block: 44px 64px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -14,8 +14,10 @@
 }
 
 .title {
-  font-size: 1.85rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 2.1rem;
+  letter-spacing: 0.01em;
 }
 
 .emptyCard {
@@ -24,16 +26,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .emptyIcon {
-  font-size: 4rem;
+  color: var(--color-muted);
 }
 
 .emptyCard p {
-  color: var(--color-text-muted);
-  margin-bottom: 8px;
+  color: var(--color-body);
+  margin-bottom: 6px;
 }
 
 .grid {
@@ -50,7 +52,7 @@
 }
 
 .itemRow {
-  padding: 14px 18px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -60,13 +62,14 @@
 .itemThumb {
   width: 72px;
   height: 72px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-primary-soft);
+  border-radius: 8px;
+  background-color: var(--color-panel-deep);
+  border: 1px solid var(--color-edge);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  color: var(--color-muted);
   flex-shrink: 0;
 }
 
@@ -85,17 +88,18 @@
 }
 
 .itemName {
-  font-weight: 800;
-  font-size: 1.02rem;
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--color-white);
 }
 
 .itemName:hover {
-  color: var(--color-primary-hover);
+  color: var(--color-copper);
 }
 
 .itemPrice {
-  font-size: 0.86rem;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: var(--color-muted);
 }
 
 .itemControls {
@@ -107,39 +111,41 @@
 .qtyBox {
   display: inline-flex;
   align-items: center;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border: 1px solid var(--color-edge);
+  border-radius: 9999px;
   overflow: hidden;
+  background-color: rgba(28, 29, 34, 0.6);
 }
 
 .qtyBox button {
   width: 32px;
   height: 32px;
   border: none;
-  background-color: var(--color-bg);
-  font-weight: 800;
+  background: transparent;
+  color: var(--color-white);
+  font-weight: 600;
   cursor: pointer;
 }
 
 .qtyBox span {
   min-width: 28px;
   text-align: center;
-  font-weight: 800;
-  font-size: 0.92rem;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .lineTotal {
   min-width: 82px;
   text-align: left;
-  color: var(--color-primary-hover);
+  color: var(--color-gold-light);
 }
 
 .removeBtn {
   background: transparent;
   border: none;
   color: var(--color-danger);
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -151,29 +157,35 @@
 }
 
 .summaryTitle {
-  font-size: 1.25rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 1.5rem;
 }
 
 .summaryRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.95rem;
+  font-size: 15px;
+  color: var(--color-body);
+}
+
+.summaryRow strong {
+  color: var(--color-white);
 }
 
 .divider {
   height: 1px;
-  background-color: var(--color-border);
+  background-color: var(--color-rule);
 }
 
 .grandTotal {
-  font-size: 1.15rem;
+  font-size: 16px;
 }
 
 .grandTotal strong {
-  color: var(--color-primary-hover);
-  font-size: 1.25rem;
+  color: var(--color-gold-light);
+  font-size: 20px;
 }
 
 .checkoutBtn {

@@ -3,15 +3,13 @@ import { connectDB } from '@/lib/db';
 import Category from '@/models/Category';
 import Product from '@/models/Product';
 import ProductCard from '@/components/store/ProductCard';
-import Logo from '@/components/common/Logo';
-import Tilt3DCard from '@/components/common/Tilt3DCard';
 import GsapReveal from '@/components/common/GsapReveal';
+import Tilt3DCard from '@/components/common/Tilt3DCard';
 import {
-  CashIcon,
-  PastryIcon,
-  SparkleIcon,
-  TruckIcon,
-} from '@/components/common/Icons';
+  FaqAccordion,
+  OpeningSearchShell,
+  WarmConversionPill,
+} from '@/components/store/HomeInteractive';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -24,130 +22,110 @@ async function getHomeData() {
       .lean();
 
     const activeIds = categories.map((c) => c._id);
-    const products = await Product.find({
-      categoryId: { $in: activeIds },
-      isAvailable: true,
-    })
-      .populate('categoryId', 'name slug')
-      .sort({ soldCount: -1, createdAt: -1 })
-      .limit(8)
-      .lean();
+    const [products, totalProductsCount] = await Promise.all([
+      Product.find({
+        categoryId: { $in: activeIds },
+        isAvailable: true,
+      })
+        .populate('categoryId', 'name slug')
+        .sort({ soldCount: -1, createdAt: -1 })
+        .limit(6)
+        .lean(),
+      Product.countDocuments({ isAvailable: true }),
+    ]);
 
     return {
       categories: JSON.parse(JSON.stringify(categories)),
       products: JSON.parse(JSON.stringify(products)),
+      totalProductsCount,
     };
   } catch {
-    return { categories: [], products: [] };
+    return { categories: [], products: [], totalProductsCount: 0 };
   }
 }
 
 export default async function HomePage() {
-  const { categories, products } = await getHomeData();
+  const { categories, products, totalProductsCount } = await getHomeData();
 
   return (
     <div className={styles.page}>
-      {/* الواجهة الافتتاحية الملكية الداكنة (#3C2F3A -> #6E4E58) */}
-      <section className={styles.heroSection}>
-        <div className={`container ${styles.heroGrid}`}>
-          <GsapReveal mode="mount" stagger={0.1}>
-            <div className={styles.heroContent}>
-              <span className={styles.heroBadge} data-animate>
-                <SparkleIcon size={15} />
-                دار حلويانو للحلويات الفاخرة
+      {/* 1. الافتتاحية السينمائية (900px Black Stage + Object Still-Life + Proof Rail) */}
+      <section className={styles.openingStage}>
+        {/* المشهد المظلم في الخلفية مع الإضاءة القطرية والـ Vignette */}
+        <div className={styles.stageMediaLayer} aria-hidden="true">
+          <img
+            src="/images/hero-patisserie.jpg"
+            alt=""
+            className={styles.stageImage}
+          />
+          <div className={styles.lightWedgeOne} />
+          <div className={styles.lightWedgeTwo} />
+          <div className={styles.stageVignette} />
+          <div className={styles.stageBottomFade} />
+        </div>
+
+        <div className={`container ${styles.openingContainer}`}>
+          <GsapReveal mode="mount" stagger={0.08}>
+            <div className={styles.openingCopy}>
+              <span className={styles.reviewBadge} data-animate>
+                دار حلويانو • تحضير يومي طازج
               </span>
-              <h1 className={styles.heroTitle} data-animate>
-                مذاق رفيع يُحضّر يومياً ليتوّج{' '}
-                <span className={styles.highlight}>أرقى مناسباتكم</span>
+
+              <h1 className={`serif-display ${styles.openingHeadline}`} data-animate>
+                حلويات فاخرة{' '}
+                <span className="serif-italic">بلا تنازلات</span>
               </h1>
-              <p className={styles.heroSubtitle} data-animate>
-                تشكيلة منتقاة من التورت الفاخرة والحلويات الشرقية والغربية، مُعدة بأجود المكونات الطبيعية وتصلكم حتى باب المنزل مع خدمة الدفع عند الاستلام.
+
+              <p className={styles.openingSupport} data-animate>
+                اطلب أرقى التورت والحلويات الشرقية والكوكيز المحضرة يومياً من مطبخ الدار، مع تتبع فوري لمراحل التجهيز وسداد نقدي عند الاستلام.
               </p>
-              <div className={styles.heroActions} data-animate>
-                <Link href="/menu" className="btn btn-luxury">
-                  استعراض القائمة
-                </Link>
-                <Link href="/orders" className={`btn ${styles.heroGhostBtn}`}>
-                  متابعة الطلبات
-                </Link>
+
+              <div data-animate>
+                <OpeningSearchShell />
               </div>
             </div>
           </GsapReveal>
 
-          <GsapReveal mode="mount" stagger={0.12}>
-            <div className={styles.heroVisual} data-animate>
-              <Tilt3DCard className={styles.royalCard} maxTilt={9} scale={1.03}>
-                <div className={styles.royalCardInner}>
-                  <Logo size="lg" showTagline tone="lightInk" />
-                  <div className={styles.royalDivider}>
-                    <span />
-                    <SparkleIcon size={14} />
-                    <span />
-                  </div>
-                  <p className={styles.royalCaption}>
-                    جودة استثنائية • تغليف فاخر • توصيل موثوق
-                  </p>
-                  <div className={styles.paletteStrip} aria-hidden="true">
-                    <span style={{ backgroundColor: '#6E4E58' }} />
-                    <span style={{ backgroundColor: '#A87A7C' }} />
-                    <span style={{ backgroundColor: '#D3A79E' }} />
-                    <span style={{ backgroundColor: '#EFCFC1' }} />
-                    <span style={{ backgroundColor: '#FBF0E9' }} />
-                  </div>
-                </div>
-              </Tilt3DCard>
-            </div>
-          </GsapReveal>
-        </div>
-      </section>
-
-      {/* شريط الأقسام الرسمي */}
-      <section className={`container ${styles.section}`}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>الأقسام الرئيسية</h2>
-          <Link href="/menu" className={styles.sectionLink}>
-            عرض القائمة الكاملة ←
-          </Link>
-        </div>
-
-        {categories.length === 0 ? (
-          <p className={styles.emptyNote}>لا توجد أقسام مفعلة في الوقت الحالي.</p>
-        ) : (
-          <GsapReveal className={styles.categoriesGrid} stagger={0.07}>
-            {categories.map((cat) => (
-              <div key={cat._id} data-animate>
-                <Tilt3DCard className={`card ${styles.categoryCard}`} maxTilt={8}>
+          {/* شريط الأقسام السفلي أحادي اللون في نهاية الشاشة الأولى */}
+          {categories.length > 0 && (
+            <div className={styles.openingProofStrip}>
+              <span className={styles.proofLabel}>أقسام الدار المعتمدة</span>
+              <div className={styles.proofLinks}>
+                {categories.map((cat) => (
                   <Link
+                    key={cat._id}
                     href={`/menu?category=${encodeURIComponent(cat.slug)}`}
-                    className={styles.categoryLink}
+                    className={styles.proofChip}
                   >
-                    <span className={styles.categoryIcon}>
-                      <PastryIcon size={24} />
-                    </span>
-                    <span className={styles.categoryName}>{cat.name}</span>
+                    {cat.name}
                   </Link>
-                </Tilt3DCard>
+                ))}
               </div>
-            ))}
-          </GsapReveal>
-        )}
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* مختارات الدار */}
-      <section className={`container ${styles.section}`}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>مختارات الدار المميزة</h2>
-          <Link href="/menu" className={styles.sectionLink}>
-            جميع الأصناف ←
-          </Link>
-        </div>
+      {/* 2. فصل تحريري + شبكة خزائن العرض الليلية (Display-Case Mosaic) */}
+      <section className={`container ${styles.chapterSection}`}>
+        <GsapReveal stagger={0.08}>
+          <div className={styles.chapterLead}>
+            <h2 className={`serif-display ${styles.chapterHeading}`} data-animate>
+              تشكيلة صيغت <span className="serif-italic">بدقة</span> تليق بضيوفكم
+            </h2>
+            <p className={styles.chapterSupport} data-animate>
+              توازن دقيق بين المذاق الغني والتقديم الراقي، من تورت الجاناش البلجيكي والكنافة بالمانجو إلى الكوكيز المخبوزة طازجاً.
+            </p>
+          </div>
+        </GsapReveal>
 
         {products.length === 0 ? (
-          <div className="card" style={{ padding: 36, textAlign: 'center' }}>
-            لا توجد أصناف متاحة حالياً.
+          <div className="display-case" style={{ padding: 48, textAlign: 'center' }}>
+            <div className="masked-rim" aria-hidden="true" />
+            <p style={{ color: 'var(--color-body)' }}>لا توجد أصناف متاحة حالياً.</p>
           </div>
         ) : (
-          <GsapReveal className={styles.productsGrid} stagger={0.07}>
+          <GsapReveal className={styles.capabilityGrid} stagger={0.08}>
             {products.map((item) => (
               <div key={item._id} data-animate>
                 <ProductCard product={item} />
@@ -155,39 +133,127 @@ export default async function HomePage() {
             ))}
           </GsapReveal>
         )}
+
+        <div className={styles.centerActionWrap}>
+          <Link href="/menu" className="btn btn-outline">
+            استعراض القائمة الكاملة ←
+          </Link>
+        </div>
       </section>
 
-      {/* معايير الدار */}
-      <section className={`container ${styles.section}`}>
-        <GsapReveal className={styles.featuresGrid} stagger={0.09}>
-          <div data-animate>
-            <Tilt3DCard className={`card ${styles.featureCard}`} maxTilt={6}>
-              <span className={styles.featureIcon}>
-                <PastryIcon size={24} />
-              </span>
-              <h3>تحضير يومي فاخر</h3>
-              <p>تُعدّ كافة الأصناف يومياً وفق معايير دقيقة ومن أجود الخامات المختارة.</p>
-            </Tilt3DCard>
+      {/* 3. فصل الأنظمة والمكونات (Foundation Split Mosaic) */}
+      <section className={`container ${styles.chapterSectionCompact}`}>
+        <GsapReveal stagger={0.08}>
+          <div className={styles.chapterLead}>
+            <h2 className={`serif-display ${styles.sectionHeading}`} data-animate>
+              تجربة طلب <span className="serif-italic">منضبطة</span> في كل خطوة
+            </h2>
+            <p className={styles.chapterSupport} data-animate>
+              نظام مصمم ليمنحك وضوحاً كاملاً من اختيار الصنف وحتى استلام الفاتورة.
+            </p>
           </div>
-          <div data-animate>
-            <Tilt3DCard className={`card ${styles.featureCard}`} maxTilt={6}>
-              <span className={styles.featureIcon}>
-                <TruckIcon size={24} />
-              </span>
-              <h3>تتبع فوري للطلبات</h3>
-              <p>متابعة دقيقة لمراحل تجهيز طلبك وشحنه لحظة بلحظة عبر حسابك.</p>
-            </Tilt3DCard>
-          </div>
-          <div data-animate>
-            <Tilt3DCard className={`card ${styles.featureCard}`} maxTilt={6}>
-              <span className={styles.featureIcon}>
-                <CashIcon size={24} />
-              </span>
-              <h3>الدفع عند الاستلام</h3>
-              <p>سداد نقدي ميسر وموثوق عند تسليم الطلب أمام باب منزلك.</p>
-            </Tilt3DCard>
+
+          <div className={styles.foundationGrid}>
+            <div data-animate>
+              <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
+                <div className={styles.foundationArtwork}>
+                  <div className={styles.floatingChip}>طلب #HLW-1042 • قيد التجهيز</div>
+                  <div className={styles.floatingChipMuted}>تحديث تلقائي كل 15 ثانية</div>
+                </div>
+                <div className={styles.foundationCaption}>
+                  <strong>تتبع فوري ومباشر.</strong>
+                  <span>
+                    تابع انتقال طلبك من التجهيز إلى الخروج للتوصيل وحتى التسليم دون عناء المتابعة الهاتفية.
+                  </span>
+                </div>
+              </Tilt3DCard>
+            </div>
+
+            <div data-animate>
+              <Tilt3DCard className={styles.foundationCase} maxTilt={4}>
+                <div className={styles.foundationArtwork}>
+                  <div className={styles.floatingChip}>الدفع نقداً عند الاستلام</div>
+                  <div className={styles.floatingChipMuted}>سجل طلبات وعنوان افتراضي محفوظ</div>
+                </div>
+                <div className={styles.foundationCaption}>
+                  <strong>موثوقية كاملة في السداد.</strong>
+                  <span>
+                    احفظ عنوانك المفضل مرة واحدة وأتمم طلباتك خلال ثوانٍ مع مراجعة الأسعار بشفافية تامة.
+                  </span>
+                </div>
+              </Tilt3DCard>
+            </div>
           </div>
         </GsapReveal>
+      </section>
+
+      {/* 4. الاقتباس التحريري وشريط الأرقام الذهبية المعدنية (Metallic Numerical Proof) */}
+      <section className={styles.quoteSection}>
+        <div className="container">
+          <GsapReveal stagger={0.08}>
+            <blockquote className={`serif-display ${styles.editorialQuote}`} data-animate>
+              &ldquo;الحلوى الاستثنائية تبدأ باحترام الخامة والوقت، وتكتمل حين تصل إليكم{' '}
+              <span className="serif-italic">بذات النضارة</span> التي خرجت بها من المطبخ.&rdquo;
+              <footer className={styles.quoteAttribution}>
+                مطبخ دار حلويانو للحلويات الفاخرة
+              </footer>
+            </blockquote>
+          </GsapReveal>
+        </div>
+
+        <div className={styles.metricBand}>
+          <div className={`container ${styles.metricGrid}`}>
+            <div className={styles.metricItem}>
+              <div className={styles.amberGlow} aria-hidden="true" />
+              <span className={`metallic-numeral ${styles.metricValue}`}>
+                {totalProductsCount || 7}+
+              </span>
+              <span className={styles.metricLabel}>صنفاً متاحاً بالتحضير اليومي</span>
+            </div>
+
+            <div className={styles.metricItem}>
+              <div className={styles.amberGlow} aria-hidden="true" />
+              <span className={`metallic-numeral ${styles.metricValue}`}>15s</span>
+              <span className={styles.metricLabel}>معدل التحديث التلقائي لحالة الطلب</span>
+            </div>
+
+            <div className={styles.metricItem}>
+              <div className={styles.amberGlow} aria-hidden="true" />
+              <span className={`metallic-numeral ${styles.metricValue}`}>100%</span>
+              <span className={styles.metricLabel}>سداد نقدي آمن عند الاستلام</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. قسم الأسئلة الشائعة المقسم (Objection Split) */}
+      <section className={`container ${styles.faqSection}`}>
+        <div className={styles.faqSplit}>
+          <div className={styles.faqIntro}>
+            <h2 className={`serif-display ${styles.sectionHeading}`}>
+              أسئلة <span className="serif-italic">شائعة</span>
+            </h2>
+            <p className={styles.faqContact}>
+              إجابات مباشرة حول آلية الطلب والتوصيل ومتابعة الحساب.
+            </p>
+          </div>
+          <FaqAccordion />
+        </div>
+      </section>
+
+      {/* 6. قسم التحويل الختامي الدافئ (Warm Grain Horizon) */}
+      <section className={styles.warmHorizon}>
+        <div className={styles.grainOverlay} aria-hidden="true" />
+        <div className={`container ${styles.warmContent}`}>
+          <h2 className={`serif-display ${styles.closingHeading}`}>
+            اطلب حلواك الفاخرة{' '}
+            <span className="serif-italic">في أقل من دقيقة</span>
+          </h2>
+          <p className={styles.warmSupport}>
+            أنشئ حسابك برقم الهاتف أو تصفح القائمة مباشرة لتجربة طلب سلسة ودفع عند الاستلام.
+          </p>
+          <WarmConversionPill />
+        </div>
       </section>
     </div>
   );

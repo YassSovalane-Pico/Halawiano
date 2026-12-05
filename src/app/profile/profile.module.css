@@ -1,5 +1,5 @@
 .page {
-  padding-block: 36px;
+  padding-block: 44px 64px;
   display: flex;
   justify-content: center;
 }
@@ -7,23 +7,29 @@
 .card {
   width: 100%;
   max-width: 560px;
-  padding: 28px;
+  padding: 30px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 .title {
-  font-size: 1.7rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 1.9rem;
 }
 
 .phoneBadge {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
-  font-size: 0.94rem;
+  border-radius: 10px;
+  background-color: rgba(4, 4, 6, 0.65);
+  border: 1px solid var(--color-rule);
+  font-size: 14px;
+  color: var(--color-body);
+}
+
+.phoneBadge strong {
+  color: var(--color-gold-light);
 }
 
 .form {
@@ -33,28 +39,28 @@
 }
 
 .subHeading {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .divider {
   height: 1px;
-  background-color: var(--color-border);
+  background-color: var(--color-rule);
   margin-block: 4px;
 }
 
 .successBox {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background-color: var(--color-success-soft);
   color: var(--color-success);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .errorBox {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
-  font-weight: 700;
+  font-weight: 500;
 }

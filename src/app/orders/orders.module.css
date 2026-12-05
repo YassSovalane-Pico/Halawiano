@@ -1,8 +1,8 @@
 .page {
-  padding-block: 36px;
+  padding-block: 44px 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .header {
@@ -14,22 +14,24 @@
 }
 
 .title {
-  font-size: 1.85rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 2.1rem;
+  letter-spacing: 0.01em;
 }
 
 .subtitle {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 
 .successBanner {
   padding: 14px 18px;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   background-color: var(--color-success-soft);
   color: var(--color-success);
-  border: 1px solid #a7f3d0;
-  font-weight: 700;
+  border: 1px solid rgba(121, 210, 166, 0.3);
+  font-weight: 500;
 }
 
 .emptyCard {
@@ -42,7 +44,7 @@
 }
 
 .emptyCard p {
-  color: var(--color-text-muted);
+  color: var(--color-body);
   margin-bottom: 6px;
 }
 
@@ -53,7 +55,7 @@
 }
 
 .orderCard {
-  padding: 20px 22px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -68,14 +70,15 @@
 }
 
 .orderNumber {
-  font-weight: 900;
-  font-size: 1.08rem;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-white);
   margin-left: 12px;
 }
 
 .orderDate {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: var(--color-subtle);
 }
 
 .tracker {
@@ -83,63 +86,70 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   padding: 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg);
+  border-radius: 10px;
+  background-color: rgba(4, 4, 6, 0.65);
+  border: 1px solid var(--color-rule);
 }
 
 .step {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--color-subtle);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .stepDot {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-border);
-  color: var(--color-text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--color-rule);
+  color: var(--color-subtle);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.78rem;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
 .stepReached {
-  color: var(--color-primary-hover);
+  color: var(--color-white);
 }
 
 .stepReached .stepDot {
-  background-color: var(--color-primary);
-  color: #ffffff;
+  background-color: var(--color-gold);
+  color: var(--color-black);
+  font-weight: 700;
 }
 
 .cancelledNote {
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: 500;
+  font-size: 14px;
 }
 
 .itemsBox {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-block: 10px;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  padding-block: 12px;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .itemLine {
   display: flex;
   justify-content: space-between;
-  font-size: 0.93rem;
+  font-size: 14px;
+  color: var(--color-body);
+}
+
+.itemLine strong {
+  color: var(--color-white);
 }
 
 .orderBottom {
@@ -148,16 +158,16 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 
 .addressText {
-  color: var(--color-text-muted);
+  color: var(--color-muted);
 }
 
 .totalText strong {
-  font-size: 1.15rem;
-  color: var(--color-primary-hover);
+  font-size: 18px;
+  color: var(--color-gold-light);
 }
 
 @media (max-width: 720px) {

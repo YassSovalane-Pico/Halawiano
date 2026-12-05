@@ -22,25 +22,21 @@ export default function ProductCard({ product }) {
   const categoryName = product.categoryId?.name || '';
 
   return (
-    <Tilt3DCard className={`card ${styles.card}`} maxTilt={6} scale={1.02}>
-      <Link href={`/menu/${product._id}`} className={styles.thumbWrap}>
+    <Tilt3DCard className={styles.caseCard} maxTilt={4} scale={1.01}>
+      <Link href={`/menu/${product._id}`} className={styles.mediaBox}>
         {product.image ? (
           <img
             src={product.image}
             alt={product.name}
-            className={styles.thumbImg}
+            className={styles.mediaImg}
             loading="lazy"
           />
         ) : (
-          <div className={styles.thumbPlaceholder}>
-            <PastryIcon size={46} />
+          <div className={styles.mediaFallback}>
+            <PastryIcon size={40} />
           </div>
         )}
-        {categoryName && (
-          <span className={`badge badge-pink ${styles.catBadge}`}>
-            {categoryName}
-          </span>
-        )}
+        <div className={styles.mediaFade} aria-hidden="true" />
         {!product.isAvailable && (
           <span className={`badge badge-danger ${styles.soldOutBadge}`}>
             نفدت الكمية
@@ -48,12 +44,15 @@ export default function ProductCard({ product }) {
         )}
       </Link>
 
-      <div className={styles.body}>
+      <div className={styles.captionZone}>
+        {categoryName && (
+          <span className={styles.copperCategory}>{categoryName}</span>
+        )}
         <Link href={`/menu/${product._id}`} className={styles.titleLink}>
           <h3 className={styles.title}>{product.name}</h3>
         </Link>
         <p className={styles.desc}>
-          {product.description || 'حلوى فاخرة محضرة يومياً بأجود المكونات في دار حلويانو.'}
+          {product.description || 'حلوى فاخرة محضرة يومياً بعناية فائقة في دار حلويانو.'}
         </p>
 
         <div className={styles.footer}>

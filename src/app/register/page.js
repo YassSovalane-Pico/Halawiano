@@ -53,7 +53,7 @@ function RegisterForm() {
     <div className={`container ${styles.wrapper}`}>
       <div className={`card ${styles.authCard}`}>
         <div className={styles.header}>
-          <Logo size="md" showTagline tone="darkInk" />
+          <Logo size="md" showTagline tone="lightInk" />
           <h1 className={styles.title}>إنشاء حساب جديد</h1>
           <p className={styles.subtitle}>سجّلوا بياناتكم مرة واحدة لتسهيل طلباتكم القادمة</p>
         </div>

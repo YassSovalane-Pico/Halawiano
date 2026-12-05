@@ -5,14 +5,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 /**
- * حاوية تحريك احترافية بمكتبة GSAP عند الدخول والتمرير
+ * حركة GSAP هادئة وسينمائية متوافقة مع إيقاع slash.com-DESIGN.md (0.8s + 80ms stagger)
  */
 export default function GsapReveal({
   children,
   className = '',
   mode = 'scroll',
   stagger = 0.08,
-  y = 26,
+  y = 20,
 }) {
   const containerRef = useRef(null);
 
@@ -31,26 +31,23 @@ export default function GsapReveal({
       const targets = el.querySelectorAll('[data-animate]');
       const animTargets = targets.length > 0 ? targets : [el];
 
+      const config = {
+        y,
+        opacity: 0,
+        duration: 0.8,
+        stagger,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      };
+
       if (mode === 'mount') {
-        gsap.from(animTargets, {
-          y,
-          opacity: 0,
-          duration: 0.75,
-          stagger,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        });
+        gsap.from(animTargets, config);
       } else {
         gsap.from(animTargets, {
-          y,
-          opacity: 0,
-          duration: 0.7,
-          stagger,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          ...config,
           scrollTrigger: {
             trigger: el,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true,
           },
         });

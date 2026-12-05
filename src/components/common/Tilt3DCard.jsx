@@ -4,13 +4,13 @@ import { useEffect, useRef } from 'react';
 import VanillaTilt from 'vanilla-tilt';
 
 /**
- * حاوية ثلاثية الأبعاد تفاعلية مع لمعة انعكاس زجاجية (VanillaTilt + CSS Reflection Sheen)
+ * خزانة عرض ثلاثية الأبعاد هادئة بإضاءة حافة Masked Rim ولمعة انعكاس خفيفة
  */
 export default function Tilt3DCard({
   children,
   className = '',
-  maxTilt = 7,
-  scale = 1.02,
+  maxTilt = 4,
+  scale = 1.01,
   glare = true,
 }) {
   const cardRef = useRef(null);
@@ -19,7 +19,6 @@ export default function Tilt3DCard({
     const el = cardRef.current;
     if (!el) return;
 
-    // احترام تفضيل المستخدم لتقليل الحركة
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -27,11 +26,11 @@ export default function Tilt3DCard({
 
     VanillaTilt.init(el, {
       max: maxTilt,
-      speed: 450,
-      perspective: 1100,
+      speed: 550,
+      perspective: 1200,
       scale,
       glare,
-      'max-glare': 0.22,
+      'max-glare': 0.14,
       gyroscope: false,
     });
 
@@ -41,7 +40,8 @@ export default function Tilt3DCard({
   }, [maxTilt, scale, glare]);
 
   return (
-    <div ref={cardRef} className={`reflection-card ${className}`}>
+    <div ref={cardRef} className={`display-case reflection-card ${className}`}>
+      <div className="masked-rim" aria-hidden="true" />
       {children}
     </div>
   );

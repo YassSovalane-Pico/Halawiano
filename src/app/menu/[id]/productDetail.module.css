@@ -1,18 +1,20 @@
 .page {
-  padding-block: 36px;
+  padding-block: 44px 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .backLink {
   align-self: flex-start;
-  font-weight: 700;
-  color: var(--color-text-muted);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-muted);
+  transition: color var(--transition);
 }
 
 .backLink:hover {
-  color: var(--color-primary);
+  color: var(--color-white);
 }
 
 .detailCard {
@@ -22,8 +24,8 @@
 }
 
 .imageBox {
-  min-height: 360px;
-  background: linear-gradient(145deg, #fff1f5 0%, #fff6ec 100%);
+  min-height: 380px;
+  background-color: var(--color-panel-deep);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -32,16 +34,16 @@
 .image {
   width: 100%;
   height: 100%;
-  max-height: 460px;
+  max-height: 480px;
   object-fit: cover;
 }
 
 .placeholder {
-  font-size: 6rem;
+  color: var(--color-subtle);
 }
 
 .infoBox {
-  padding: 32px;
+  padding: 36px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -54,20 +56,24 @@
 }
 
 .title {
-  font-size: 1.8rem;
-  font-weight: 900;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: 2.2rem;
+  letter-spacing: 0.01em;
+  color: var(--color-white);
 }
 
 .price {
-  font-size: 1.55rem;
-  font-weight: 900;
-  color: var(--color-primary-hover);
+  font-family: var(--font-inter), var(--font-cairo), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--color-gold-light);
 }
 
 .desc {
-  color: var(--color-text-muted);
-  font-size: 1rem;
-  line-height: 1.75;
+  color: var(--color-body);
+  font-size: 16px;
+  line-height: 1.7;
   flex: 1;
 }
 
@@ -82,9 +88,9 @@
 .qtyBox {
   display: inline-flex;
   align-items: center;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background-color: var(--color-bg);
+  border: 1px solid var(--color-edge);
+  border-radius: 9999px;
+  background-color: rgba(28, 29, 34, 0.7);
   overflow: hidden;
 }
 
@@ -93,19 +99,20 @@
   height: 40px;
   border: none;
   background: transparent;
-  font-size: 1.2rem;
-  font-weight: 800;
+  color: var(--color-white);
+  font-size: 1.1rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .qtyBtn:hover {
-  background-color: var(--color-primary-soft);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .qtyValue {
   min-width: 34px;
   text-align: center;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 @media (max-width: 768px) {
@@ -114,10 +121,10 @@
   }
 
   .imageBox {
-    min-height: 240px;
+    min-height: 250px;
   }
 
   .infoBox {
-    padding: 22px;
+    padding: 24px;
   }
 }
