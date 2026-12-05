@@ -25,130 +25,148 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/', label: 'الرئيسية' },
-    { href: '/menu', label: 'قائمة الحلويات' },
+    { href: '/menu', label: 'القائمة' },
     { href: '/orders', label: 'طلباتي' },
   ];
 
   return (
-    <header className={`${styles.header} no-print`}>
-      <div className={`container ${styles.inner}`}>
-        <Link href="/" className={styles.brand} onClick={() => setMenuOpen(false)}>
-          <Logo size="md" tone="darkInk" />
-        </Link>
-
-        <nav className={styles.desktopNav} aria-label="التنقل الرئيسي">
-          {navLinks.map((link) => {
-            const isActive =
-              link.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`${styles.navLink} ${isActive ? styles.activeLink : ''}`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className={styles.actions}>
-          <Link href="/cart" className={styles.cartBtn} aria-label="سلة المشتريات">
-            <CartIcon size={19} />
-            <span className={styles.cartText}>السلة</span>
-            {totalCount > 0 && <span className={styles.cartBadge}>{totalCount}</span>}
+    <div className={`${styles.navWrapper} no-print`}>
+      {/* الشريط العلوي الرفيع (36px) */}
+      <div className={styles.announcementBar}>
+        <div className={`container ${styles.announcementInner}`}>
+          <span>إصدار الموسم — حلويات محضرة يومياً مع الدفع نقداً عند الاستلام</span>
+          <Link href="/menu" className={styles.announcementLink}>
+            استعراض القائمة ←
           </Link>
-
-          {!loading && (
-            <div className={styles.authDesktop}>
-              {user ? (
-                <>
-                  {user.role === 'admin' && (
-                    <Link href="/admin" className="btn btn-secondary">
-                      لوحة الإدارة
-                    </Link>
-                  )}
-                  <Link href="/profile" className={styles.userPill}>
-                    {user.fullName?.split(' ')[0] || 'الحساب'}
-                  </Link>
-                  <button type="button" onClick={handleLogout} className="btn btn-outline">
-                    خروج
-                  </button>
-                </>
-              ) : (
-                <Link href="/login" className="btn btn-primary">
-                  تسجيل الدخول
-                </Link>
-              )}
-            </div>
-          )}
-
-          <button
-            type="button"
-            className={styles.menuToggle}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? '✕' : '☰'}
-          </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <div className={styles.mobileDrawer}>
-          <div className={`container ${styles.mobileLinks}`}>
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={styles.mobileLink}
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
+      {/* شريط التنقل الزجاجي (Navigation Glass 64px) */}
+      <header className={styles.header}>
+        <div className={`container ${styles.inner}`}>
+          <Link href="/" className={styles.brand} onClick={() => setMenuOpen(false)}>
+            <Logo size="sm" tone="lightInk" />
+          </Link>
+
+          <nav className={styles.desktopNav} aria-label="التنقل الرئيسي">
+            {navLinks.map((link) => {
+              const isActive =
+                link.href === '/'
+                  ? pathname === '/'
+                  : pathname.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`${styles.navLink} ${isActive ? styles.activeLink : ''}`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className={styles.actions}>
+            <Link href="/cart" className={styles.cartBtn} aria-label="سلة المشتريات">
+              <CartIcon size={16} />
+              <span className={styles.cartText}>السلة</span>
+              {totalCount > 0 && <span className={styles.cartBadge}>{totalCount}</span>}
+            </Link>
 
             {!loading && (
-              <div className={styles.mobileAuth}>
+              <div className={styles.authDesktop}>
                 {user ? (
                   <>
                     {user.role === 'admin' && (
-                      <Link
-                        href="/admin"
-                        className="btn btn-secondary"
-                        onClick={() => setMenuOpen(false)}
-                      >
+                      <Link href="/admin" className={styles.navAction}>
                         لوحة الإدارة
                       </Link>
                     )}
-                    <Link
-                      href="/profile"
-                      className="btn btn-outline"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      حسابي ({user.fullName})
+                    <Link href="/profile" className={styles.signInLink}>
+                      {user.fullName?.split(' ')[0] || 'الحساب'}
                     </Link>
-                    <button type="button" onClick={handleLogout} className="btn btn-danger">
-                      تسجيل الخروج
+                    <button type="button" onClick={handleLogout} className={styles.navAction}>
+                      خروج
                     </button>
                   </>
                 ) : (
-                  <Link
-                    href="/login"
-                    className="btn btn-primary"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    تسجيل الدخول / إنشاء حساب
-                  </Link>
+                  <>
+                    <Link href="/login" className={styles.signInLink}>
+                      دخول
+                    </Link>
+                    <Link href="/register" className={styles.navAction}>
+                      حساب جديد
+                    </Link>
+                  </>
                 )}
               </div>
             )}
+
+            <button
+              type="button"
+              className={styles.menuToggle}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? '✕' : '☰'}
+            </button>
           </div>
         </div>
-      )}
-    </header>
+
+        {menuOpen && (
+          <div className={styles.mobileDrawer}>
+            <div className={`container ${styles.mobileLinks}`}>
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={styles.mobileLink}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+
+              {!loading && (
+                <div className={styles.mobileAuth}>
+                  {user ? (
+                    <>
+                      {user.role === 'admin' && (
+                        <Link
+                          href="/admin"
+                          className="btn btn-secondary"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          لوحة الإدارة
+                        </Link>
+                      )}
+                      <Link
+                        href="/profile"
+                        className="btn btn-outline"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        حسابي ({user.fullName})
+                      </Link>
+                      <button type="button" onClick={handleLogout} className="btn btn-danger">
+                        تسجيل الخروج
+                      </button>
+                    </>
+                  ) : (
+                    <Link
+                      href="/login"
+                      className="btn btn-primary"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      تسجيل الدخول / إنشاء حساب
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+    </div>
   );
 }

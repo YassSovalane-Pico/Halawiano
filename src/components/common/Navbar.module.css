@@ -1,11 +1,42 @@
-.header {
+.navWrapper {
   position: sticky;
   top: 0;
   z-index: 50;
+}
+
+.announcementBar {
+  height: var(--announcement-height);
+  background-color: var(--color-canvas);
+  border-bottom: 1px solid var(--color-rule);
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--color-body);
+}
+
+.announcementInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.announcementLink {
+  color: var(--color-label);
+  font-weight: 500;
+  transition: color var(--transition);
+}
+
+.announcementLink:hover {
+  color: var(--color-copper);
+}
+
+.header {
   height: var(--header-height);
-  background-color: rgba(251, 240, 233, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--color-border);
+  background: rgba(4, 4, 6, 0.72);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-bottom: 1px solid var(--color-edge);
 }
 
 .inner {
@@ -24,58 +55,58 @@
 .desktopNav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 24px;
 }
 
 .navLink {
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--color-text-muted);
-  transition: background-color var(--transition), color var(--transition);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: normal;
+  color: var(--color-body);
+  transition: color var(--transition);
 }
 
 .navLink:hover,
 .activeLink {
-  background-color: var(--color-blush);
-  color: var(--color-plum-dark);
+  color: var(--color-white);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .cartBtn {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  font-weight: 700;
-  font-size: 0.9rem;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-edge);
+  background-color: rgba(28, 29, 34, 0.55);
+  color: var(--color-label);
+  font-size: 13px;
+  font-weight: 500;
   transition: border-color var(--transition), color var(--transition);
 }
 
 .cartBtn:hover {
-  border-color: var(--color-plum-rich);
-  color: var(--color-plum-dark);
+  border-color: var(--color-muted);
+  color: var(--color-white);
 }
 
 .cartBadge {
-  min-width: 21px;
-  height: 21px;
-  padding-inline: 6px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-plum-dark);
-  color: var(--color-ivory);
-  font-size: 0.75rem;
-  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 9999px;
+  background-color: var(--color-white);
+  color: var(--color-black);
+  font-size: 11px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,30 +115,52 @@
 .authDesktop {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
 
-.userPill {
-  padding: 8px 15px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
-  font-weight: 700;
-  font-size: 0.88rem;
+.signInLink {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-body);
+  transition: color var(--transition);
 }
 
-.userPill:hover {
-  border-color: var(--color-plum-rich);
+.signInLink:hover {
+  color: var(--color-white);
+}
+
+.navAction {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-control-edge);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.navAction:hover {
+  border-color: hsl(229 8% 60% / 1);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .menuToggle {
   display: none;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-  font-size: 1.2rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--color-edge);
+  background-color: rgba(28, 29, 34, 0.6);
+  color: var(--color-white);
+  font-size: 1rem;
   cursor: pointer;
   align-items: center;
   justify-content: center;
@@ -115,9 +168,8 @@
 
 .mobileDrawer {
   display: none;
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: var(--shadow-md);
+  background-color: var(--color-panel-deep);
+  border-bottom: 1px solid var(--color-edge);
   padding-block: 16px;
 }
 
@@ -128,10 +180,11 @@
 }
 
 .mobileLink {
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  font-weight: 700;
-  background-color: var(--color-bg);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--color-label);
+  background-color: var(--color-panel);
 }
 
 .mobileAuth {
@@ -140,10 +193,14 @@
   gap: 8px;
   margin-top: 8px;
   padding-top: 10px;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-rule);
 }
 
 @media (max-width: 860px) {
+  .announcementBar {
+    font-size: 12px;
+  }
+
   .desktopNav,
   .authDesktop {
     display: none;

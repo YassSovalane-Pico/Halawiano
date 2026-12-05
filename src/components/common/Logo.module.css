@@ -1,80 +1,69 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   user-select: none;
 }
 
-.darkInk {
-  color: var(--color-plum-dark);
-}
-
 .lightInk {
-  color: var(--color-ivory);
+  color: var(--color-white);
 }
 
-.crest {
+.darkInk {
+  color: #0b0c0e;
+}
+
+.mark {
   flex-shrink: 0;
 }
 
-.sm .crest {
+.sm .mark {
+  width: 26px;
+  height: 26px;
+}
+
+.md .mark {
+  width: 30px;
+  height: 30px;
+}
+
+.lg .mark {
   width: 36px;
   height: 36px;
-}
-
-.md .crest {
-  width: 44px;
-  height: 44px;
-}
-
-.lg .crest {
-  width: 56px;
-  height: 56px;
 }
 
 .textWrap {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .wordmark {
-  font-family: var(--font-amiri), var(--font-cairo), serif;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 .sm .wordmark {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 .md .wordmark {
-  font-size: 1.55rem;
+  font-size: 1.45rem;
 }
 
 .lg .wordmark {
-  font-size: 1.95rem;
-}
-
-.ornamentRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-.ornamentLine {
-  width: 12px;
-  height: 1px;
-  background-color: var(--color-rose-gold);
+  font-size: 1.75rem;
 }
 
 .tagline {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--color-mauve);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-gold);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
 }
 
-.lightInk .tagline {
-  color: var(--color-rose-gold);
+.darkInk .tagline {
+  color: #7c6434;
 }
