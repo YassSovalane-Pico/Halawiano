@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/store/CartContext';
+import ProductCard from '@/components/store/ProductCard';
 import { formatPrice } from '@/lib/constants';
 import { PastryIcon } from '@/components/common/Icons';
 import styles from './productDetail.module.css';
 
-export default function ProductDetailClient({ product }) {
+export default function ProductDetailClient({ product, relatedProducts = [] }) {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -89,6 +90,31 @@ export default function ProductDetailClient({ product }) {
           </div>
         </div>
       </div>
+
+      {relatedProducts.length > 0 && (
+        <section className={styles.relatedSection}>
+          <div className={styles.relatedHeader}>
+            <h2 className={`serif-display ${styles.relatedTitle}`}>
+              أصناف مشابهة
+            </h2>
+            <Link
+              href={
+                product.categoryId?.slug
+                  ? `/menu?category=${encodeURIComponent(product.categoryId.slug)}`
+                  : '/menu'
+              }
+              className={styles.relatedLink}
+            >
+              عرض المزيد ←
+            </Link>
+          </div>
+          <div className={styles.relatedGrid}>
+            {relatedProducts.map((item) => (
+              <ProductCard key={item._id} product={item} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

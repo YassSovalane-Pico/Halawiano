@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
 import { notFound } from 'next/navigation';
-import { connectDB } from '@/lib/db';
-import Product from '@/models/Product';
-import '@/models/Category';
+import {
+  getCachedProductById,
+  getCachedRelatedProducts,
+} from '@/lib/catalog';
 import ProductDetailClient from './ProductDetailClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function ProductDetailPage({ params }) {
   const { id } = await params;
@@ -13,14 +14,21 @@ export default async function ProductDetailPage({ params }) {
     notFound();
   }
 
-  await connectDB();
-  const product = await Product.findById(id)
-    .populate('categoryId', 'name slug isActive')
-    .lean();
+  const product = await getCachedProductById(id);
 
-  if (!product || !product.categoryId?.isActive) {
+  if (!product) {
     notFound();
   }
 
-  return <ProductDetailClient product={JSON.parse(JSON.stringify(product))} />;
+  const relatedProducts = await getCachedRelatedProducts(
+    product._id,
+    product.categoryId?._id
+  );
+
+  return (
+    <ProductDetailClient
+      product={product}
+      relatedProducts={relatedProducts}
+    />
+  );
 }
