@@ -23,6 +23,18 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    defaultLat: {
+      type: Number,
+      default: null,
+    },
+    defaultLng: {
+      type: Number,
+      default: null,
+    },
+    defaultAddressVerified: {
+      type: Boolean,
+      default: false,
+    },
     avatar: {
       type: String,
       trim: true,
@@ -42,7 +54,11 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-if (mongoose.models.User && !mongoose.models.User.schema.path('avatar')) {
+if (
+  mongoose.models.User &&
+  (!mongoose.models.User.schema.path('avatar') ||
+    !mongoose.models.User.schema.path('defaultLat'))
+) {
   delete mongoose.models.User;
 }
 

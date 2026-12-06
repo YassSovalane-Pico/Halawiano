@@ -75,6 +75,14 @@ const orderSchema = new mongoose.Schema(
       required: [true, 'عنوان التوصيل مطلوب'],
       trim: true,
     },
+    deliveryLat: {
+      type: Number,
+      default: null,
+    },
+    deliveryLng: {
+      type: Number,
+      default: null,
+    },
     phone: {
       type: String,
       required: [true, 'رقم الموبايل مطلوب'],

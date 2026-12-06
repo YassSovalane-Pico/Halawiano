@@ -75,6 +75,9 @@ export function sanitizeUser(user) {
     fullName: user.fullName,
     phone: user.phone,
     defaultAddress: user.defaultAddress || '',
+    defaultLat: user.defaultLat ?? null,
+    defaultLng: user.defaultLng ?? null,
+    defaultAddressVerified: Boolean(user.defaultAddressVerified),
     avatar: user.avatar || '',
     role: user.role,
     status: user.status,
@@ -133,7 +136,7 @@ export async function getSessionUser() {
 
   await connectDB();
   const user = await User.findById(payload.userId)
-    .select('fullName phone defaultAddress avatar role status createdAt')
+    .select('fullName phone defaultAddress defaultLat defaultLng defaultAddressVerified avatar role status createdAt')
     .lean();
   if (!user || user.status === 'blocked') {
     sessionUserCache.delete(cacheKey);
