@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
+import { useLanguage } from '@/components/common/LanguageContext';
 import Logo from '@/components/common/Logo';
 import styles from '@/components/common/AuthForm.module.css';
 
@@ -11,6 +12,7 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
+  const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -54,8 +56,8 @@ function RegisterForm() {
       <div className={`card ${styles.authCard}`}>
         <div className={styles.header}>
           <Logo size="md" showTagline tone="lightInk" />
-          <h1 className={styles.title}>إنشاء حساب جديد</h1>
-          <p className={styles.subtitle}>سجّلوا بياناتكم مرة واحدة لتسهيل طلباتكم القادمة</p>
+          <h1 className={styles.title}>{t.auth.registerTitle}</h1>
+          <p className={styles.subtitle}>{t.auth.registerSubtitle}</p>
         </div>
 
         {error && <div className={styles.errorBox}>{error}</div>}
@@ -63,7 +65,7 @@ function RegisterForm() {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="field-group">
             <label htmlFor="fullName" className="field-label">
-              الاسم الكامل
+              {t.auth.fullName}
             </label>
             <input
               id="fullName"
@@ -77,7 +79,7 @@ function RegisterForm() {
 
           <div className="field-group">
             <label htmlFor="phone" className="field-label">
-              رقم الهاتف
+              {t.auth.phone}
             </label>
             <input
               id="phone"
@@ -91,7 +93,7 @@ function RegisterForm() {
 
           <div className="field-group">
             <label htmlFor="defaultAddress" className="field-label">
-              العنوان الافتراضي للتوصيل
+              {t.auth.defaultAddress}
             </label>
             <textarea
               id="defaultAddress"
@@ -104,7 +106,7 @@ function RegisterForm() {
 
           <div className="field-group">
             <label htmlFor="password" className="field-label">
-              كلمة المرور (8 أحرف على الأقل تشمل حروفاً وأرقاماً)
+              {t.auth.strongPassLabel}
             </label>
             <input
               id="password"
@@ -122,17 +124,17 @@ function RegisterForm() {
             disabled={submitting}
             className={`btn btn-primary ${styles.submitBtn}`}
           >
-            {submitting ? 'جاري التسجيل...' : 'إنشاء الحساب'}
+            {submitting ? t.auth.registering : t.auth.registerBtn}
           </button>
         </form>
 
         <p className={styles.switchText}>
-          لديكم حساب مسجل مسبقاً؟{' '}
+          {t.auth.hasAccount}{' '}
           <Link
             href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : '/login'}
             className={styles.switchLink}
           >
-            تسجيل الدخول
+            {t.auth.signInLink}
           </Link>
         </p>
       </div>

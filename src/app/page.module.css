@@ -434,6 +434,11 @@
     border-color 0.25s ease 0s;
 }
 
+:global(html[dir='ltr']) .offerCard {
+  direction: ltr;
+  text-align: left;
+}
+
 .offerCardPopped {
   z-index: 50;
   transform: scale(1.1) translateY(-14px);
@@ -491,6 +496,11 @@
   border: 1px solid rgba(174, 147, 87, 0.45);
   background-color: rgba(10, 11, 14, 0.78);
   backdrop-filter: blur(8px);
+}
+
+:global(html[dir='ltr']) .offerBadge {
+  right: auto;
+  left: 16px;
 }
 
 .offerContent {

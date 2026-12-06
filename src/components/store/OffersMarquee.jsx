@@ -5,12 +5,12 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from './CartContext';
+import { useLanguage } from '@/components/common/LanguageContext';
 import {
   DEFAULT_STORE_SETTINGS,
   buildPromotionalOffers,
   calculateOrderBenefits,
 } from '@/lib/offers';
-import { formatPrice } from '@/lib/constants';
 import styles from '@/app/page.module.css';
 import modalStyles from './OffersMarquee.module.css';
 
@@ -20,6 +20,7 @@ import modalStyles from './OffersMarquee.module.css';
 export default function OffersMarquee({ settings, products = [] }) {
   const router = useRouter();
   const { addItem } = useCart();
+  const { t, locOffer, locProduct, locBenefit, fmtPrice } = useLanguage();
 
   const cfg = useMemo(
     () => ({ ...DEFAULT_STORE_SETTINGS, ...(settings || {}) }),
@@ -185,21 +186,22 @@ export default function OffersMarquee({ settings, products = [] }) {
       <div
         ref={viewportRef}
         className={styles.marqueeViewport}
-        aria-label="عروض وباقات حلويانو"
+        aria-label={t.offers.ariaLabel}
         onPointerEnter={handleViewportPointerMove}
         onPointerMove={handleViewportPointerMove}
         onPointerLeave={clearHoverTracking}
       >
         <div className={styles.marqueeTrack}>
-          {loopedOffers.map((offer, idx) => {
-            const cardKey = `${offer.id}-${idx}`;
+          {loopedOffers.map((rawOffer, idx) => {
+            const offer = locOffer(rawOffer);
+            const cardKey = `${rawOffer.id}-${idx}`;
             const isPopped = poppedKey === cardKey;
             return (
               <button
                 key={cardKey}
                 type="button"
                 data-offer-key={cardKey}
-                onClick={() => openOfferModal(offer)}
+                onClick={() => openOfferModal(rawOffer)}
                 className={`display-case ${styles.offerCard} ${
                   isPopped ? styles.offerCardPopped : ''
                 }`}
@@ -231,8 +233,8 @@ export default function OffersMarquee({ settings, products = [] }) {
 
                 <span className={styles.offerCta}>
                   {offer.resolvedItems?.length > 0
-                    ? `عرض سريع لـ ${offer.resolvedItems.length} أصناف وطلب الباقة ←`
-                    : 'تصفح تفاصيل العرض الآن ←'}
+                    ? `${t.offers.quickViewPrefix} ${offer.resolvedItems.length} ${t.offers.itemsUnit}`
+                    : t.offers.browseDetails}
                 </span>
               </div>
             </button>
@@ -254,160 +256,170 @@ export default function OffersMarquee({ settings, products = [] }) {
             }}
           >
           <div className={modalStyles.modal}>
-            <div className={modalStyles.modalHeader}>
-              <div>
-                <div className={modalStyles.modalBadgeRow}>
-                  <span className={modalStyles.modalBadge}>{activeOffer.badge}</span>
-                  <span className={modalStyles.modalHighlightTag}>
-                    ميزة العرض: {activeOffer.highlight}
-                  </span>
-                </div>
-                <h3 id="offer-modal-title" className={modalStyles.modalTitle}>
-                  {activeOffer.title}
-                </h3>
-                <p className={modalStyles.modalDesc}>{activeOffer.description}</p>
-              </div>
+            {(() => {
+              const displayOffer = locOffer(activeOffer);
+              return (
+                <>
+                  <div className={modalStyles.modalHeader}>
+                    <div>
+                      <div className={modalStyles.modalBadgeRow}>
+                        <span className={modalStyles.modalBadge}>{displayOffer.badge}</span>
+                        <span className={modalStyles.modalHighlightTag}>
+                          {t.offers.featureBadge} {displayOffer.highlight}
+                        </span>
+                      </div>
+                      <h3 id="offer-modal-title" className={modalStyles.modalTitle}>
+                        {displayOffer.title}
+                      </h3>
+                      <p className={modalStyles.modalDesc}>{displayOffer.description}</p>
+                    </div>
 
-              <button
-                type="button"
-                onClick={closeOfferModal}
-                className={modalStyles.closeBtn}
-                aria-label="إغلاق المعاينة"
-              >
-                ×
-              </button>
-            </div>
-
-            {draftItems.length > 0 ? (
-              <>
-                <span className={modalStyles.sectionLabel}>
-                  مكونات العرض المشمولة (يمكنك تعديل الكميات قبل التأكيد):
-                </span>
-
-                <div className={modalStyles.itemsList}>
-                  {draftItems.map(({ product, quantity }) => (
-                    <div
-                      key={product._id}
-                      className={`${modalStyles.itemRow} ${
-                        quantity === 0 ? modalStyles.itemRowDimmed : ''
-                      }`}
+                    <button
+                      type="button"
+                      onClick={closeOfferModal}
+                      className={modalStyles.closeBtn}
+                      aria-label={t.offers.closeLabel}
                     >
-                      <div className={modalStyles.itemMain}>
-                        {product.image && (
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className={modalStyles.itemThumb}
-                          />
+                      ×
+                    </button>
+                  </div>
+
+                  {draftItems.length > 0 ? (
+                    <>
+                      <span className={modalStyles.sectionLabel}>
+                        {t.offers.includedLabel}
+                      </span>
+
+                      <div className={modalStyles.itemsList}>
+                        {draftItems.map(({ product, quantity }) => {
+                          const lp = locProduct(product);
+                          return (
+                            <div
+                              key={product._id}
+                              className={`${modalStyles.itemRow} ${
+                                quantity === 0 ? modalStyles.itemRowDimmed : ''
+                              }`}
+                            >
+                              <div className={modalStyles.itemMain}>
+                                {product.image && (
+                                  <img
+                                    src={product.image}
+                                    alt={lp.name}
+                                    className={modalStyles.itemThumb}
+                                  />
+                                )}
+                                <div className={modalStyles.itemInfo}>
+                                  <Link
+                                    href={`/menu/${product._id}`}
+                                    onClick={closeOfferModal}
+                                    className={modalStyles.itemName}
+                                  >
+                                    {lp.name}
+                                  </Link>
+                                  <span className={modalStyles.itemPrice}>
+                                    {fmtPrice(product.price)} {t.offers.perPiece}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className={modalStyles.stepper}>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustItemQty(product._id, -1)}
+                                  disabled={quantity <= 0}
+                                  className={modalStyles.qtyBtn}
+                                  aria-label={`− ${lp.name}`}
+                                >
+                                  −
+                                </button>
+                                <span className={modalStyles.qtyVal}>{quantity}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustItemQty(product._id, 1)}
+                                  className={modalStyles.qtyBtn}
+                                  aria-label={`+ ${lp.name}`}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className={modalStyles.summaryBox}>
+                        <div className={modalStyles.summaryRow}>
+                          <span>
+                            {t.offers.subtotalPrefix} ({liveBenefits.totalQty} {t.offers.piecesUnit})
+                          </span>
+                          <span>{fmtPrice(liveBenefits.subtotalAmount)}</span>
+                        </div>
+
+                        {liveBenefits.discountAmount > 0 && (
+                          <div className={`${modalStyles.summaryRow} ${modalStyles.discountRow}`}>
+                            <span>{locBenefit(liveBenefits.discountLabel)}</span>
+                            <span>− {fmtPrice(liveBenefits.discountAmount)}</span>
+                          </div>
                         )}
-                        <div className={modalStyles.itemInfo}>
-                          <Link
-                            href={`/menu/${product._id}`}
-                            onClick={closeOfferModal}
-                            className={modalStyles.itemName}
-                          >
-                            {product.name}
-                          </Link>
-                          <span className={modalStyles.itemPrice}>
-                            {formatPrice(product.price)} للقطعة
+
+                        {liveBenefits.freeGift && (
+                          <div className={modalStyles.benefitTag}>
+                            {t.offers.freeGiftPrefix} {locBenefit(liveBenefits.freeGift)}
+                          </div>
+                        )}
+
+                        {liveBenefits.freeGiftWrap && (
+                          <div className={modalStyles.benefitTag}>{t.offers.freeWrap}</div>
+                        )}
+
+                        <div className={modalStyles.totalRow}>
+                          <span>{t.offers.netTotal}</span>
+                          <span className={`metallic-numeral ${modalStyles.totalNum}`}>
+                            {fmtPrice(liveBenefits.totalAmount)}
                           </span>
                         </div>
                       </div>
 
-                      <div className={modalStyles.stepper}>
+                      <div className={modalStyles.actionsRow}>
                         <button
                           type="button"
-                          onClick={() => adjustItemQty(product._id, -1)}
-                          disabled={quantity <= 0}
-                          className={modalStyles.qtyBtn}
-                          aria-label={`إنقاص ${product.name}`}
+                          disabled={activeItems.length === 0}
+                          onClick={() => commitOfferToCart({ goToCart: true })}
+                          className={`btn btn-primary ${modalStyles.confirmBtn}`}
                         >
-                          −
+                          {t.offers.confirmGoCart}
                         </button>
-                        <span className={modalStyles.qtyVal}>{quantity}</span>
                         <button
                           type="button"
-                          onClick={() => adjustItemQty(product._id, 1)}
-                          className={modalStyles.qtyBtn}
-                          aria-label={`زيادة ${product.name}`}
+                          disabled={activeItems.length === 0 || justAdded}
+                          onClick={() => commitOfferToCart({ goToCart: false })}
+                          className={`btn btn-secondary ${modalStyles.addOnlyBtn}`}
                         >
-                          +
+                          {justAdded ? t.offers.addedOnly : t.offers.addOnly}
                         </button>
+                        <Link
+                          href={displayOffer.categoryHref || '/menu'}
+                          onClick={closeOfferModal}
+                          className={modalStyles.browseLink}
+                        >
+                          {t.offers.browseList}
+                        </Link>
                       </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className={modalStyles.summaryBox}>
-                  <div className={modalStyles.summaryRow}>
-                    <span>إجمالي المكونات ({liveBenefits.totalQty} قطع)</span>
-                    <span>{formatPrice(liveBenefits.subtotalAmount)}</span>
-                  </div>
-
-                  {liveBenefits.discountAmount > 0 && (
-                    <div className={`${modalStyles.summaryRow} ${modalStyles.discountRow}`}>
-                      <span>{liveBenefits.discountLabel}</span>
-                      <span>− {formatPrice(liveBenefits.discountAmount)}</span>
+                    </>
+                  ) : (
+                    <div className={modalStyles.actionsRow}>
+                      <Link
+                        href={displayOffer.categoryHref || '/menu'}
+                        onClick={closeOfferModal}
+                        className={`btn btn-primary ${modalStyles.confirmBtn}`}
+                      >
+                        {t.offers.exploreAndApply}
+                      </Link>
                     </div>
                   )}
-
-                  {liveBenefits.freeGift && (
-                    <div className={modalStyles.benefitTag}>
-                      ✓ هدية مجانية مضافة تلقائياً: {liveBenefits.freeGift}
-                    </div>
-                  )}
-
-                  {liveBenefits.freeGiftWrap && (
-                    <div className={modalStyles.benefitTag}>
-                      ✓ يشمل تغليف هدايا فاخر مجاني
-                    </div>
-                  )}
-
-                  <div className={modalStyles.totalRow}>
-                    <span>الصافي النهائي للعرض</span>
-                    <span className={`metallic-numeral ${modalStyles.totalNum}`}>
-                      {formatPrice(liveBenefits.totalAmount)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className={modalStyles.actionsRow}>
-                  <button
-                    type="button"
-                    disabled={activeItems.length === 0}
-                    onClick={() => commitOfferToCart({ goToCart: true })}
-                    className={`btn btn-primary ${modalStyles.confirmBtn}`}
-                  >
-                    تأكيد طلب العرض والانتقال للسلة ←
-                  </button>
-                  <button
-                    type="button"
-                    disabled={activeItems.length === 0 || justAdded}
-                    onClick={() => commitOfferToCart({ goToCart: false })}
-                    className={`btn btn-secondary ${modalStyles.addOnlyBtn}`}
-                  >
-                    {justAdded ? '✓ تمت الإضافة للسلة' : 'إضافة للسلة فقط'}
-                  </button>
-                  <Link
-                    href={activeOffer.categoryHref || '/menu'}
-                    onClick={closeOfferModal}
-                    className={modalStyles.browseLink}
-                  >
-                    استعراض القائمة
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <div className={modalStyles.actionsRow}>
-                <Link
-                  href={activeOffer.categoryHref || '/menu'}
-                  onClick={closeOfferModal}
-                  className={`btn btn-primary ${modalStyles.confirmBtn}`}
-                >
-                  استعراض الأصناف وتطبيق العرض ←
-                </Link>
-              </div>
-            )}
+                </>
+              );
+            })()}
           </div>
         </div>,
         document.body

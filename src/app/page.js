@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { getCachedActiveCatalog } from '@/lib/catalog';
 import { getEffectiveStoreSettings } from '@/app/api/settings/route';
 import GsapReveal from '@/components/common/GsapReveal';
@@ -6,6 +5,11 @@ import CakeStage3D from '@/components/store/CakeStage3D';
 import InteractiveShowcase from '@/components/store/InteractiveShowcase';
 import OffersMarquee from '@/components/store/OffersMarquee';
 import {
+  HomeOffersLead,
+  HomeOpeningCopy,
+  HomeProofStrip,
+  HomeShowcaseLead,
+  HomeWarmCopy,
   OpeningSearchShell,
   WarmConversionPill,
 } from '@/components/store/HomeInteractive';
@@ -21,7 +25,7 @@ export default async function HomePage() {
 
   return (
     <div className={styles.page}>
-      {/* 1. الافتتاحية السينمائية + مسرح التورتة ثلاثي الأبعاد على اليسار */}
+      {/* 1. الافتتاحية السينمائية + مسرح الحلويات ثلاثي الأبعاد */}
       <section className={styles.openingStage}>
         <div className={styles.stageMediaLayer} aria-hidden="true">
           <div className={styles.lightWedgeOne} />
@@ -34,14 +38,7 @@ export default async function HomePage() {
           <div className={styles.openingSplit}>
             <GsapReveal mode="mount" stagger={0.08}>
               <div className={styles.openingCopy}>
-                <h1 className={`serif-display ${styles.openingHeadline}`} data-animate>
-                  حلويات فاخرة{' '}
-                  <span className="serif-italic">بلا تنازلات</span>
-                </h1>
-
-                <p className={styles.openingSupport} data-animate>
-                  اطلب أرقى التورت والحلويات الشرقية والكوكيز المحضرة يومياً من مطبخ الدار، مع تتبع فوري لمراحل التجهيز والتوصيل.
-                </p>
+                <HomeOpeningCopy />
 
                 <div data-animate>
                   <OpeningSearchShell />
@@ -49,44 +46,19 @@ export default async function HomePage() {
               </div>
             </GsapReveal>
 
-            {/* المساحة اليسرى: مسرح الحلويات التفاعلي ثلاثي الأبعاد */}
             <div className={styles.opening3DColumn}>
               <CakeStage3D />
             </div>
           </div>
 
-          {categories.length > 0 && (
-            <div className={styles.openingProofStrip}>
-              <span className={styles.proofLabel}>أقسام الدار</span>
-              <div className={styles.heroCategoryRail}>
-                {categories.map((cat) => (
-                  <Link
-                    key={cat._id}
-                    href={`/menu?category=${encodeURIComponent(cat.slug)}`}
-                    className={styles.heroCatPill}
-                  >
-                    <span className={styles.heroCatDot} aria-hidden="true" />
-                    <span>{cat.name}</span>
-                    <span className={styles.heroCatArrow} aria-hidden="true">←</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+          <HomeProofStrip categories={categories} />
         </div>
       </section>
 
       {/* 2. فصل تحريري + عرض تفاعلي للأقسام وخزائن المنتجات */}
       <section className={`container ${styles.chapterSection}`}>
         <GsapReveal stagger={0.08}>
-          <div className={styles.chapterLead}>
-            <h2 className={`serif-display ${styles.chapterHeading}`} data-animate>
-              تشكيلة صيغت <span className="serif-italic">بدقة</span> تليق بضيوفكم
-            </h2>
-            <p className={styles.chapterSupport} data-animate>
-              انتقل بين أقسام الدار مباشرة لاستكشاف تورت الجاناش البلجيكي والكنافة بالمانجو والكوكيز المخبوزة طازجاً.
-            </p>
-          </div>
+          <HomeShowcaseLead />
         </GsapReveal>
 
         <InteractiveShowcase categories={categories} products={products} />
@@ -97,14 +69,7 @@ export default async function HomePage() {
         <section className={styles.offersSection}>
           <div className="container">
             <GsapReveal stagger={0.08}>
-              <div className={styles.chapterLead}>
-                <h2 className={`serif-display ${styles.sectionHeading}`} data-animate>
-                  عروض <span className="serif-italic">وباقات</span> الدار
-                </h2>
-                <p className={styles.chapterSupport} data-animate>
-                  خصومات وهدايا تُطبّق تلقائياً داخل سلتك عند طلب أكثر من صنف.
-                </p>
-              </div>
+              <HomeOffersLead />
             </GsapReveal>
           </div>
           <OffersMarquee settings={settings} products={products} />
@@ -115,13 +80,7 @@ export default async function HomePage() {
       <section className={styles.warmHorizon}>
         <div className={styles.grainOverlay} aria-hidden="true" />
         <div className={`container ${styles.warmContent}`}>
-          <h2 className={`serif-display ${styles.closingHeading}`}>
-            اطلب حلواك الفاخرة{' '}
-            <span className="serif-italic">في أقل من دقيقة</span>
-          </h2>
-          <p className={styles.warmSupport}>
-            أنشئ حسابك برقم الهاتف أو تصفح القائمة مباشرة لتجربة طلب سلسة.
-          </p>
+          <HomeWarmCopy />
           <WarmConversionPill />
         </div>
       </section>

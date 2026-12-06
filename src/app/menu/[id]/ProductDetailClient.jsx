@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/store/CartContext';
+import { useLanguage } from '@/components/common/LanguageContext';
 import ProductCard from '@/components/store/ProductCard';
-import { formatPrice } from '@/lib/constants';
 import { PastryIcon } from '@/components/common/Icons';
 import styles from './productDetail.module.css';
 
 export default function ProductDetailClient({ product, relatedProducts = [] }) {
   const { addItem } = useCart();
+  const { t, locProduct, fmtPrice } = useLanguage();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -20,16 +21,18 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
     setTimeout(() => setAdded(false), 1400);
   };
 
+  const localized = locProduct(product);
+
   return (
     <div className={`container ${styles.page}`}>
       <Link href="/menu" className={styles.backLink}>
-        → العودة إلى قائمة الحلويات
+        {t.product.backToMenu}
       </Link>
 
       <div className={`card ${styles.detailCard}`}>
         <div className={styles.imageBox}>
           {product.image ? (
-            <img src={product.image} alt={product.name} className={styles.image} />
+            <img src={product.image} alt={localized.name} className={styles.image} />
           ) : (
             <div className={styles.placeholder}>
               <PastryIcon size={72} />
@@ -39,19 +42,17 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
 
         <div className={styles.infoBox}>
           <div className={styles.badges}>
-            {product.categoryId?.name && (
-              <span className="badge badge-pink">{product.categoryId.name}</span>
+            {localized.categoryName && (
+              <span className="badge badge-pink">{localized.categoryName}</span>
             )}
             <span className={`badge ${product.isAvailable ? 'badge-success' : 'badge-danger'}`}>
-              {product.isAvailable ? 'متاح للطلب' : 'نفدت الكمية'}
+              {product.isAvailable ? t.product.availableBadge : t.product.soldOut}
             </span>
           </div>
 
-          <h1 className={styles.title}>{product.name}</h1>
-          <p className={styles.price}>{formatPrice(product.price)}</p>
-          <p className={styles.desc}>
-            {product.description || 'حلوى فاخرة محضرة يومياً بأجود المكونات في دار حلويانو.'}
-          </p>
+          <h1 className={styles.title}>{localized.name}</h1>
+          <p className={styles.price}>{fmtPrice(product.price)}</p>
+          <p className={styles.desc}>{localized.description}</p>
 
           <div className={styles.controls}>
             <div className={styles.qtyBox}>
@@ -59,7 +60,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
                 type="button"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
                 className={styles.qtyBtn}
-                aria-label="تقليل الكمية"
+                aria-label="−"
               >
                 -
               </button>
@@ -68,7 +69,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
                 type="button"
                 onClick={() => setQty((q) => Math.min(99, q + 1))}
                 className={styles.qtyBtn}
-                aria-label="زيادة الكمية"
+                aria-label="+"
               >
                 +
               </button>
@@ -82,10 +83,10 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
               style={{ flex: 1 }}
             >
               {!product.isAvailable
-                ? 'غير متاح حالياً'
+                ? t.product.unavailableNow
                 : added
-                  ? 'تمت الإضافة إلى السلة'
-                  : `إضافة إلى السلة (${formatPrice(product.price * qty)})`}
+                  ? t.product.addedToCart
+                  : `${t.product.addWithTotal} (${fmtPrice(product.price * qty)})`}
             </button>
           </div>
         </div>
@@ -95,7 +96,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
         <section className={styles.relatedSection}>
           <div className={styles.relatedHeader}>
             <h2 className={`serif-display ${styles.relatedTitle}`}>
-              أصناف مشابهة
+              {t.product.relatedTitle}
             </h2>
             <Link
               href={
@@ -105,7 +106,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
               }
               className={styles.relatedLink}
             >
-              عرض المزيد ←
+              {t.product.showMore}
             </Link>
           </div>
           <div className={styles.relatedGrid}>

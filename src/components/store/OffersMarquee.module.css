@@ -28,6 +28,10 @@
   gap: 20px;
 }
 
+:global(html[dir='ltr']) .modal {
+  direction: ltr;
+}
+
 .modalHeader {
   display: flex;
   align-items: flex-start;

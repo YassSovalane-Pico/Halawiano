@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
-import { formatDate, formatPrice } from '@/lib/constants';
+import { useLanguage } from '@/components/common/LanguageContext';
 import styles from './profile.module.css';
 
 /**
@@ -60,6 +60,7 @@ async function compressAvatarFile(file) {
 export default function ProfilePage() {
   const router = useRouter();
   const { user, loading, setUser, logout } = useAuth();
+  const { t, fmtPrice, fmtDate } = useLanguage();
   const fileInputRef = useRef(null);
 
   const [stats, setStats] = useState({ orderCount: 0, totalSpent: 0 });
@@ -100,7 +101,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="container" style={{ paddingBlock: 64, textAlign: 'center', color: 'var(--color-muted)' }}>
-        جاري تحميل الملف الشخصي...
+        {t.profile.loading}
       </div>
     );
   }
@@ -130,7 +131,7 @@ export default function ProfilePage() {
         ...(data.user || {}),
         avatar: data.avatar || data.user?.avatar || '',
       }));
-      setMessage('تم تحديث الصورة الشخصية بنجاح.');
+      setMessage(t.profile.avatarUpdated);
     } catch {
       setError('حدث خطأ أثناء رفع الصورة.');
     } finally {
@@ -153,7 +154,7 @@ export default function ProfilePage() {
       const data = await res.json();
       if (res.ok) {
         setUser(data.user);
-        setMessage('تمت إزالة الصورة الشخصية.');
+        setMessage(t.profile.avatarRemoved);
       }
     } catch {
       setError('تعذر إزالة الصورة.');
@@ -180,7 +181,7 @@ export default function ProfilePage() {
         return;
       }
       setUser(data.user);
-      setMessage('تم حفظ البيانات الشخصية بنجاح.');
+      setMessage(t.profile.infoSaved);
     } catch {
       setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
@@ -207,7 +208,7 @@ export default function ProfilePage() {
       }
       setCurrentPassword('');
       setNewPassword('');
-      setMessage('تم تحديث كلمة المرور بنجاح.');
+      setMessage(t.profile.passSaved);
     } catch {
       setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
@@ -302,23 +303,23 @@ export default function ProfilePage() {
           <div className={styles.identityInfo}>
             <div className={styles.nameRow}>
               <h1 className={`serif-display ${styles.profileName}`}>
-                {user?.fullName || 'عضو حلويانو'}
+                {user?.fullName || t.nav.guest}
               </h1>
               <span className="badge badge-pink">
-                {user?.role === 'admin' ? 'مدير النظام' : 'عميل الدار'}
+                {user?.role === 'admin' ? t.nav.adminRole : t.nav.guest}
               </span>
             </div>
 
             <div className={styles.metaRow}>
-              <span>رقم الهاتف: <span className="selectable">{user?.phone}</span></span>
+              <span>{t.profile.phoneLabel} <span className="selectable">{user?.phone}</span></span>
               {user?.createdAt && (
-                <span>عضو منذ {formatDate(user.createdAt)}</span>
+                <span>{t.profile.memberSince} {fmtDate(user.createdAt)}</span>
               )}
             </div>
 
             {user?.defaultAddress && (
               <p className={styles.addressPreview}>
-                العنوان الافتراضي: {user.defaultAddress}
+                {t.profile.addressPreview} {user.defaultAddress}
               </p>
             )}
           </div>
@@ -328,7 +329,7 @@ export default function ProfilePage() {
       <section className={styles.statsGrid}>
         <div className={`display-case ${styles.statCard}`}>
           <div className="masked-rim" aria-hidden="true" />
-          <span className={styles.statLabel}>إجمالي الطلبات</span>
+          <span className={styles.statLabel}>{t.profile.totalOrders}</span>
           <strong className={`metallic-numeral ${styles.statNumeral}`}>
             {stats.orderCount}
           </strong>
@@ -336,16 +337,16 @@ export default function ProfilePage() {
 
         <div className={`display-case ${styles.statCard}`}>
           <div className="masked-rim" aria-hidden="true" />
-          <span className={styles.statLabel}>إجمالي المشتريات</span>
+          <span className={styles.statLabel}>{t.profile.totalSpent}</span>
           <strong className={`metallic-numeral ${styles.statNumeral}`}>
-            {formatPrice(stats.totalSpent)}
+            {fmtPrice(stats.totalSpent)}
           </strong>
         </div>
 
         <Link href="/orders" className={`display-case reflection-card ${styles.ordersShortcut}`}>
           <div className="masked-rim" aria-hidden="true" />
-          <span className={styles.statLabel}>سجل الطلبات</span>
-          <strong className={styles.shortcutText}>متابعة الطلبات ←</strong>
+          <span className={styles.statLabel}>{t.profile.ordersHistory}</span>
+          <strong className={styles.shortcutText}>{t.profile.trackOrders}</strong>
         </Link>
       </section>
 
@@ -355,11 +356,11 @@ export default function ProfilePage() {
       <section className={styles.formsGrid}>
         <form onSubmit={handleSaveInfo} className={`display-case ${styles.panelCard}`}>
           <div className="masked-rim" aria-hidden="true" />
-          <h2 className={styles.panelTitle}>البيانات الشخصية وعنوان التوصيل</h2>
+          <h2 className={styles.panelTitle}>{t.profile.personalFormTitle}</h2>
 
           <div className="field-group">
             <label htmlFor="profile-name" className="field-label">
-              الاسم الكامل
+              {t.profile.fullName}
             </label>
             <input
               id="profile-name"
@@ -373,7 +374,7 @@ export default function ProfilePage() {
 
           <div className="field-group">
             <label htmlFor="profile-address" className="field-label">
-              العنوان الافتراضي للتوصيل
+              {t.profile.defaultAddress}
             </label>
             <textarea
               id="profile-address"
@@ -386,18 +387,18 @@ export default function ProfilePage() {
 
           <div>
             <button type="submit" disabled={savingInfo} className="btn btn-primary">
-              {savingInfo ? 'جاري الحفظ...' : 'حفظ البيانات'}
+              {savingInfo ? t.profile.saving : t.profile.saveInfo}
             </button>
           </div>
         </form>
 
         <form onSubmit={handleSavePassword} className={`display-case ${styles.panelCard}`}>
           <div className="masked-rim" aria-hidden="true" />
-          <h2 className={styles.panelTitle}>الأمان وكلمة المرور</h2>
+          <h2 className={styles.panelTitle}>{t.profile.securityTitle}</h2>
 
           <div className="field-group">
             <label htmlFor="current-pass" className="field-label">
-              كلمة المرور الحالية
+              {t.profile.currentPass}
             </label>
             <input
               id="current-pass"
@@ -411,7 +412,7 @@ export default function ProfilePage() {
 
           <div className="field-group">
             <label htmlFor="new-pass" className="field-label">
-              كلمة المرور الجديدة (8 أحرف على الأقل تشمل حروفاً وأرقاماً)
+              {t.profile.newPass}
             </label>
             <input
               id="new-pass"
@@ -426,7 +427,7 @@ export default function ProfilePage() {
 
           <div>
             <button type="submit" disabled={savingPass} className="btn btn-outline">
-              {savingPass ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
+              {savingPass ? t.profile.updating : t.profile.updatePass}
             </button>
           </div>
         </form>
@@ -435,10 +436,8 @@ export default function ProfilePage() {
       <section className={`display-case ${styles.logoutPanel}`}>
         <div className="masked-rim" aria-hidden="true" />
         <div className={styles.logoutCopy}>
-          <h2 className={styles.panelTitle}>إنهاء الجلسة</h2>
-          <p className={styles.logoutHint}>
-            يمكنك تسجيل الخروج من حسابك على هذا المتصفح في أي وقت.
-          </p>
+          <h2 className={styles.panelTitle}>{t.profile.endSessionTitle}</h2>
+          <p className={styles.logoutHint}>{t.profile.endSessionHint}</p>
         </div>
         <button
           type="button"
@@ -449,7 +448,7 @@ export default function ProfilePage() {
           }}
           className="btn btn-danger"
         >
-          تسجيل الخروج
+          {t.profile.logoutBtn}
         </button>
       </section>
     </div>

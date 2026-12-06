@@ -3,18 +3,15 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-  ACTIVE_ORDER_STEPS,
-  ORDER_STATUS_MAP,
-  formatDate,
-  formatPrice,
-} from '@/lib/constants';
+import { ACTIVE_ORDER_STEPS, ORDER_STATUS_MAP } from '@/lib/constants';
+import { useLanguage } from '@/components/common/LanguageContext';
 import { PackageIcon } from '@/components/common/Icons';
 import styles from './orders.module.css';
 
 function OrdersContent() {
   const searchParams = useSearchParams();
   const placedOrder = searchParams.get('placed');
+  const { lang, t, fmtPrice, fmtDate, locProduct, locBenefit, locStatusLabel } = useLanguage();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,37 +42,40 @@ function OrdersContent() {
     <div className={`container ${styles.page}`}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>متابعة الطلبات</h1>
+          <h1 className={styles.title}>{t.orders.title}</h1>
           {lastUpdated && (
             <p className={styles.subtitle}>
-              آخر تحديث: {lastUpdated.toLocaleTimeString('ar-EG')}
+              {t.orders.lastUpdated}{' '}
+              {lastUpdated.toLocaleTimeString(lang === 'en' ? 'en-US' : 'ar-EG')}
             </p>
           )}
         </div>
         <button type="button" onClick={fetchOrders} className="btn btn-outline">
-          تحديث الآن
+          {t.orders.refreshNow}
         </button>
       </div>
 
       {placedOrder && (
         <div className={styles.successBanner}>
-          تم استلام طلبكم بنجاح برقم <strong>{placedOrder}</strong>، ويمكنكم متابعة حالته من هذه الصفحة أولاً بأول.
+          {t.orders.placedBannerPre}
+          <strong>{placedOrder}</strong>
+          {t.orders.placedBannerPost}
         </div>
       )}
 
       {loading ? (
         <div className="card" style={{ padding: 40, textAlign: 'center' }}>
-          جاري تحميل الطلبات...
+          {t.orders.loading}
         </div>
       ) : orders.length === 0 ? (
         <div className={`card ${styles.emptyCard}`}>
           <div style={{ color: 'var(--color-plum-rich)' }}>
             <PackageIcon size={52} />
           </div>
-          <h2>لا توجد طلبات مسجلة حتى الآن</h2>
-          <p>يمكنكم استعراض قائمة الحلويات وتقديم أول طلب لكم.</p>
+          <h2>{t.orders.emptyTitle}</h2>
+          <p>{t.orders.emptyDesc}</p>
           <Link href="/menu" className="btn btn-primary">
-            استعراض القائمة
+            {t.orders.browseMenu}
           </Link>
         </div>
       ) : (
@@ -94,15 +94,15 @@ function OrdersContent() {
                 <div className={styles.orderTop}>
                   <div>
                     <span className={`${styles.orderNumber} selectable`}>{order.orderNumber}</span>
-                    <span className={styles.orderDate}>{formatDate(order.createdAt)}</span>
+                    <span className={styles.orderDate}>{fmtDate(order.createdAt)}</span>
                   </div>
                   <span className={`badge ${statusInfo.badgeClass}`}>
-                    {statusInfo.label}
+                    {locStatusLabel(order.status)}
                   </span>
                 </div>
 
                 {order.status === 'cancelled' ? (
-                  <div className={styles.cancelledNote}>تم إلغاء هذا الطلب.</div>
+                  <div className={styles.cancelledNote}>{t.orders.cancelledNote}</div>
                 ) : (
                   <div className={styles.tracker}>
                     {ACTIVE_ORDER_STEPS.map((step, index) => {
@@ -113,7 +113,7 @@ function OrdersContent() {
                           className={`${styles.step} ${reached ? styles.stepReached : ''}`}
                         >
                           <div className={styles.stepDot}>{reached ? '✓' : index + 1}</div>
-                          <span className={styles.stepLabel}>{step.label}</span>
+                          <span className={styles.stepLabel}>{locStatusLabel(step.key)}</span>
                         </div>
                       );
                     })}
@@ -124,31 +124,31 @@ function OrdersContent() {
                   {order.items.map((item, idx) => (
                     <div key={`${order._id}-${idx}`} className={styles.itemLine}>
                       <span>
-                        {item.name} × {item.quantity}
+                        {locProduct(item).name} × {item.quantity}
                       </span>
-                      <strong>{formatPrice(item.price * item.quantity)}</strong>
+                      <strong>{fmtPrice(item.price * item.quantity)}</strong>
                     </div>
                   ))}
                   {order.discountAmount > 0 && (
                     <div className={styles.itemLine} style={{ color: 'var(--color-success)' }}>
-                      <span>{order.discountLabel || 'خصم باقة'}</span>
-                      <strong>- {formatPrice(order.discountAmount)}</strong>
+                      <span>{locBenefit(order.discountLabel) || t.orders.bundleDiscount}</span>
+                      <strong>- {fmtPrice(order.discountAmount)}</strong>
                     </div>
                   )}
                   {order.freeGift && (
                     <div className={styles.itemLine}>
-                      <span>هدية مضافة</span>
-                      <span className="badge badge-pink">{order.freeGift}</span>
+                      <span>{t.orders.giftAdded}</span>
+                      <span className="badge badge-pink">{locBenefit(order.freeGift)}</span>
                     </div>
                   )}
                 </div>
 
                 <div className={styles.orderBottom}>
                   <div className={styles.addressText}>
-                    <strong>العنوان:</strong> {order.deliveryAddress}
+                    <strong>{t.orders.addressLabel}</strong> {order.deliveryAddress}
                   </div>
                   <div className={styles.totalText}>
-                    الإجمالي: <strong>{formatPrice(order.totalAmount)}</strong>
+                    {t.orders.totalLabel} <strong>{fmtPrice(order.totalAmount)}</strong>
                   </div>
                 </div>
               </article>
@@ -162,7 +162,7 @@ function OrdersContent() {
 
 export default function OrdersPage() {
   return (
-    <Suspense fallback={<div className="container" style={{ paddingBlock: 48 }}>جاري تحميل الطلبات...</div>}>
+    <Suspense fallback={<div className="container" style={{ paddingBlock: 48 }}>Loading...</div>}>
       <OrdersContent />
     </Suspense>
   );

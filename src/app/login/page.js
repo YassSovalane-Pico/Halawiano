@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
+import { useLanguage } from '@/components/common/LanguageContext';
 import Logo from '@/components/common/Logo';
 import styles from '@/components/common/AuthForm.module.css';
 
@@ -11,6 +12,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
+  const { t } = useLanguage();
 
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -60,21 +62,19 @@ function LoginForm() {
       <div className={`card ${styles.authCard}`}>
         <div className={styles.header}>
           <Logo size="md" showTagline tone="lightInk" />
-          <h1 className={styles.title}>تسجيل الدخول</h1>
-          <p className={styles.subtitle}>مرحباً بكم في دار حلويانو للحلويات الفاخرة</p>
+          <h1 className={styles.title}>{t.auth.loginTitle}</h1>
+          <p className={styles.subtitle}>{t.auth.loginSubtitle}</p>
         </div>
 
         {reason === 'admin_required' && !error && (
-          <div className={styles.errorBox}>
-            هذا القسم مخصص لحساب الإدارة فقط؛ يرجى تسجيل الدخول بحساب المدير للمتابعة.
-          </div>
+          <div className={styles.errorBox}>{t.auth.adminRequired}</div>
         )}
         {error && <div className={styles.errorBox}>{error}</div>}
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="field-group">
             <label htmlFor="phone" className="field-label">
-              رقم الهاتف
+              {t.auth.phone}
             </label>
             <input
               id="phone"
@@ -88,7 +88,7 @@ function LoginForm() {
 
           <div className="field-group">
             <label htmlFor="password" className="field-label">
-              كلمة المرور
+              {t.auth.password}
             </label>
             <input
               id="password"
@@ -105,17 +105,17 @@ function LoginForm() {
             disabled={submitting}
             className={`btn btn-primary ${styles.submitBtn}`}
           >
-            {submitting ? 'جاري التحقق...' : 'دخول إلى الحساب'}
+            {submitting ? t.auth.verifying : t.auth.loginBtn}
           </button>
         </form>
 
         <p className={styles.switchText}>
-          ليس لديكم حساب بعد؟{' '}
+          {t.auth.noAccount}{' '}
           <Link
             href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : '/register'}
             className={styles.switchLink}
           >
-            إنشاء حساب جديد
+            {t.auth.createAccountLink}
           </Link>
         </p>
       </div>

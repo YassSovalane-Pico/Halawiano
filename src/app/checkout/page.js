@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
 import { useCart } from '@/components/store/CartContext';
-import { formatPrice } from '@/lib/constants';
+import { useLanguage } from '@/components/common/LanguageContext';
 import { CashIcon } from '@/components/common/Icons';
 import styles from './checkout.module.css';
 
@@ -22,6 +22,7 @@ export default function CheckoutPage() {
     totalAmount,
     clearCart,
   } = useCart();
+  const { t, fmtPrice, locProduct, locBenefit } = useLanguage();
 
   const [phone, setPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -39,7 +40,7 @@ export default function CheckoutPage() {
   if (authLoading || !isReady) {
     return (
       <div className="container" style={{ paddingBlock: 48, textAlign: 'center' }}>
-        جاري التحميل...
+        {t.checkout.loading}
       </div>
     );
   }
@@ -47,11 +48,21 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="container" style={{ paddingBlock: 48 }}>
-        <div className="card" style={{ padding: 40, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <h2>سلة المشتريات فارغة</h2>
-          <p style={{ color: 'var(--color-text-muted)' }}>يرجى إضافة أصناف إلى السلة قبل إتمام الطلب.</p>
+        <div
+          className="card"
+          style={{
+            padding: 40,
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 14,
+          }}
+        >
+          <h2>{t.checkout.emptyTitle}</h2>
+          <p style={{ color: 'var(--color-text-muted)' }}>{t.checkout.emptyDesc}</p>
           <Link href="/menu" className="btn btn-primary">
-            العودة إلى القائمة
+            {t.checkout.backMenu}
           </Link>
         </div>
       </div>
@@ -80,14 +91,14 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'تعذر تأكيد الطلب.');
+        setError(data.error || t.checkout.orderFailed);
         return;
       }
 
       clearCart();
       router.push(`/orders?placed=${encodeURIComponent(data.order.orderNumber)}`);
     } catch {
-      setError('حدث خطأ في الاتصال بالخادم.');
+      setError(t.checkout.connectionError);
     } finally {
       setSubmitting(false);
     }
@@ -95,17 +106,17 @@ export default function CheckoutPage() {
 
   return (
     <div className={`container ${styles.page}`}>
-      <h1 className={styles.title}>تأكيد وإرسال الطلب</h1>
+      <h1 className={styles.title}>{t.checkout.title}</h1>
 
       <div className={styles.grid}>
         <form onSubmit={handleSubmit} className={`card ${styles.formCard}`}>
-          <h2 className={styles.cardHeading}>بيانات التوصيل</h2>
+          <h2 className={styles.cardHeading}>{t.checkout.deliveryTitle}</h2>
 
           {error && <div className={styles.errorBox}>{error}</div>}
 
           <div className="field-group">
             <label htmlFor="checkout-phone" className="field-label">
-              رقم الهاتف للتواصل
+              {t.checkout.phone}
             </label>
             <input
               id="checkout-phone"
@@ -119,7 +130,7 @@ export default function CheckoutPage() {
 
           <div className="field-group">
             <label htmlFor="checkout-address" className="field-label">
-              عنوان التوصيل بالتفصيل
+              {t.checkout.address}
             </label>
             <textarea
               id="checkout-address"
@@ -133,7 +144,7 @@ export default function CheckoutPage() {
 
           <div className="field-group">
             <label htmlFor="checkout-notes" className="field-label">
-              ملاحظات إضافية
+              {t.checkout.notes}
             </label>
             <input
               id="checkout-notes"
@@ -145,27 +156,29 @@ export default function CheckoutPage() {
           </div>
 
           <div className={styles.paymentBox}>
-            <span>طريقة السداد:</span>
+            <span>{t.checkout.paymentLabel}</span>
             <span className="badge badge-pink">
               <CashIcon size={15} />
-              الدفع نقداً عند الاستلام
+              {t.checkout.cod}
             </span>
           </div>
 
           <button type="submit" disabled={submitting} className="btn btn-primary">
-            {submitting ? 'جاري إرسال الطلب...' : `تأكيد الطلب (${formatPrice(totalAmount)})`}
+            {submitting
+              ? t.checkout.submitting
+              : `${t.checkout.confirmOrder} (${fmtPrice(totalAmount)})`}
           </button>
         </form>
 
         <aside className={`card ${styles.summaryCard}`}>
-          <h2 className={styles.cardHeading}>مراجعة الأصناف</h2>
+          <h2 className={styles.cardHeading}>{t.checkout.reviewItems}</h2>
           <div className={styles.itemsList}>
             {items.map((item) => (
               <div key={item.productId} className={styles.summaryItem}>
                 <span>
-                  {item.name} × {item.quantity}
+                  {locProduct(item).name} × {item.quantity}
                 </span>
-                <strong>{formatPrice(item.price * item.quantity)}</strong>
+                <strong>{fmtPrice(item.price * item.quantity)}</strong>
               </div>
             ))}
           </div>
@@ -173,24 +186,24 @@ export default function CheckoutPage() {
           {discountAmount > 0 && (
             <>
               <div className={styles.summaryItem}>
-                <span>المجموع الفرعي</span>
-                <strong>{formatPrice(subtotalAmount)}</strong>
+                <span>{t.checkout.subtotal}</span>
+                <strong>{fmtPrice(subtotalAmount)}</strong>
               </div>
               <div className={styles.summaryItem} style={{ color: 'var(--color-success)' }}>
-                <span>{discountLabel}</span>
-                <strong>- {formatPrice(discountAmount)}</strong>
+                <span>{locBenefit(discountLabel)}</span>
+                <strong>- {fmtPrice(discountAmount)}</strong>
               </div>
             </>
           )}
           {freeGift && (
             <div className={styles.summaryItem}>
-              <span>هدية مجانية</span>
-              <span className="badge badge-pink">{freeGift}</span>
+              <span>{t.checkout.freeGift}</span>
+              <span className="badge badge-pink">{locBenefit(freeGift)}</span>
             </div>
           )}
           <div className={styles.totalRow}>
-            <span>المبلغ المستحق عند الاستلام</span>
-            <strong>{formatPrice(totalAmount)}</strong>
+            <span>{t.checkout.amountDue}</span>
+            <strong>{fmtPrice(totalAmount)}</strong>
           </div>
         </aside>
       </div>

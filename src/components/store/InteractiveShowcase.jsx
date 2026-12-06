@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
+import { useLanguage } from '@/components/common/LanguageContext';
 import ProductCard from './ProductCard';
 import styles from '@/app/page.module.css';
 
@@ -11,6 +12,7 @@ import styles from '@/app/page.module.css';
  * يسمح بالتنقل بين الأقسام مع تحريك GSAP سلس عند تبديل المنتجات
  */
 export default function InteractiveShowcase({ categories = [], products = [] }) {
+  const { t, locCategory } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('all');
   const gridRef = useRef(null);
 
@@ -62,8 +64,7 @@ export default function InteractiveShowcase({ categories = [], products = [] }) 
 
   return (
     <div id="showcase">
-      {/* شريط الأقسام التفاعلي */}
-      <div className={styles.interactiveTabs} role="tablist" aria-label="تصفية حسب القسم">
+      <div className={styles.interactiveTabs} role="tablist" aria-label={t.home.proofLabel}>
         <button
           type="button"
           role="tab"
@@ -71,7 +72,7 @@ export default function InteractiveShowcase({ categories = [], products = [] }) 
           onClick={() => setActiveCategory('all')}
           className={`${styles.tabCard} ${activeCategory === 'all' ? styles.tabCardActive : ''}`}
         >
-          <span className={styles.tabTitle}>المختارات المميزة</span>
+          <span className={styles.tabTitle}>{t.home.featuredTab}</span>
           <span className={styles.tabCount}>{Math.min(products.length, 6)}</span>
         </button>
 
@@ -87,20 +88,17 @@ export default function InteractiveShowcase({ categories = [], products = [] }) 
               onClick={() => setActiveCategory(cat.slug)}
               className={`${styles.tabCard} ${isActive ? styles.tabCardActive : ''}`}
             >
-              <span className={styles.tabTitle}>{cat.name}</span>
+              <span className={styles.tabTitle}>{locCategory(cat).name}</span>
               <span className={styles.tabCount}>{count}</span>
             </button>
           );
         })}
       </div>
 
-      {/* شبكة خزائن العرض الليلية */}
       {filteredProducts.length === 0 ? (
         <div className="display-case" style={{ padding: 48, textAlign: 'center' }}>
           <div className="masked-rim" aria-hidden="true" />
-          <p style={{ color: 'var(--color-body)' }}>
-            لا توجد أصناف متاحة ضمن هذا القسم في الوقت الحالي.
-          </p>
+          <p style={{ color: 'var(--color-body)' }}>{t.home.emptyCategory}</p>
         </div>
       ) : (
         <div ref={gridRef} className={styles.capabilityGrid}>
@@ -121,9 +119,7 @@ export default function InteractiveShowcase({ categories = [], products = [] }) 
           }
           className="btn btn-outline"
         >
-          {activeCategory === 'all'
-            ? 'استعراض القائمة الكاملة ←'
-            : 'عرض جميع أصناف هذا القسم ←'}
+          {activeCategory === 'all' ? t.home.browseFullMenu : t.home.browseCategory}
         </Link>
       </div>
     </div>
