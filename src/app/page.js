@@ -51,7 +51,7 @@ export default async function HomePage() {
 
             {/* المساحة اليسرى: مسرح الحلويات التفاعلي ثلاثي الأبعاد */}
             <div className={styles.opening3DColumn}>
-              <CakeStage3D products={products} />
+              <CakeStage3D />
             </div>
           </div>
 

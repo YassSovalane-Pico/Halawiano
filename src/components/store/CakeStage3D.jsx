@@ -1,37 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import styles from './CakeStage3D.module.css';
 
 const SLICE_COUNT = 6;
 const SLICE_ANGLE = (Math.PI * 2) / SLICE_COUNT;
-
-const DESSERT_META = [
-  {
-    key: 'chocolate-cake',
-    label: 'تورتة الشوكولاتة جاناش',
-    matchKeyword: 'جاناش',
-    fallbackImage: '/images/products/chocolate-ganache-cake.jpg',
-    fallbackHref: '/menu?category=cakes',
-  },
-  {
-    key: 'glazed-donuts',
-    label: 'تشكيلة دوناتس جليزد الفاخرة',
-    matchKeyword: 'دوناتس',
-    fallbackImage: '/images/products/glazed-donuts-box.jpg',
-    fallbackHref: '/menu?category=donuts',
-  },
-  {
-    key: 'blueberry-cheesecake',
-    label: 'تشيز كيك التوت الأزرق والذهب',
-    matchKeyword: 'توت أزرق',
-    fallbackImage: '/images/products/blueberry-cheesecake.jpg',
-    fallbackHref: '/menu?category=cheesecake',
-  },
-];
 
 function createCanvasTexture(size, drawFn) {
   const canvas = document.createElement('canvas');
@@ -244,23 +219,9 @@ function easeOutBack(t) {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 }
 
-export default function CakeStage3D({ products = [] }) {
+export default function CakeStage3D() {
   const mountRef = useRef(null);
-  const switchDessertRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [remainingCount, setRemainingCount] = useState(SLICE_COUNT);
-
-  const currentMeta = DESSERT_META[activeIndex] || DESSERT_META[0];
-
-  const matchedProductHref = useMemo(() => {
-    const found = (products || []).find(
-      (p) =>
-        p.isAvailable !== false &&
-        String(p.name || '').includes(currentMeta.matchKeyword)
-    );
-    return found ? `/menu/${found._id}` : currentMeta.fallbackHref;
-  }, [products, currentMeta]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -993,14 +954,6 @@ export default function CakeStage3D({ products = [] }) {
         p.position.set(p.userData.baseX, p.userData.baseY + 0.55, p.userData.baseZ);
         p.rotation.set(p.userData.baseRotX, p.userData.baseRotY, p.userData.baseRotZ);
       }
-
-      setActiveIndex(nextIdx);
-      setRemainingCount(SLICE_COUNT);
-    };
-
-    switchDessertRef.current = (targetIdx) => {
-      if (targetIdx === currentIdx && eatenCount === 0 && respawnState === 'idle') return;
-      triggerDessertSpawn(targetIdx % dessertRegistry.length);
     };
 
     const handleScroll = () => {
@@ -1043,7 +996,6 @@ export default function CakeStage3D({ products = [] }) {
       spawnCrumbs(next.userData.midAngle, customOrigin, crumbMat);
 
       eatenCount += 1;
-      setRemainingCount(Math.max(0, SLICE_COUNT - eatenCount));
 
       if (eatenCount >= SLICE_COUNT) {
         respawnState = 'waiting';
@@ -1229,37 +1181,14 @@ export default function CakeStage3D({ products = [] }) {
       {webglFailed ? (
         <div className={styles.fallbackBox}>
           <img
-            src={currentMeta.fallbackImage}
-            alt={currentMeta.label}
+            src="/images/products/chocolate-ganache-cake.jpg"
+            alt="تورتة الشوكولاتة الفاخرة"
             className={styles.fallbackImg}
           />
         </div>
       ) : (
-        <div ref={mountRef} className={styles.canvasMount} title="اضغط للأكل وتبديل الحلويات" />
+        <div ref={mountRef} className={styles.canvasMount} />
       )}
-
-      <div className={styles.stageHud} aria-label="التحكم في عرض الحلويات ثلاثي الأبعاد">
-        <div className={styles.dotsRow}>
-          {DESSERT_META.map((item, idx) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => switchDessertRef.current?.(idx)}
-              className={`${styles.dotBtn} ${idx === activeIndex ? styles.dotBtnActive : ''}`}
-              aria-label={`عرض ${item.label}`}
-              aria-pressed={idx === activeIndex}
-            />
-          ))}
-        </div>
-
-        <span className={styles.hudDivider} aria-hidden="true" />
-        <span className={styles.dessertName}>{currentMeta.label}</span>
-        <span className={styles.piecesLeft}>({remainingCount}/{SLICE_COUNT})</span>
-
-        <Link href={matchedProductHref} className={styles.orderLink}>
-          اطلب الصنف ←
-        </Link>
-      </div>
     </div>
   );
 }
