@@ -14,6 +14,7 @@ const cspHeader = [
 
 const nextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   images: {
     remotePatterns: [
       {
