@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
 import { formatDate, formatPrice } from '@/lib/constants';
 import styles from './profile.module.css';
@@ -57,7 +58,8 @@ async function compressAvatarFile(file) {
 }
 
 export default function ProfilePage() {
-  const { user, loading, setUser } = useAuth();
+  const router = useRouter();
+  const { user, loading, setUser, logout } = useAuth();
   const fileInputRef = useRef(null);
 
   const [stats, setStats] = useState({ orderCount: 0, totalSpent: 0 });
@@ -428,6 +430,27 @@ export default function ProfilePage() {
             </button>
           </div>
         </form>
+      </section>
+
+      <section className={`display-case ${styles.logoutPanel}`}>
+        <div className="masked-rim" aria-hidden="true" />
+        <div className={styles.logoutCopy}>
+          <h2 className={styles.panelTitle}>إنهاء الجلسة</h2>
+          <p className={styles.logoutHint}>
+            يمكنك تسجيل الخروج من حسابك على هذا المتصفح في أي وقت.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            await logout();
+            router.push('/');
+            router.refresh();
+          }}
+          className="btn btn-danger"
+        >
+          تسجيل الخروج
+        </button>
       </section>
     </div>
   );

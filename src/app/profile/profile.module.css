@@ -243,6 +243,26 @@
   font-weight: 500;
 }
 
+.logoutPanel {
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.logoutCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logoutHint {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
 @media (max-width: 860px) {
   .statsGrid,
   .formsGrid {

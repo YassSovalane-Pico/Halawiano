@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Logo from './Logo';
 import { CartIcon } from './Icons';
 import { useCart } from '../store/CartContext';
@@ -11,17 +11,9 @@ import styles from './Navbar.module.css';
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { totalCount } = useCart();
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const handleLogout = async () => {
-    await logout();
-    setMenuOpen(false);
-    router.push('/');
-    router.refresh();
-  };
 
   const navLinks = [
     { href: '/', label: 'الرئيسية' },
@@ -90,9 +82,6 @@ export default function Navbar() {
                         {user.fullName?.split(' ')[0] || 'الحساب'}
                       </span>
                     </Link>
-                    <button type="button" onClick={handleLogout} className={styles.navAction}>
-                      خروج
-                    </button>
                   </>
                 ) : (
                   <>
@@ -166,9 +155,6 @@ export default function Navbar() {
                         </span>
                         <span>حسابي ({user.fullName})</span>
                       </Link>
-                      <button type="button" onClick={handleLogout} className="btn btn-danger">
-                        تسجيل الخروج
-                      </button>
                     </>
                   ) : (
                     <Link
