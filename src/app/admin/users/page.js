@@ -160,7 +160,35 @@ export default function AdminUsersPage() {
                 users.map((u) => (
                   <tr key={u._id}>
                     <td>
-                      <strong>{u.fullName}</strong>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                        <span
+                          style={{
+                            width: 30,
+                            height: 30,
+                            borderRadius: '9999px',
+                            overflow: 'hidden',
+                            border: '1px solid rgba(174, 147, 87, 0.5)',
+                            background: '#111318',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {u.avatar ? (
+                            <img
+                              src={u.avatar}
+                              alt={u.fullName}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                          ) : (
+                            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-gold-light)' }}>
+                              {u.fullName?.trim().charAt(0) || 'ع'}
+                            </span>
+                          )}
+                        </span>
+                        <strong>{u.fullName}</strong>
+                      </div>
                     </td>
                     <td className="selectable">{u.phone}</td>
                     <td style={{ maxWidth: 220, fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>

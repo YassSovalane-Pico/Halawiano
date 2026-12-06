@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
-import { requireUser, sanitizeUser } from '@/lib/auth';
+import { invalidateUserSessionCache, requireUser, sanitizeUser } from '@/lib/auth';
 import User from '@/models/User';
 import { getCloudinary, isCloudinaryConfigured } from '@/lib/cloudinary';
 import { getClientIp, verifySameOrigin } from '@/lib/security';
@@ -108,6 +108,8 @@ export async function POST(request) {
       details: 'تحديث الصورة الشخصية للمستخدم',
       ip,
     });
+
+    invalidateUserSessionCache(user._id);
 
     const sanitized = sanitizeUser(updatedUser);
     if (sanitized && !sanitized.avatar) {

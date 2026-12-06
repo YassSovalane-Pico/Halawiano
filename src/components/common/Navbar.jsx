@@ -72,8 +72,23 @@ export default function Navbar() {
                         لوحة الإدارة
                       </Link>
                     )}
-                    <Link href="/profile" className={styles.signInLink}>
-                      {user.fullName?.split(' ')[0] || 'الحساب'}
+                    <Link href="/profile" className={styles.profileChip} title={user.fullName}>
+                      <span className={styles.avatarRing}>
+                        {user.avatar ? (
+                          <img
+                            src={user.avatar}
+                            alt={user.fullName || 'صورة المستخدم'}
+                            className={styles.avatarImg}
+                          />
+                        ) : (
+                          <span className={styles.avatarInitial}>
+                            {user.fullName?.trim().charAt(0) || 'ح'}
+                          </span>
+                        )}
+                      </span>
+                      <span className={styles.profileName}>
+                        {user.fullName?.split(' ')[0] || 'الحساب'}
+                      </span>
                     </Link>
                     <button type="button" onClick={handleLogout} className={styles.navAction}>
                       خروج
@@ -133,10 +148,23 @@ export default function Navbar() {
                       )}
                       <Link
                         href="/profile"
-                        className="btn btn-outline"
+                        className={`btn btn-outline ${styles.mobileProfileBtn}`}
                         onClick={() => setMenuOpen(false)}
                       >
-                        حسابي ({user.fullName})
+                        <span className={styles.avatarRing}>
+                          {user.avatar ? (
+                            <img
+                              src={user.avatar}
+                              alt={user.fullName || 'صورة المستخدم'}
+                              className={styles.avatarImg}
+                            />
+                          ) : (
+                            <span className={styles.avatarInitial}>
+                              {user.fullName?.trim().charAt(0) || 'ح'}
+                            </span>
+                          )}
+                        </span>
+                        <span>حسابي ({user.fullName})</span>
                       </Link>
                       <button type="button" onClick={handleLogout} className="btn btn-danger">
                         تسجيل الخروج

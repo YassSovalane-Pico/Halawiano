@@ -4,6 +4,7 @@ import User from '@/models/User';
 import Order from '@/models/Order';
 import {
   hashPassword,
+  invalidateUserSessionCache,
   requireUser,
   sanitizeUser,
   verifyPassword,
@@ -97,6 +98,7 @@ export async function PATCH(request) {
     }
 
     await dbUser.save();
+    invalidateUserSessionCache(user._id);
     return NextResponse.json({ user: sanitizeUser(dbUser) });
   } catch (error) {
     console.error('PATCH /api/profile error:', error);

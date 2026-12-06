@@ -29,7 +29,7 @@ export async function GET(request) {
 
     const [customers, orderAgg] = await Promise.all([
       User.find(filter)
-        .select('fullName phone defaultAddress status createdAt')
+        .select('fullName phone defaultAddress avatar status createdAt')
         .sort({ createdAt: -1 })
         .lean(),
       Order.aggregate([

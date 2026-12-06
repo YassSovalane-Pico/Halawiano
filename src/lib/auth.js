@@ -133,7 +133,7 @@ export async function getSessionUser() {
 
   await connectDB();
   const user = await User.findById(payload.userId)
-    .select('fullName phone defaultAddress role status createdAt')
+    .select('fullName phone defaultAddress avatar role status createdAt')
     .lean();
   if (!user || user.status === 'blocked') {
     sessionUserCache.delete(cacheKey);
