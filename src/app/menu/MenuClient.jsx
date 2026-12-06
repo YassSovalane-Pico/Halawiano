@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/components/store/CartContext';
 import { DEFAULT_STORE_SETTINGS, buildPromotionalOffers } from '@/lib/offers';
 import ProductCard from '@/components/store/ProductCard';
+import OffersMarquee from '@/components/store/OffersMarquee';
 import styles from './menu.module.css';
 
 export default function MenuClient({
@@ -119,17 +120,18 @@ export default function MenuClient({
   };
 
   return (
-    <div className={`container ${styles.page}`}>
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>قائمة الحلويات الفاخرة</h1>
-          <p className={styles.subtitle}>
-            تصفح أصناف الدار وابحث حسب القسم أو الفئة السعرية
-          </p>
+    <div className={styles.pageWrap}>
+      <div className={`container ${styles.pageTop}`}>
+        <div className={styles.header}>
+          <div>
+            <h1 className={styles.title}>قائمة الحلويات الفاخرة</h1>
+            <p className={styles.subtitle}>
+              تصفح أصناف الدار وابحث حسب القسم أو الفئة السعرية
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div className={`card ${styles.filterBox}`}>
+        <div className={`card ${styles.filterBox}`}>
         <div className={styles.filterInputs}>
           <div className="field-group" style={{ flex: 2 }}>
             <label htmlFor="menu-search" className="field-label">
@@ -194,7 +196,22 @@ export default function MenuClient({
         </div>
       </div>
 
-      {showOfferBanner && (
+      {effectiveSettings.offersEnabled !== false && (
+        <section className={styles.offersBand} aria-label="عروض وباقات الدار">
+          <div className="container">
+            <div className={styles.offersBandHead}>
+              <h2 className={styles.offersBandTitle}>عروض وباقات الدار</h2>
+              <span className={styles.offersBandHint}>
+                اضغط على أي عرض لمعاينة مكوناته وطلب الباقة مباشرة
+              </span>
+            </div>
+          </div>
+          <OffersMarquee settings={effectiveSettings} products={initialProducts} />
+        </section>
+      )}
+
+      <div className={`container ${styles.pageBottom}`}>
+        {showOfferBanner && (
         <div className={styles.offerBanner} role="status" aria-live="polite">
           <div className={styles.offerBannerMain}>
             <span className={styles.offerBannerBadge}>
@@ -270,6 +287,7 @@ export default function MenuClient({
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

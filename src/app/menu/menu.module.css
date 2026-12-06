@@ -1,8 +1,41 @@
-.page {
+.pageWrap {
   padding-block: 48px 64px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+  overflow-x: clip;
+}
+
+.pageTop,
+.pageBottom {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.offersBand {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.offersBandHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.offersBandTitle {
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  color: var(--color-white);
+}
+
+.offersBandHint {
+  font-size: 13px;
+  color: var(--color-muted);
 }
 
 .header {

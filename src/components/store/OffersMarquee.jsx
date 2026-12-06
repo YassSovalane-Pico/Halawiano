@@ -93,7 +93,7 @@ export default function OffersMarquee({ settings, products = [] }) {
             poppedKeyRef.current = hitKey;
             setPoppedKey(hitKey);
           }
-        }, 450);
+        }, 100);
       }
     }
 
