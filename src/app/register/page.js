@@ -42,7 +42,11 @@ function RegisterForm() {
       }
 
       setUser(data.user);
-      router.push(nextPath && nextPath.startsWith('/') ? nextPath : '/menu');
+      router.push(
+        nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')
+          ? nextPath
+          : '/'
+      );
       router.refresh();
     } catch {
       setError('حدث خطأ في الاتصال بالخادم.');

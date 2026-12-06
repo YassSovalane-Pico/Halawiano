@@ -42,12 +42,10 @@ function LoginForm() {
 
       setUser(data.user);
 
-      if (nextPath && nextPath.startsWith('/')) {
+      if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
         router.push(nextPath);
-      } else if (data.user.role === 'admin') {
-        router.push('/admin');
       } else {
-        router.push('/menu');
+        router.push('/');
       }
       router.refresh();
     } catch {
