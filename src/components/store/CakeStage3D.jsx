@@ -1,12 +1,37 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import styles from './CakeStage3D.module.css';
 
 const SLICE_COUNT = 6;
 const SLICE_ANGLE = (Math.PI * 2) / SLICE_COUNT;
+
+const DESSERT_META = [
+  {
+    key: 'chocolate-cake',
+    label: 'تورتة الشوكولاتة جاناش',
+    matchKeyword: 'جاناش',
+    fallbackImage: '/images/products/chocolate-ganache-cake.jpg',
+    fallbackHref: '/menu?category=cakes',
+  },
+  {
+    key: 'glazed-donuts',
+    label: 'تشكيلة دوناتس جليزد الفاخرة',
+    matchKeyword: 'دوناتس',
+    fallbackImage: '/images/products/glazed-donuts-box.jpg',
+    fallbackHref: '/menu?category=donuts',
+  },
+  {
+    key: 'blueberry-cheesecake',
+    label: 'تشيز كيك التوت الأزرق والذهب',
+    matchKeyword: 'توت أزرق',
+    fallbackImage: '/images/products/blueberry-cheesecake.jpg',
+    fallbackHref: '/menu?category=cheesecake',
+  },
+];
 
 function createCanvasTexture(size, drawFn) {
   const canvas = document.createElement('canvas');
@@ -54,6 +79,24 @@ function createSpongeTexture() {
   return { colorMap, bumpMap };
 }
 
+function createBiscuitTexture() {
+  const colorMap = createCanvasTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#a86e37';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 3000; i++) {
+      const x = Math.random() * s;
+      const y = Math.random() * s;
+      const r = 0.6 + Math.random() * 1.9;
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130, 78, 32, 0.52)' : 'rgba(218, 174, 114, 0.45)';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  return colorMap;
+}
+
 function createCreamTexture() {
   const colorMap = createCanvasTexture(256, (ctx, s) => {
     ctx.fillStyle = '#f5ead9';
@@ -66,6 +109,25 @@ function createCreamTexture() {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
+    }
+  });
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  return colorMap;
+}
+
+function createFriedDoughTexture() {
+  const colorMap = createCanvasTexture(256, (ctx, s) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, s);
+    grad.addColorStop(0, '#c67d39');
+    grad.addColorStop(0.5, '#e2ab68');
+    grad.addColorStop(1, '#bd7231');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 1600; i++) {
+      const x = Math.random() * s;
+      const y = Math.random() * s;
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(145, 78, 22, 0.18)' : 'rgba(248, 214, 158, 0.2)';
+      ctx.fillRect(x, y, 2, 2);
     }
   });
   colorMap.colorSpace = THREE.SRGBColorSpace;
@@ -182,9 +244,23 @@ function easeOutBack(t) {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 }
 
-export default function CakeStage3D() {
+export default function CakeStage3D({ products = [] }) {
   const mountRef = useRef(null);
+  const switchDessertRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [remainingCount, setRemainingCount] = useState(SLICE_COUNT);
+
+  const currentMeta = DESSERT_META[activeIndex] || DESSERT_META[0];
+
+  const matchedProductHref = useMemo(() => {
+    const found = (products || []).find(
+      (p) =>
+        p.isAvailable !== false &&
+        String(p.name || '').includes(currentMeta.matchKeyword)
+    );
+    return found ? `/menu/${found._id}` : currentMeta.fallbackHref;
+  }, [products, currentMeta]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -210,7 +286,7 @@ export default function CakeStage3D() {
     }
 
     const width = container.clientWidth || 540;
-    const height = container.clientHeight || 540;
+    const height = container.clientHeight || 480;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
@@ -254,12 +330,22 @@ export default function CakeStage3D() {
     stageGroup.position.y = -0.06;
     scene.add(stageGroup);
 
-    // توليد الخامات الواقعية
+    // الخامات المشتركة
     const spongeTex = createSpongeTexture();
+    const biscuitTex = createBiscuitTexture();
     const creamTex = createCreamTexture();
+    const doughTex = createFriedDoughTexture();
     const ganacheBump = createGanacheBumpTexture();
     const marbleTex = createMarbleTexture();
-    textures.push(spongeTex.colorMap, spongeTex.bumpMap, creamTex, ganacheBump, marbleTex);
+    textures.push(
+      spongeTex.colorMap,
+      spongeTex.bumpMap,
+      biscuitTex,
+      creamTex,
+      doughTex,
+      ganacheBump,
+      marbleTex
+    );
 
     const standMetalMat = new THREE.MeshStandardMaterial({
       color: 0x16171d,
@@ -292,12 +378,28 @@ export default function CakeStage3D() {
       metalness: 0.02,
     });
 
+    const biscuitMat = new THREE.MeshStandardMaterial({
+      map: biscuitTex,
+      bumpMap: spongeTex.bumpMap,
+      bumpScale: 0.025,
+      roughness: 0.82,
+      metalness: 0.02,
+    });
+
     const creamMat = new THREE.MeshStandardMaterial({
       map: creamTex,
       bumpMap: creamTex,
       bumpScale: 0.012,
       roughness: 0.44,
       metalness: 0.02,
+    });
+
+    const cheesecakeMat = new THREE.MeshPhysicalMaterial({
+      map: creamTex,
+      roughness: 0.34,
+      metalness: 0.02,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.4,
     });
 
     const pralineMat = new THREE.MeshStandardMaterial({
@@ -342,6 +444,64 @@ export default function CakeStage3D() {
     const mintLeafMat = new THREE.MeshStandardMaterial({
       color: 0x274734,
       roughness: 0.5,
+    });
+
+    // خامات التشيز كيك (صوص التوت الأزرق وحبات التوت)
+    const blueberrySauceMat = new THREE.MeshPhysicalMaterial({
+      color: 0x251348,
+      bumpMap: ganacheBump,
+      bumpScale: 0.004,
+      roughness: 0.06,
+      metalness: 0.06,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      reflectivity: 1.0,
+      emissive: new THREE.Color(0x3c1f70),
+      emissiveIntensity: 0.22,
+    });
+
+    const blueberryFruitMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1b1f4a,
+      roughness: 0.28,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.16,
+    });
+
+    // خامات الدوناتس (العجينة المقلية + 6 جليزات فاخرة)
+    const friedDoughMat = new THREE.MeshStandardMaterial({
+      map: doughTex,
+      roughness: 0.62,
+      metalness: 0.02,
+    });
+
+    const caramelGlazeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc2772a,
+      roughness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      emissive: new THREE.Color(0x6d3b0b),
+      emissiveIntensity: 0.12,
+    });
+
+    const pistachioGlazeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x628c45,
+      roughness: 0.14,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.06,
+    });
+
+    const berryGlazeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x9b2d4c,
+      roughness: 0.12,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.05,
+    });
+
+    const vanillaGlazeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf4ead8,
+      roughness: 0.14,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.05,
     });
 
     // 1. الستاند الرخامي والمعدني الفاخر
@@ -394,19 +554,24 @@ export default function CakeStage3D() {
     goldBoard.position.y = 0.075;
     stageGroup.add(goldBoard);
 
-    // 2. بناء التورتة من 6 شرائح منفصلة بطبقات غنية وتفاصيل عضوية
-    const cakeGroup = new THREE.Group();
-    cakeGroup.position.y = 0.098;
-    stageGroup.add(cakeGroup);
+    // حاوية الحلويات الثلاث
+    const dessertRoot = new THREE.Group();
+    dessertRoot.position.y = 0.098;
+    stageGroup.add(dessertRoot);
 
-    const slices = [];
     const drips = [];
-    const cakeRadius = 1.24;
-
     const strawberryGeo = createStrawberryGeometry();
     const curlGeo = createChocolateCurlGeometry();
     const mintGeo = new THREE.SphereGeometry(0.045, 10, 8);
     mintGeo.scale(1.2, 0.16, 0.55);
+
+    // ---------------------------------------------------------
+    // الحلوى 1: تورتة الشوكولاتة جاناش (6 شرائح)
+    // ---------------------------------------------------------
+    const cakeGroup = new THREE.Group();
+    dessertRoot.add(cakeGroup);
+    const cakePieces = [];
+    const cakeRadius = 1.24;
 
     for (let i = 0; i < SLICE_COUNT; i++) {
       const startA = i * SLICE_ANGLE + 0.012;
@@ -420,9 +585,14 @@ export default function CakeStage3D() {
         eatProgress: 0,
         respawnProgress: 1,
         midAngle: midA,
+        baseX: 0,
+        baseY: 0,
+        baseZ: 0,
+        baseRotX: 0,
+        baseRotY: 0,
+        baseRotZ: 0,
       };
 
-      // طبقات داخلية واقعية: سبونج شوكولاتة + كريمة فانيليا + برالين مقرمش
       const layerSpecs = [
         { y: 0.0, h: 0.23, mat: spongeMat },
         { y: 0.24, h: 0.1, mat: creamMat },
@@ -441,21 +611,18 @@ export default function CakeStage3D() {
         sliceGroup.add(wedge);
       }
 
-      // تاج الجاناش المموج في الأعلى
       const topGlazeGeo = createWedgeGeometry(cakeRadius + 0.018, 0.055, startA, arcA, 0.018, true);
       const topGlaze = new THREE.Mesh(topGlazeGeo, glossySauceMat);
       topGlaze.position.y = 0.99;
       topGlaze.castShadow = true;
       sliceGroup.add(topGlaze);
 
-      // الغلاف الجانبي المقوس بالجاناش اللامع (بنفس زاوية startA..startA+arcA الدقيقة)
       const wallShellGeo = createOuterArcShellGeometry(cakeRadius, 1.02, startA, arcA);
       const wallShell = new THREE.Mesh(wallShellGeo, ganacheMat);
       wallShell.position.y = 0.51;
       wallShell.castShadow = true;
       sliceGroup.add(wallShell);
 
-      // 3 قطرات صوص متدلية متفاوتة الطول (تنساب وتلمع عند Hover)
       const dripPositions = [0.22, 0.5, 0.8];
       const dripLengths = [0.36, 0.22, 0.31];
       for (let d = 0; d < dripPositions.length; d++) {
@@ -482,17 +649,12 @@ export default function CakeStage3D() {
         dripDrop.position.y = -dripHeight;
         dripPivot.add(dripDrop);
 
-        drips.push({ pivot: dripPivot });
+        drips.push({ pivot: dripPivot, dessertIndex: 0 });
         sliceGroup.add(dripPivot);
       }
 
-      // حبة فراولة مغطاة جزئياً بالشوكولاتة + ورقتا نعناع
       const berryGroup = new THREE.Group();
-      berryGroup.position.set(
-        Math.cos(midA) * 0.78,
-        1.05,
-        -Math.sin(midA) * 0.78
-      );
+      berryGroup.position.set(Math.cos(midA) * 0.78, 1.05, -Math.sin(midA) * 0.78);
       berryGroup.rotation.set(0.18, midA, -0.15);
 
       const berryMesh = new THREE.Mesh(strawberryGeo, strawberryMat);
@@ -518,51 +680,250 @@ export default function CakeStage3D() {
 
       sliceGroup.add(berryGroup);
 
-      // لفة شوكولاتة فنية + رقاقة ذهب قابلة للأكل
       const curl = new THREE.Mesh(curlGeo, ganacheMat);
-      curl.position.set(
-        Math.cos(midA - 0.16) * 0.48,
-        1.07,
-        -Math.sin(midA - 0.16) * 0.48
-      );
+      curl.position.set(Math.cos(midA - 0.16) * 0.48, 1.07, -Math.sin(midA - 0.16) * 0.48);
       curl.rotation.y = midA;
       sliceGroup.add(curl);
 
-      const goldFlake = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.052, 0),
-        goldRimMat
-      );
+      const goldFlake = new THREE.Mesh(new THREE.OctahedronGeometry(0.052, 0), goldRimMat);
       goldFlake.scale.set(1.3, 0.18, 0.9);
-      goldFlake.position.set(
-        Math.cos(midA + 0.15) * 0.55,
-        1.06,
-        -Math.sin(midA + 0.15) * 0.55
-      );
+      goldFlake.position.set(Math.cos(midA + 0.15) * 0.55, 1.06, -Math.sin(midA + 0.15) * 0.55);
       goldFlake.rotation.set(0.25, midA, 0.35);
       sliceGroup.add(goldFlake);
 
-      slices.push(sliceGroup);
+      cakePieces.push(sliceGroup);
       cakeGroup.add(sliceGroup);
     }
 
-    // 3. نظام جزيئات فتات الكيك + هالة السحر الذهبية عند إعادة الظهور
+    // ---------------------------------------------------------
+    // الحلوى 2: تشكيلة دوناتس جليزد فاخرة (6 دوناتس متراصة)
+    // ---------------------------------------------------------
+    const donutsGroup = new THREE.Group();
+    donutsGroup.visible = false;
+    dessertRoot.add(donutsGroup);
+    const donutPieces = [];
+
+    const donutDoughGeo = new THREE.TorusGeometry(0.32, 0.142, 20, 40);
+    const donutGlazeGeo = new THREE.TorusGeometry(0.32, 0.118, 16, 40, Math.PI * 2);
+    const donutDrizzleGeo = new THREE.TorusGeometry(0.32, 0.014, 8, 36);
+    const crumbToppingGeo = new THREE.DodecahedronGeometry(0.022, 0);
+
+    const donutConfigs = [
+      { glaze: glossySauceMat, accent: goldRimMat, name: 'chocolate' },
+      { glaze: caramelGlazeMat, accent: vanillaGlazeMat, name: 'caramel' },
+      { glaze: pistachioGlazeMat, accent: vanillaGlazeMat, name: 'pistachio' },
+      { glaze: berryGlazeMat, accent: vanillaGlazeMat, name: 'berry' },
+      { glaze: vanillaGlazeMat, accent: glossySauceMat, name: 'vanilla' },
+      { glaze: glossySauceMat, accent: goldRimMat, name: 'crown' },
+    ];
+
+    // 5 دوناتس في حلقة + دونات مركزية متوجة بالذهب فوقها
+    for (let i = 0; i < SLICE_COUNT; i++) {
+      const cfg = donutConfigs[i];
+      const isCrown = i === 5;
+      const ringAngle = (i / 5) * Math.PI * 2;
+      const bx = isCrown ? 0 : Math.cos(ringAngle) * 0.78;
+      const bz = isCrown ? 0 : -Math.sin(ringAngle) * 0.78;
+      const by = isCrown ? 0.38 : 0.15;
+      const tiltX = isCrown ? 0.24 : 0.06;
+      const tiltZ = isCrown ? -0.14 : (i % 2 === 0 ? 0.05 : -0.05);
+
+      const pieceGroup = new THREE.Group();
+      pieceGroup.position.set(bx, by, bz);
+      pieceGroup.rotation.set(tiltX, ringAngle, tiltZ);
+      pieceGroup.userData = {
+        index: i,
+        eaten: false,
+        eatProgress: 0,
+        respawnProgress: 1,
+        midAngle: isCrown ? 0.35 : ringAngle,
+        baseX: bx,
+        baseY: by,
+        baseZ: bz,
+        baseRotX: tiltX,
+        baseRotY: ringAngle,
+        baseRotZ: tiltZ,
+      };
+
+      const body = new THREE.Mesh(donutDoughGeo, friedDoughMat);
+      body.rotation.x = Math.PI / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      pieceGroup.add(body);
+
+      // طبقة الجليز اللامع تطفو قليلاً فوق العجينة
+      const glaze = new THREE.Mesh(donutGlazeGeo, cfg.glaze);
+      glaze.rotation.x = Math.PI / 2;
+      glaze.position.y = 0.042;
+      glaze.scale.set(1.02, 1.02, 0.85);
+      glaze.castShadow = true;
+      pieceGroup.add(glaze);
+
+      // خطوط تزيين على سطح الدونات
+      const swirl = new THREE.Mesh(donutDrizzleGeo, cfg.accent);
+      swirl.rotation.x = Math.PI / 2;
+      swirl.position.y = 0.145;
+      pieceGroup.add(swirl);
+
+      // فتات ذهبي / فستق / مكسرات متناثرة
+      for (let t = 0; t < 7; t++) {
+        const ta = (t / 7) * Math.PI * 2 + i * 0.4;
+        const tr = 0.25 + (t % 2) * 0.11;
+        const bit = new THREE.Mesh(
+          crumbToppingGeo,
+          t % 2 === 0 ? cfg.accent : goldRimMat
+        );
+        bit.position.set(Math.cos(ta) * tr, 0.155, Math.sin(ta) * tr);
+        bit.scale.set(1.2, 0.6, 0.9);
+        bit.rotation.set(t, ta, t * 0.5);
+        pieceGroup.add(bit);
+      }
+
+      donutPieces.push(pieceGroup);
+      donutsGroup.add(pieceGroup);
+    }
+
+    // ---------------------------------------------------------
+    // الحلوى 3: تشيز كيك التوت الأزرق والذهب (6 شرائح)
+    // ---------------------------------------------------------
+    const cheesecakeGroup = new THREE.Group();
+    cheesecakeGroup.visible = false;
+    dessertRoot.add(cheesecakeGroup);
+    const cheesecakePieces = [];
+    const blueberryGeo = new THREE.SphereGeometry(0.068, 16, 14);
+    blueberryGeo.scale(1.0, 0.82, 1.0);
+
+    for (let i = 0; i < SLICE_COUNT; i++) {
+      const startA = i * SLICE_ANGLE + 0.012;
+      const arcA = SLICE_ANGLE - 0.024;
+      const midA = startA + arcA / 2;
+
+      const sliceGroup = new THREE.Group();
+      sliceGroup.userData = {
+        index: i,
+        eaten: false,
+        eatProgress: 0,
+        respawnProgress: 1,
+        midAngle: midA,
+        baseX: 0,
+        baseY: 0,
+        baseZ: 0,
+        baseRotX: 0,
+        baseRotY: 0,
+        baseRotZ: 0,
+      };
+
+      // قاعدة بسكوت ذهبي
+      const baseGeo = createWedgeGeometry(cakeRadius - 0.02, 0.16, startA, arcA, 0.022, true);
+      const baseMesh = new THREE.Mesh(baseGeo, biscuitMat);
+      baseMesh.position.y = 0.0;
+      baseMesh.castShadow = true;
+      baseMesh.receiveShadow = true;
+      sliceGroup.add(baseMesh);
+
+      // جسم كريم تشيز مخملي أبيض
+      const cheeseGeo = createWedgeGeometry(cakeRadius - 0.03, 0.66, startA, arcA, 0.022, true);
+      const cheeseMesh = new THREE.Mesh(cheeseGeo, cheesecakeMat);
+      cheeseMesh.position.y = 0.17;
+      cheeseMesh.castShadow = true;
+      cheeseMesh.receiveShadow = true;
+      sliceGroup.add(cheeseMesh);
+
+      // طبقة صوص التوت الأزرق اللامع (Mirror Glaze)
+      const compoteGeo = createWedgeGeometry(cakeRadius + 0.01, 0.08, startA, arcA, 0.018, true);
+      const compoteMesh = new THREE.Mesh(compoteGeo, blueberrySauceMat);
+      compoteMesh.position.y = 0.84;
+      compoteMesh.castShadow = true;
+      sliceGroup.add(compoteMesh);
+
+      // قطرات صوص توت أزرق على الجانب
+      const berryDripPos = [0.28, 0.68];
+      const berryDripLen = [0.3, 0.21];
+      for (let d = 0; d < berryDripPos.length; d++) {
+        const dripA = startA + arcA * berryDripPos[d];
+        const dh = berryDripLen[d];
+        const dripPivot = new THREE.Group();
+        dripPivot.position.set(
+          Math.cos(dripA) * (cakeRadius - 0.004),
+          0.85,
+          -Math.sin(dripA) * (cakeRadius - 0.004)
+        );
+
+        const stem = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.022, dh, 12),
+          blueberrySauceMat
+        );
+        stem.position.y = -dh / 2;
+        dripPivot.add(stem);
+
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), blueberrySauceMat);
+        drop.position.y = -dh;
+        dripPivot.add(drop);
+
+        drips.push({ pivot: dripPivot, dessertIndex: 2 });
+        sliceGroup.add(dripPivot);
+      }
+
+      // 3 حبات توت أزرق لامعة + ورقة نعناع + لفة كريمة + ذهب
+      const berryOffsets = [
+        { r: 0.78, aOff: -0.09, y: 0.96, s: 1.08 },
+        { r: 0.65, aOff: 0.08, y: 0.955, s: 0.94 },
+        { r: 0.46, aOff: -0.02, y: 0.95, s: 0.88 },
+      ];
+      for (const bo of berryOffsets) {
+        const bb = new THREE.Mesh(blueberryGeo, blueberryFruitMat);
+        bb.scale.multiplyScalar(bo.s);
+        bb.position.set(
+          Math.cos(midA + bo.aOff) * bo.r,
+          bo.y,
+          -Math.sin(midA + bo.aOff) * bo.r
+        );
+        bb.castShadow = true;
+        sliceGroup.add(bb);
+      }
+
+      const mint = new THREE.Mesh(mintGeo, mintLeafMat);
+      mint.position.set(Math.cos(midA + 0.12) * 0.74, 0.965, -Math.sin(midA + 0.12) * 0.74);
+      mint.rotation.set(0.25, midA, -0.3);
+      sliceGroup.add(mint);
+
+      const goldLeaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.048, 0), goldRimMat);
+      goldLeaf.scale.set(1.25, 0.18, 0.85);
+      goldLeaf.position.set(Math.cos(midA - 0.13) * 0.56, 0.955, -Math.sin(midA - 0.13) * 0.56);
+      goldLeaf.rotation.set(0.2, midA, 0.35);
+      sliceGroup.add(goldLeaf);
+
+      cheesecakePieces.push(sliceGroup);
+      cheesecakeGroup.add(sliceGroup);
+    }
+
+    const dessertRegistry = [
+      { group: cakeGroup, pieces: cakePieces },
+      { group: donutsGroup, pieces: donutPieces },
+      { group: cheesecakeGroup, pieces: cheesecakePieces },
+    ];
+
+    // ---------------------------------------------------------
+    // نظام الفتات المتطاير + دوامة السحر الذهبية (Magic Respawn)
+    // ---------------------------------------------------------
     const crumbs = [];
     const crumbGeo = new THREE.DodecahedronGeometry(0.03, 0);
 
-    function spawnCrumbs(midAngle) {
-      const originX = Math.cos(midAngle) * 0.65;
-      const originZ = -Math.sin(midAngle) * 0.65;
+    function spawnCrumbs(midAngle, customOrigin = null, altMat = null) {
+      const originX = customOrigin ? customOrigin.x : Math.cos(midAngle) * 0.65;
+      const originY = customOrigin ? customOrigin.y : 0.6;
+      const originZ = customOrigin ? customOrigin.z : -Math.sin(midAngle) * 0.65;
       for (let c = 0; c < 16; c++) {
         const mesh = new THREE.Mesh(
           crumbGeo,
-          c % 3 === 0 ? goldRimMat : spongeMat
+          c % 3 === 0 ? goldRimMat : altMat || spongeMat
         );
         mesh.position.set(
-          originX + (Math.random() - 0.5) * 0.45,
-          0.6 + Math.random() * 0.5,
-          originZ + (Math.random() - 0.5) * 0.45
+          originX + (Math.random() - 0.5) * 0.42,
+          originY + Math.random() * 0.35,
+          originZ + (Math.random() - 0.5) * 0.42
         );
-        cakeGroup.add(mesh);
+        dessertRoot.add(mesh);
         crumbs.push({
           mesh,
           vx: (Math.random() - 0.5) * 0.045,
@@ -573,14 +934,13 @@ export default function CakeStage3D() {
       }
     }
 
-    // جسيمات دوامة السحر الذهبية (Magic Respawn Sparkles)
-    const SPARKLE_COUNT = 150;
+    const SPARKLE_COUNT = 160;
     const sparklePositions = new Float32Array(SPARKLE_COUNT * 3);
     const sparkleSeeds = [];
     for (let i = 0; i < SPARKLE_COUNT; i++) {
       const angle = (i / SPARKLE_COUNT) * Math.PI * 6;
-      const radius = 0.25 + Math.random() * 1.35;
-      sparkleSeeds.push({ angle, radius, speed: 1.5 + Math.random() * 2.0, offset: Math.random() });
+      const radius = 0.25 + Math.random() * 1.4;
+      sparkleSeeds.push({ angle, radius, speed: 1.6 + Math.random() * 2.1, offset: Math.random() });
       sparklePositions[i * 3] = Math.cos(angle) * radius;
       sparklePositions[i * 3 + 1] = Math.random() * 1.6;
       sparklePositions[i * 3 + 2] = Math.sin(angle) * radius;
@@ -596,9 +956,9 @@ export default function CakeStage3D() {
       depthWrite: false,
     });
     const sparklePoints = new THREE.Points(sparkleGeo, sparkleMat);
-    cakeGroup.add(sparklePoints);
+    dessertRoot.add(sparklePoints);
 
-    // حالة التفاعل والإعادة السحرية
+    // حالة التفاعل والتبديل السحري بين الحلويات الثلاث
     let pointerX = 0;
     let pointerY = 0;
     let isHovering = false;
@@ -606,10 +966,42 @@ export default function CakeStage3D() {
     let scrollTargetRot = 0;
     let scrollExplosion = 0;
     let autoSpin = 0;
+    let swapSpinBoost = 0;
 
+    let currentIdx = 0;
     let eatenCount = 0;
     let respawnState = 'idle'; // 'idle' | 'waiting' | 'respawning'
     let respawnTimer = 0;
+
+    const triggerDessertSpawn = (nextIdx) => {
+      dessertRegistry.forEach((entry, idx) => {
+        entry.group.visible = idx === nextIdx;
+      });
+      currentIdx = nextIdx;
+      eatenCount = 0;
+      respawnState = 'respawning';
+      respawnTimer = 0;
+      swapSpinBoost += Math.PI * 0.65;
+
+      const nextPieces = dessertRegistry[nextIdx].pieces;
+      for (const p of nextPieces) {
+        p.userData.eaten = false;
+        p.userData.eatProgress = 0;
+        p.userData.respawnProgress = 0;
+        p.visible = true;
+        p.scale.setScalar(0.001);
+        p.position.set(p.userData.baseX, p.userData.baseY + 0.55, p.userData.baseZ);
+        p.rotation.set(p.userData.baseRotX, p.userData.baseRotY, p.userData.baseRotZ);
+      }
+
+      setActiveIndex(nextIdx);
+      setRemainingCount(SLICE_COUNT);
+    };
+
+    switchDessertRef.current = (targetIdx) => {
+      if (targetIdx === currentIdx && eatenCount === 0 && respawnState === 'idle') return;
+      triggerDessertSpawn(targetIdx % dessertRegistry.length);
+    };
 
     const handleScroll = () => {
       const sy = window.scrollY || 0;
@@ -634,15 +1026,24 @@ export default function CakeStage3D() {
       pointerY = 0;
     };
 
-    const eatNextSlice = () => {
+    const eatNextPiece = () => {
       if (respawnState !== 'idle') return;
-      const next = slices.find((s) => !s.userData.eaten);
+      const activePieces = dessertRegistry[currentIdx].pieces;
+      const next = activePieces.find((p) => !p.userData.eaten);
       if (!next) return;
 
       next.userData.eaten = true;
       next.userData.eatProgress = 0;
-      spawnCrumbs(next.userData.midAngle);
+
+      const customOrigin =
+        currentIdx === 1
+          ? { x: next.userData.baseX, y: next.userData.baseY + 0.15, z: next.userData.baseZ }
+          : null;
+      const crumbMat = currentIdx === 1 ? friedDoughMat : currentIdx === 2 ? biscuitMat : spongeMat;
+      spawnCrumbs(next.userData.midAngle, customOrigin, crumbMat);
+
       eatenCount += 1;
+      setRemainingCount(Math.max(0, SLICE_COUNT - eatenCount));
 
       if (eatenCount >= SLICE_COUNT) {
         respawnState = 'waiting';
@@ -654,12 +1055,12 @@ export default function CakeStage3D() {
     domEl.addEventListener('pointermove', handlePointerMove);
     domEl.addEventListener('pointerenter', handlePointerEnter);
     domEl.addEventListener('pointerleave', handlePointerLeave);
-    domEl.addEventListener('click', eatNextSlice);
+    domEl.addEventListener('click', eatNextPiece);
 
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 540;
-      const h = container.clientHeight || 540;
+      const h = container.clientHeight || 480;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -671,48 +1072,45 @@ export default function CakeStage3D() {
     const animate = () => {
       const dt = Math.min(clock.getDelta(), 0.05);
       autoSpin += dt * 0.22;
+      swapSpinBoost *= 0.92;
 
-      // تفاعل Hover على صوص الشوكولاتة والانعكاسات
       hoverMix += ((isHovering ? 1 : 0) - hoverMix) * 0.08;
       glossySauceMat.emissiveIntensity = 0.16 + hoverMix * 0.44;
       glossySauceMat.roughness = 0.09 - hoverMix * 0.06;
+      blueberrySauceMat.emissiveIntensity = 0.2 + hoverMix * 0.42;
       ganacheMat.emissiveIntensity = 0.08 + hoverMix * 0.26;
       keyLight.intensity = 42 + hoverMix * 18;
 
       for (let i = 0; i < drips.length; i++) {
         const d = drips[i];
-        const targetScaleY = 1 + hoverMix * (0.5 + (i % 3) * 0.14);
-        d.pivot.scale.y += (targetScaleY - d.pivot.scale.y) * 0.1;
-      }
-
-      // تفاعل السكرول والماوس
-      const targetRotY = autoSpin + scrollTargetRot + pointerX * 0.38;
-      const targetRotX = 0.04 + pointerY * 0.12;
-      stageGroup.rotation.y += (targetRotY - stageGroup.rotation.y) * 0.07;
-      stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.07;
-      cakeGroup.position.y = 0.098 + scrollExplosion * 0.2;
-      keyLight.position.x = 3.8 - scrollExplosion * 2.4;
-
-      // إدارة التوقيت التلقائي للإعادة السحرية بعد أكل جميع القطع
-      if (respawnState === 'waiting') {
-        respawnTimer += dt;
-        if (respawnTimer >= 0.85) {
-          respawnState = 'respawning';
-          respawnTimer = 0;
-          for (const s of slices) {
-            s.userData.eaten = false;
-            s.userData.eatProgress = 0;
-            s.userData.respawnProgress = 0;
-            s.visible = true;
-            s.scale.setScalar(0.001);
-          }
+        if (d.dessertIndex === currentIdx) {
+          const targetScaleY = 1 + hoverMix * (0.48 + (i % 3) * 0.14);
+          d.pivot.scale.y += (targetScaleY - d.pivot.scale.y) * 0.1;
         }
       }
 
+      const targetRotY = autoSpin + scrollTargetRot + pointerX * 0.38 + swapSpinBoost;
+      const targetRotX = 0.04 + pointerY * 0.12;
+      stageGroup.rotation.y += (targetRotY - stageGroup.rotation.y) * 0.075;
+      stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.075;
+      dessertRoot.position.y = 0.098 + scrollExplosion * 0.2;
+      keyLight.position.x = 3.8 - scrollExplosion * 2.4;
+
+      // التبديل التلقائي للحلوى التالية بعد انتهاء جميع القطع
+      if (respawnState === 'waiting') {
+        respawnTimer += dt;
+        if (respawnTimer >= 0.72) {
+          const nextIdx = (currentIdx + 1) % dessertRegistry.length;
+          triggerDessertSpawn(nextIdx);
+        }
+      }
+
+      const activePieces = dessertRegistry[currentIdx].pieces;
       let magicPulse = 0;
+
       if (respawnState === 'respawning') {
         respawnTimer += dt;
-        const totalDuration = 1.65;
+        const totalDuration = 1.6;
         const norm = Math.min(1, respawnTimer / totalDuration);
         magicPulse = Math.sin(norm * Math.PI);
 
@@ -730,57 +1128,54 @@ export default function CakeStage3D() {
         sparkleMat.opacity = magicPulse * 0.95;
 
         let allDone = true;
-        for (const s of slices) {
-          const delay = s.userData.index * 0.14;
-          const localT = Math.max(0, Math.min(1, (respawnTimer - delay) / 0.65));
-          s.userData.respawnProgress = localT;
+        for (const p of activePieces) {
+          const delay = p.userData.index * 0.13;
+          const localT = Math.max(0, Math.min(1, (respawnTimer - delay) / 0.62));
+          p.userData.respawnProgress = localT;
           if (localT < 1) allDone = false;
 
           const eased = easeOutBack(localT);
-          const sc = Math.max(0.001, eased);
-          s.scale.setScalar(sc);
-          s.position.set(0, (1 - localT) * 0.55, 0);
+          p.scale.setScalar(Math.max(0.001, eased));
+          p.position.set(
+            p.userData.baseX,
+            p.userData.baseY + (1 - localT) * 0.55,
+            p.userData.baseZ
+          );
         }
 
         if (allDone && respawnTimer >= totalDuration) {
           respawnState = 'idle';
-          eatenCount = 0;
           sparkleMat.opacity = 0;
         }
       } else {
         sparkleMat.opacity = 0;
-      }
-
-      chocolateGlowLight.intensity = 0.9 + hoverMix * 2.4 + magicPulse * 5.2;
-      goldRimMat.emissiveIntensity = 0.05 + magicPulse * 0.55;
-
-      // تحريك الشرائح أثناء الأكل أو السكرول
-      if (respawnState !== 'respawning') {
-        for (const s of slices) {
-          if (s.userData.eaten && s.userData.eatProgress < 1) {
-            s.userData.eatProgress = Math.min(1, s.userData.eatProgress + dt * 3.1);
-            const p = s.userData.eatProgress;
-            const outDist = p * 0.55;
-            s.position.set(
-              Math.cos(s.userData.midAngle) * outDist,
-              p * 0.45,
-              -Math.sin(s.userData.midAngle) * outDist
+        for (const p of activePieces) {
+          if (p.userData.eaten && p.userData.eatProgress < 1) {
+            p.userData.eatProgress = Math.min(1, p.userData.eatProgress + dt * 3.1);
+            const prog = p.userData.eatProgress;
+            const outDist = prog * 0.52;
+            p.position.set(
+              p.userData.baseX + Math.cos(p.userData.midAngle) * outDist,
+              p.userData.baseY + prog * 0.45,
+              p.userData.baseZ - Math.sin(p.userData.midAngle) * outDist
             );
-            const sc = Math.max(0.001, 1 - p);
-            s.scale.setScalar(sc);
-            if (p >= 1) {
-              s.visible = false;
+            p.scale.setScalar(Math.max(0.001, 1 - prog));
+            if (prog >= 1) {
+              p.visible = false;
             }
-          } else if (!s.userData.eaten) {
+          } else if (!p.userData.eaten) {
             const pull = scrollExplosion * 0.08;
-            s.position.set(
-              Math.cos(s.userData.midAngle) * pull,
-              0,
-              -Math.sin(s.userData.midAngle) * pull
+            p.position.set(
+              p.userData.baseX + Math.cos(p.userData.midAngle) * pull,
+              p.userData.baseY,
+              p.userData.baseZ - Math.sin(p.userData.midAngle) * pull
             );
           }
         }
       }
+
+      chocolateGlowLight.intensity = 0.9 + hoverMix * 2.4 + magicPulse * 5.2;
+      goldRimMat.emissiveIntensity = 0.05 + magicPulse * 0.55;
 
       // تحريك الفتات المتطاير
       for (let i = crumbs.length - 1; i >= 0; i--) {
@@ -794,7 +1189,7 @@ export default function CakeStage3D() {
         c.life -= dt * 1.3;
         c.mesh.scale.setScalar(Math.max(0.01, c.life));
         if (c.life <= 0) {
-          cakeGroup.remove(c.mesh);
+          dessertRoot.remove(c.mesh);
           crumbs.splice(i, 1);
         }
       }
@@ -812,7 +1207,7 @@ export default function CakeStage3D() {
       domEl.removeEventListener('pointermove', handlePointerMove);
       domEl.removeEventListener('pointerenter', handlePointerEnter);
       domEl.removeEventListener('pointerleave', handlePointerLeave);
-      domEl.removeEventListener('click', eatNextSlice);
+      domEl.removeEventListener('click', eatNextPiece);
 
       textures.forEach((t) => t.dispose());
       scene.traverse((obj) => {
@@ -834,14 +1229,37 @@ export default function CakeStage3D() {
       {webglFailed ? (
         <div className={styles.fallbackBox}>
           <img
-            src="/images/products/chocolate-ganache-cake.jpg"
-            alt="تورتة الشوكولاتة الفاخرة"
+            src={currentMeta.fallbackImage}
+            alt={currentMeta.label}
             className={styles.fallbackImg}
           />
         </div>
       ) : (
-        <div ref={mountRef} className={styles.canvasMount} />
+        <div ref={mountRef} className={styles.canvasMount} title="اضغط للأكل وتبديل الحلويات" />
       )}
+
+      <div className={styles.stageHud} aria-label="التحكم في عرض الحلويات ثلاثي الأبعاد">
+        <div className={styles.dotsRow}>
+          {DESSERT_META.map((item, idx) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => switchDessertRef.current?.(idx)}
+              className={`${styles.dotBtn} ${idx === activeIndex ? styles.dotBtnActive : ''}`}
+              aria-label={`عرض ${item.label}`}
+              aria-pressed={idx === activeIndex}
+            />
+          ))}
+        </div>
+
+        <span className={styles.hudDivider} aria-hidden="true" />
+        <span className={styles.dessertName}>{currentMeta.label}</span>
+        <span className={styles.piecesLeft}>({remainingCount}/{SLICE_COUNT})</span>
+
+        <Link href={matchedProductHref} className={styles.orderLink}>
+          اطلب الصنف ←
+        </Link>
+      </div>
     </div>
   );
 }
