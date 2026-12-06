@@ -38,5 +38,8 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+productSchema.index({ categoryId: 1, isAvailable: -1, soldCount: -1, createdAt: -1 });
+productSchema.index({ isAvailable: 1, soldCount: -1 });
+
 export default mongoose.models.Product ||
   mongoose.model('Product', productSchema);

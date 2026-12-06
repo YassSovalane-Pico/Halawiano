@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { invalidateUserSessionCache, requireAdmin } from '@/lib/auth';
 import User from '@/models/User';
 import { asPlainString, getClientIp, verifySameOrigin } from '@/lib/security';
 import { logAuditEvent } from '@/lib/audit';
@@ -39,6 +39,7 @@ export async function PATCH(request, context) {
 
     target.status = status;
     await target.save();
+    invalidateUserSessionCache(target._id);
 
     await logAuditEvent({
       action: 'USER_STATUS_CHANGED',

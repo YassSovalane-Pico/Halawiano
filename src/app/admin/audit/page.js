@@ -27,27 +27,36 @@ export default function AdminAuditPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadLogs = useCallback(async () => {
+  const loadLogs = useCallback(async (signal) => {
     setLoading(true);
     setError('');
     try {
       const qs = actionFilter !== 'all' ? `?action=${actionFilter}` : '';
-      const res = await fetch(`/api/admin/audit${qs}`, { cache: 'no-store' });
+      const res = await fetch(`/api/admin/audit${qs}`, {
+        cache: 'no-store',
+        signal,
+      });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'تعذر تحميل سجل التدقيق.');
         return;
       }
       setLogs(data.logs || []);
-    } catch {
-      setError('حدث خطأ في الاتصال.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setError('حدث خطأ في الاتصال.');
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [actionFilter]);
 
   useEffect(() => {
-    loadLogs();
+    const controller = new AbortController();
+    loadLogs(controller.signal);
+    return () => controller.abort();
   }, [loadLogs]);
 
   return (
@@ -59,7 +68,7 @@ export default function AdminAuditPage() {
             تتبع محاولات الدخول الفاشلة، تجاوز المعدل، والعمليات الإدارية الحساسة
           </p>
         </div>
-        <button type="button" onClick={loadLogs} className="btn btn-outline">
+        <button type="button" onClick={() => loadLogs()} className="btn btn-outline">
           تحديث السجل
         </button>
       </div>

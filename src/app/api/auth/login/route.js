@@ -1,8 +1,10 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
 import {
   createSessionResponse,
+  hashPassword,
+  isLegacyBcryptHash,
   normalizePhone,
   verifyPassword,
 } from '@/lib/auth';
@@ -12,7 +14,7 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 import { checkRateLimit } from '@/lib/rateLimit';
-import { logAuditEvent } from '@/lib/audit';
+import { queueAuditEvent } from '@/lib/audit';
 
 export async function POST(request) {
   const originError = verifySameOrigin(request);
@@ -31,7 +33,7 @@ export async function POST(request) {
       windowMs: 15 * 60 * 1000,
     });
     if (!rate.allowed) {
-      await logAuditEvent({
+      queueAuditEvent({
         action: 'RATE_LIMIT_EXCEEDED',
         targetType: 'Auth',
         details: `تجاوز حد محاولات الدخول للرقم: ${phone}`,
@@ -48,10 +50,10 @@ export async function POST(request) {
     }
 
     await connectDB();
-    const user = await User.findOne({ phone });
+    const user = await User.findOne({ phone }).lean();
 
     if (!user) {
-      await logAuditEvent({
+      queueAuditEvent({
         action: 'LOGIN_FAILED',
         targetType: 'Auth',
         details: `محاولة دخول برقم غير مسجل: ${phone}`,
@@ -64,7 +66,7 @@ export async function POST(request) {
     }
 
     if (user.status === 'blocked') {
-      await logAuditEvent({
+      queueAuditEvent({
         action: 'LOGIN_FAILED',
         actorId: user._id,
         actorRole: user.role,
@@ -81,7 +83,7 @@ export async function POST(request) {
 
     const isValid = await verifyPassword(password, user.passwordHash);
     if (!isValid) {
-      await logAuditEvent({
+      queueAuditEvent({
         action: 'LOGIN_FAILED',
         actorId: user._id,
         actorRole: user.role,
@@ -96,7 +98,19 @@ export async function POST(request) {
       );
     }
 
-    await logAuditEvent({
+    if (isLegacyBcryptHash(user.passwordHash)) {
+      after(async () => {
+        try {
+          await connectDB();
+          const newHash = await hashPassword(password);
+          await User.updateOne({ _id: user._id }, { passwordHash: newHash });
+        } catch (err) {
+          console.error('Lazy password hash upgrade error:', err);
+        }
+      });
+    }
+
+    queueAuditEvent({
       action: 'LOGIN_SUCCESS',
       actorId: user._id,
       actorRole: user.role,

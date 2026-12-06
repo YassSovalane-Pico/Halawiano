@@ -11,6 +11,7 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 import { logAuditEvent } from '@/lib/audit';
+import { revalidateCatalog } from '@/lib/catalog';
 
 function isValidHttpUrlOrEmpty(url) {
   if (!url) return true;
@@ -106,6 +107,8 @@ export async function POST(request) {
       details: `إضافة صنف: ${product.name} (${product.price} ج.م)`,
       ip: getClientIp(request),
     });
+
+    revalidateCatalog({ immediate: true });
 
     return NextResponse.json({ product: populated }, { status: 201 });
   } catch (error) {

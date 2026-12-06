@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 const buckets = global.halawianoRateLimitBuckets || new Map();
 global.halawianoRateLimitBuckets = buckets;
+let lastCleanupAt = global.halawianoRateLimitLastCleanup || 0;
 
 /**
  * محدد معدل الطلبات (Sliding Window Rate Limiter) وفق توصيات OWASP
@@ -10,8 +11,10 @@ export function checkRateLimit({ key, limit, windowMs }) {
   const now = Date.now();
   const windowStart = now - windowMs;
 
-  // تنظيف دوري للمفاتيح المنتهية لمنع تضخم الذاكرة
-  if (buckets.size > 2000) {
+  // تنظيف دوري للمفاتيح المنتهية بفاصل زمني لتجنب التكرار في كل طلب تحت الضغط العالي
+  if (buckets.size > 2000 && now - lastCleanupAt > 30000) {
+    lastCleanupAt = now;
+    global.halawianoRateLimitLastCleanup = now;
     for (const [k, timestamps] of buckets.entries()) {
       const active = timestamps.filter((t) => t > windowStart);
       if (active.length === 0) buckets.delete(k);

@@ -59,6 +59,33 @@
   line-height: 1.15;
 }
 
+.kpiSub {
+  font-size: 12px;
+  color: var(--color-subtle);
+  margin-top: 2px;
+}
+
+.chartsPrimaryGrid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.chartsSecondaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1180px) {
+  .chartsPrimaryGrid,
+  .chartsSecondaryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .tableWrap {
   overflow-x: auto;
 }

@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { connectDB } from './db';
 import AuditLog from '@/models/AuditLog';
 
@@ -26,5 +27,16 @@ export async function logAuditEvent({
     });
   } catch (err) {
     console.error('AuditLog write error:', err);
+  }
+}
+
+/**
+ * جدولة تسجيل حدث التدقيق بعد إرسال الاستجابة عبر Next.js after()
+ */
+export function queueAuditEvent(eventData) {
+  try {
+    after(() => logAuditEvent(eventData));
+  } catch {
+    void logAuditEvent(eventData);
   }
 }

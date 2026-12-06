@@ -19,27 +19,36 @@ export default function AdminOrdersPage() {
   const [error, setError] = useState('');
   const [selectedInvoice, setSelectedInvoice] = useState(null);
 
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(async (signal) => {
     setLoading(true);
     setError('');
     try {
       const qs = statusFilter !== 'all' ? `?status=${statusFilter}` : '';
-      const res = await fetch(`/api/admin/orders${qs}`, { cache: 'no-store' });
+      const res = await fetch(`/api/admin/orders${qs}`, {
+        cache: 'no-store',
+        signal,
+      });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'تعذر تحميل الطلبات.');
         return;
       }
       setOrders(data.orders || []);
-    } catch {
-      setError('حدث خطأ في الاتصال.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setError('حدث خطأ في الاتصال.');
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [statusFilter]);
 
   useEffect(() => {
-    loadOrders();
+    const controller = new AbortController();
+    loadOrders(controller.signal);
+    return () => controller.abort();
   }, [loadOrders]);
 
   const handleStatusChange = async (orderId, nextStatus) => {
@@ -71,7 +80,7 @@ export default function AdminOrdersPage() {
             متابعة وتحديث حالات الطلبات واستعراض الفواتير للطباعة
           </p>
         </div>
-        <button type="button" onClick={loadOrders} className="btn btn-outline">
+        <button type="button" onClick={() => loadOrders()} className="btn btn-outline">
           تحديث القائمة
         </button>
       </div>

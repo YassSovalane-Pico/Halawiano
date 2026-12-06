@@ -38,7 +38,7 @@ export async function PATCH(request, context) {
     const order = await Order.findByIdAndUpdate(
       id,
       { status },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .populate('userId', 'fullName phone')
       .lean();

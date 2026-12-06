@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  CategorySalesChart,
   DailySalesChart,
   OrderStatusChart,
+  TopProductsChart,
 } from '@/components/admin/SimpleCharts';
 import { formatPrice } from '@/lib/constants';
 import styles from './admin.module.css';
@@ -41,7 +43,15 @@ export default function AdminDashboardPage() {
     return <div className={styles.alertError}>{error}</div>;
   }
 
-  const { summary, statusCounts, dailySales, topProducts } = data;
+  const {
+    summary,
+    statusCounts,
+    dailySales,
+    sales30Days = [],
+    monthlySales = [],
+    categorySales = [],
+    topProducts,
+  } = data;
 
   return (
     <div>
@@ -78,6 +88,11 @@ export default function AdminDashboardPage() {
           <strong className={`metallic-numeral ${styles.kpiValue}`}>
             {formatPrice(summary.totalRevenue)}
           </strong>
+          {summary.avgOrderValue > 0 && (
+            <span className={styles.kpiSub}>
+              متوسط الطلب: {formatPrice(summary.avgOrderValue)}
+            </span>
+          )}
         </div>
         <div className={`display-case ${styles.kpiCard}`}>
           <div className="masked-rim" aria-hidden="true" />
@@ -85,22 +100,27 @@ export default function AdminDashboardPage() {
           <strong className={`metallic-numeral ${styles.kpiValue}`}>
             {summary.totalCustomers}
           </strong>
+          <span className={styles.kpiSub}>
+            إجمالي الطلبات: {summary.totalOrders}
+          </span>
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: 16,
-          marginBottom: 24,
-        }}
-      >
-        <DailySalesChart dailySales={dailySales} />
+      <div className={styles.chartsPrimaryGrid}>
+        <DailySalesChart
+          dailySales={dailySales}
+          sales30Days={sales30Days}
+          monthlySales={monthlySales}
+        />
         <OrderStatusChart
           statusCounts={statusCounts}
           totalOrders={summary.totalOrders}
         />
+      </div>
+
+      <div className={styles.chartsSecondaryGrid}>
+        <CategorySalesChart categorySales={categorySales} />
+        <TopProductsChart topProducts={topProducts} />
       </div>
 
       <div className="display-case" style={{ padding: 22 }}>

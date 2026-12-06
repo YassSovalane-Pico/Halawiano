@@ -1,63 +1,59 @@
 import { NextResponse } from 'next/server';
-import { connectDB } from '@/lib/db';
-import Category from '@/models/Category';
-import Product from '@/models/Product';
+import { getCachedActiveCatalog } from '@/lib/catalog';
 import { escapeRegex, sanitizeText } from '@/lib/security';
 
 export async function GET(request) {
   try {
-    await connectDB();
     const { searchParams } = new URL(request.url);
     const q = sanitizeText(searchParams.get('q') || '', 80);
     const categoryParam = sanitizeText(searchParams.get('category') || '', 60);
-    const minPrice = searchParams.get('minPrice');
-    const maxPrice = searchParams.get('maxPrice');
+    const minPriceParam = searchParams.get('minPrice');
+    const maxPriceParam = searchParams.get('maxPrice');
 
-    const activeCategories = await Category.find({ isActive: true }).lean();
-    const activeCatIds = activeCategories.map((c) => c._id);
+    const { categories, products: allProducts } = await getCachedActiveCatalog();
 
-    const filter = {
-      categoryId: { $in: activeCatIds },
-    };
+    let filtered = allProducts;
 
     if (categoryParam && categoryParam !== 'all') {
-      const matchedCat = activeCategories.find(
-        (c) => c.slug === categoryParam || c._id.toString() === categoryParam
+      const matchedCat = categories.find(
+        (c) => c.slug === categoryParam || String(c._id) === categoryParam
       );
-      if (matchedCat) {
-        filter.categoryId = matchedCat._id;
-      } else {
+      if (!matchedCat) {
         return NextResponse.json({ products: [] });
       }
+      const matchedId = String(matchedCat._id);
+      filtered = filtered.filter(
+        (p) => String(p.categoryId?._id || p.categoryId) === matchedId
+      );
     }
 
     if (q) {
-      const safePattern = escapeRegex(q);
-      filter.$or = [
-        { name: { $regex: safePattern, $options: 'i' } },
-        { description: { $regex: safePattern, $options: 'i' } },
-      ];
+      const regex = new RegExp(escapeRegex(q), 'i');
+      filtered = filtered.filter(
+        (p) => regex.test(p.name || '') || regex.test(p.description || '')
+      );
     }
 
-    if (minPrice || maxPrice) {
-      filter.price = {};
-      if (minPrice !== null && minPrice !== '' && !Number.isNaN(Number(minPrice))) {
-        filter.price.$gte = Math.max(0, Number(minPrice));
-      }
-      if (maxPrice !== null && maxPrice !== '' && !Number.isNaN(Number(maxPrice))) {
-        filter.price.$lte = Math.max(0, Number(maxPrice));
-      }
-      if (Object.keys(filter.price).length === 0) {
-        delete filter.price;
-      }
+    const hasMin = minPriceParam !== null && minPriceParam !== '' && !Number.isNaN(Number(minPriceParam));
+    const hasMax = maxPriceParam !== null && maxPriceParam !== '' && !Number.isNaN(Number(maxPriceParam));
+    if (hasMin || hasMax) {
+      const minVal = hasMin ? Math.max(0, Number(minPriceParam)) : null;
+      const maxVal = hasMax ? Math.max(0, Number(maxPriceParam)) : null;
+      filtered = filtered.filter((p) => {
+        if (minVal !== null && p.price < minVal) return false;
+        if (maxVal !== null && p.price > maxVal) return false;
+        return true;
+      });
     }
 
-    const products = await Product.find(filter)
-      .populate('categoryId', 'name slug')
-      .sort({ isAvailable: -1, soldCount: -1, createdAt: -1 })
-      .lean();
-
-    return NextResponse.json({ products });
+    return NextResponse.json(
+      { products: filtered },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+        },
+      }
+    );
   } catch (error) {
     console.error('GET /api/products error:', error);
     return NextResponse.json(

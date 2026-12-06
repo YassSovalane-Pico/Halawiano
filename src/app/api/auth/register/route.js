@@ -14,7 +14,7 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 import { checkRateLimit } from '@/lib/rateLimit';
-import { logAuditEvent } from '@/lib/audit';
+import { queueAuditEvent } from '@/lib/audit';
 
 export async function POST(request) {
   const originError = verifySameOrigin(request);
@@ -27,7 +27,7 @@ export async function POST(request) {
     windowMs: 60 * 60 * 1000,
   });
   if (!rate.allowed) {
-    await logAuditEvent({
+    queueAuditEvent({
       action: 'RATE_LIMIT_EXCEEDED',
       targetType: 'Auth',
       details: 'تجاوز حد محاولات إنشاء الحساب',
@@ -82,7 +82,7 @@ export async function POST(request) {
       status: 'active',
     });
 
-    await logAuditEvent({
+    queueAuditEvent({
       action: 'USER_REGISTERED',
       actorId: user._id,
       actorRole: 'customer',

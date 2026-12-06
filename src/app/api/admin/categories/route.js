@@ -9,6 +9,7 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 import { logAuditEvent } from '@/lib/audit';
+import { revalidateCatalog } from '@/lib/catalog';
 
 function makeSlug(text) {
   const base = String(text || '')
@@ -79,6 +80,8 @@ export async function POST(request) {
       details: `إضافة قسم: ${category.name}`,
       ip: getClientIp(request),
     });
+
+    revalidateCatalog({ immediate: true });
 
     return NextResponse.json({ category }, { status: 201 });
   } catch (error) {

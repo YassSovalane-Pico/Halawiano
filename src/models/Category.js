@@ -30,5 +30,7 @@ const categorySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+categorySchema.index({ isActive: 1, sortOrder: 1, createdAt: 1 });
+
 export default mongoose.models.Category ||
   mongoose.model('Category', categorySchema);

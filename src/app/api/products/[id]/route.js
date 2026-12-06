@@ -1,8 +1,6 @@
 import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
-import { connectDB } from '@/lib/db';
-import Product from '@/models/Product';
-import '@/models/Category';
+import { getCachedProductById } from '@/lib/catalog';
 
 export async function GET(_request, context) {
   try {
@@ -11,16 +9,20 @@ export async function GET(_request, context) {
       return NextResponse.json({ error: 'المنتج غير موجود' }, { status: 404 });
     }
 
-    await connectDB();
-    const product = await Product.findById(id)
-      .populate('categoryId', 'name slug isActive')
-      .lean();
+    const product = await getCachedProductById(id);
 
-    if (!product || !product.categoryId?.isActive) {
+    if (!product) {
       return NextResponse.json({ error: 'المنتج غير موجود' }, { status: 404 });
     }
 
-    return NextResponse.json({ product });
+    return NextResponse.json(
+      { product },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+        },
+      }
+    );
   } catch (error) {
     console.error('GET /api/products/[id] error:', error);
     return NextResponse.json(

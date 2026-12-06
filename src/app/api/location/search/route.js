@@ -3,6 +3,33 @@ import { formatNominatimEntry, signLocationToken } from '@/lib/location';
 import { getClientIp, sanitizeText } from '@/lib/security';
 import { checkRateLimit } from '@/lib/rateLimit';
 
+const GEO_CACHE_TTL_MS = 10 * 60 * 1000; // 10 دقائق
+const GEO_CACHE_MAX_SIZE = 500;
+const geoSearchCache = global.halawianoGeoSearchCache || new Map();
+global.halawianoGeoSearchCache = geoSearchCache;
+
+function getCachedGeo(key) {
+  const entry = geoSearchCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    geoSearchCache.delete(key);
+    return null;
+  }
+  return entry.results;
+}
+
+function setCachedGeo(key, results) {
+  if (!Array.isArray(results) || results.length === 0) return;
+  if (geoSearchCache.size >= GEO_CACHE_MAX_SIZE) {
+    const oldestKey = geoSearchCache.keys().next().value;
+    if (oldestKey) geoSearchCache.delete(oldestKey);
+  }
+  geoSearchCache.set(key, {
+    results,
+    expiresAt: Date.now() + GEO_CACHE_TTL_MS,
+  });
+}
+
 export async function GET(request) {
   const ip = getClientIp(request);
   const rate = checkRateLimit({
@@ -18,6 +45,15 @@ export async function GET(request) {
 
   if (q.length < 2) {
     return NextResponse.json({ results: [] });
+  }
+
+  const cacheKey = `${lang}:${q.toLowerCase()}`;
+  const cached = getCachedGeo(cacheKey);
+  if (cached) {
+    return NextResponse.json(
+      { results: cached },
+      { headers: { 'Cache-Control': 'public, max-age=300' } }
+    );
   }
 
   const controller = new AbortController();
@@ -43,7 +79,11 @@ export async function GET(request) {
         ? rows.map(formatNominatimEntry).filter(Boolean)
         : [];
       if (formatted.length > 0) {
-        return NextResponse.json({ results: formatted });
+        setCachedGeo(cacheKey, formatted);
+        return NextResponse.json(
+          { results: formatted },
+          { headers: { 'Cache-Control': 'public, max-age=300' } }
+        );
       }
     }
 
@@ -76,7 +116,11 @@ export async function GET(request) {
         })
         .filter(Boolean);
 
-      return NextResponse.json({ results: mapped });
+      setCachedGeo(cacheKey, mapped);
+      return NextResponse.json(
+        { results: mapped },
+        { headers: { 'Cache-Control': 'public, max-age=300' } }
+      );
     }
 
     return NextResponse.json({ results: [] });

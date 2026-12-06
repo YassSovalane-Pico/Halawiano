@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { connectDB } from '@/lib/db';
 import { normalizePhone, requireAdmin } from '@/lib/auth';
 import StoreSettings from '@/models/StoreSettings';
@@ -134,7 +134,7 @@ export async function PATCH(request) {
     await StoreSettings.findOneAndUpdate(
       { key: 'default' },
       { $set: updateSet },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     await logAuditEvent({
@@ -149,6 +149,7 @@ export async function PATCH(request) {
       ip: getClientIp(request),
     });
 
+    revalidateTag('store-settings', { expire: 0 });
     const settings = await getEffectiveStoreSettings();
     revalidatePath('/');
     revalidatePath('/menu');

@@ -11,6 +11,7 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 import { logAuditEvent } from '@/lib/audit';
+import { revalidateCatalog } from '@/lib/catalog';
 
 function isValidHttpUrlOrEmpty(url) {
   if (!url) return true;
@@ -96,6 +97,8 @@ export async function PATCH(request, context) {
       ip: getClientIp(request),
     });
 
+    revalidateCatalog({ immediate: true });
+
     return NextResponse.json({ product: populated });
   } catch (error) {
     console.error('PATCH /api/admin/products/[id] error:', error);
@@ -128,6 +131,7 @@ export async function DELETE(request, context) {
         details: `حذف صنف: ${deleted.name}`,
         ip: getClientIp(request),
       });
+      revalidateCatalog({ immediate: true });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {

@@ -11,6 +11,7 @@ import {
   verifySameOrigin,
 } from '@/lib/security';
 import { logAuditEvent } from '@/lib/audit';
+import { revalidateCatalog } from '@/lib/catalog';
 
 export async function PATCH(request, context) {
   const originError = verifySameOrigin(request);
@@ -57,6 +58,8 @@ export async function PATCH(request, context) {
       ip: getClientIp(request),
     });
 
+    revalidateCatalog({ immediate: true });
+
     return NextResponse.json({ category });
   } catch (error) {
     console.error('PATCH /api/admin/categories/[id] error:', error);
@@ -99,6 +102,7 @@ export async function DELETE(request, context) {
         details: `حذف قسم: ${deleted.name}`,
         ip: getClientIp(request),
       });
+      revalidateCatalog({ immediate: true });
     }
 
     return NextResponse.json({ ok: true });

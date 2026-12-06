@@ -15,6 +15,7 @@ export default function LocationPicker({ value, onChange }) {
   const [inputText, setInputText] = useState(value?.formattedAddress || '');
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState([]);
+  const [searchError, setSearchError] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   // مزامنة نص الحقل إذا تم تحميل عنوان محفوظ مسبقاً
@@ -44,6 +45,7 @@ export default function LocationPicker({ value, onChange }) {
     const q = inputText.trim();
     if (q.length < 2 || isSelectedExact) {
       setResults([]);
+      setSearchError('');
       setSearching(false);
       return;
     }
@@ -51,20 +53,37 @@ export default function LocationPicker({ value, onChange }) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setSearching(true);
+      setSearchError('');
       try {
         const res = await fetch(
           `/api/location/search?q=${encodeURIComponent(q)}&lang=${lang}`,
-          { signal: controller.signal, cache: 'no-store' }
+          { signal: controller.signal }
         );
         const data = await res.json();
         if (res.ok) {
           setResults(Array.isArray(data.results) ? data.results : []);
           setDropdownOpen(true);
+        } else {
+          setResults([]);
+          setSearchError(
+            data?.error ||
+              (isEn
+                ? 'Too many location requests. Please wait a moment.'
+                : 'تعذر البحث عن العنوان مؤقتاً، حاول بعد لحظة.')
+          );
+          setDropdownOpen(true);
         }
       } catch (err) {
-        if (err?.name !== 'AbortError') setResults([]);
+        if (err?.name !== 'AbortError') {
+          setResults([]);
+          setSearchError(
+            isEn ? 'Connection error while searching locations.' : 'تعذر الاتصال بخدمة العناوين.'
+          );
+        }
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
       }
     }, 300);
 
@@ -72,7 +91,7 @@ export default function LocationPicker({ value, onChange }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [inputText, lang, isSelectedExact]);
+  }, [inputText, lang, isEn, isSelectedExact]);
 
   const handleInputChange = (e) => {
     const nextText = e.target.value;
@@ -133,6 +152,8 @@ export default function LocationPicker({ value, onChange }) {
                   {item.formattedAddress}
                 </button>
               ))
+            ) : searchError ? (
+              <div className={styles.emptyHint}>{searchError}</div>
             ) : !searching ? (
               <div className={styles.emptyHint}>
                 {isEn ? 'No matching places found' : 'لا توجد أماكن مطابقة'}
