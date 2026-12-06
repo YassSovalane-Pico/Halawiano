@@ -245,3 +245,20 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, produc
     };
   });
 }
+
+/**
+ * تحويل رقم الهاتف إلى رابط واتساب دولي صالح
+ */
+export function buildWhatsAppUrl(rawPhone = '', text = 'مرحباً دار حلويانو، أود الاستفسار عن الطلبات والعروض.') {
+  const digits = String(rawPhone || '').replace(/[^\d]/g, '');
+  if (!digits) return '';
+
+  let intl = digits;
+  if (digits.startsWith('01') && digits.length === 11) {
+    intl = `20${digits.slice(1)}`;
+  } else if (digits.startsWith('00')) {
+    intl = digits.slice(2);
+  }
+
+  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
+}
