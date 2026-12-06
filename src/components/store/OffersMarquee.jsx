@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,8 +35,85 @@ export default function OffersMarquee({ settings, products = [] }) {
   const [activeOffer, setActiveOffer] = useState(null);
   const [draftItems, setDraftItems] = useState([]);
   const [justAdded, setJustAdded] = useState(false);
+  const [poppedKey, setPoppedKey] = useState(null);
+
+  const viewportRef = useRef(null);
+  const pointerPosRef = useRef(null);
+  const candidateKeyRef = useRef(null);
+  const poppedKeyRef = useRef(null);
+  const delayTimerRef = useRef(null);
+  const rafRef = useRef(null);
+
+  const clearHoverTracking = useCallback(() => {
+    pointerPosRef.current = null;
+    candidateKeyRef.current = null;
+    if (delayTimerRef.current) {
+      clearTimeout(delayTimerRef.current);
+      delayTimerRef.current = null;
+    }
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (poppedKeyRef.current !== null) {
+      poppedKeyRef.current = null;
+      setPoppedKey(null);
+    }
+  }, []);
+
+  const runHitTest = useCallback(() => {
+    rafRef.current = null;
+    const pos = pointerPosRef.current;
+    const viewportEl = viewportRef.current;
+    if (!pos || !viewportEl) return;
+
+    const el = document.elementFromPoint(pos.x, pos.y);
+    const cardEl = el ? el.closest('[data-offer-key]') : null;
+    const hitKey =
+      cardEl && viewportEl.contains(cardEl)
+        ? cardEl.getAttribute('data-offer-key')
+        : null;
+
+    if (hitKey !== candidateKeyRef.current) {
+      candidateKeyRef.current = hitKey;
+
+      if (delayTimerRef.current) {
+        clearTimeout(delayTimerRef.current);
+        delayTimerRef.current = null;
+      }
+
+      if (poppedKeyRef.current !== null && poppedKeyRef.current !== hitKey) {
+        poppedKeyRef.current = null;
+        setPoppedKey(null);
+      }
+
+      if (hitKey) {
+        delayTimerRef.current = window.setTimeout(() => {
+          if (candidateKeyRef.current === hitKey) {
+            poppedKeyRef.current = hitKey;
+            setPoppedKey(hitKey);
+          }
+        }, 450);
+      }
+    }
+
+    if (pointerPosRef.current) {
+      rafRef.current = requestAnimationFrame(runHitTest);
+    }
+  }, []);
+
+  const handleViewportPointerMove = (e) => {
+    if (activeOffer) return;
+    pointerPosRef.current = { x: e.clientX, y: e.clientY };
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(runHitTest);
+    }
+  };
+
+  useEffect(() => clearHoverTracking, [clearHoverTracking]);
 
   const openOfferModal = (offer) => {
+    clearHoverTracking();
     setActiveOffer(offer);
     setDraftItems(
       (offer.resolvedItems || []).map((entry) => ({
@@ -105,15 +182,28 @@ export default function OffersMarquee({ settings, products = [] }) {
 
   return (
     <>
-      <div className={styles.marqueeViewport} aria-label="عروض وباقات حلويانو">
+      <div
+        ref={viewportRef}
+        className={styles.marqueeViewport}
+        aria-label="عروض وباقات حلويانو"
+        onPointerEnter={handleViewportPointerMove}
+        onPointerMove={handleViewportPointerMove}
+        onPointerLeave={clearHoverTracking}
+      >
         <div className={styles.marqueeTrack}>
-          {loopedOffers.map((offer, idx) => (
-            <button
-              key={`${offer.id}-${idx}`}
-              type="button"
-              onClick={() => openOfferModal(offer)}
-              className={`display-case reflection-card ${styles.offerCard}`}
-            >
+          {loopedOffers.map((offer, idx) => {
+            const cardKey = `${offer.id}-${idx}`;
+            const isPopped = poppedKey === cardKey;
+            return (
+              <button
+                key={cardKey}
+                type="button"
+                data-offer-key={cardKey}
+                onClick={() => openOfferModal(offer)}
+                className={`display-case ${styles.offerCard} ${
+                  isPopped ? styles.offerCardPopped : ''
+                }`}
+              >
               <div className="masked-rim" aria-hidden="true" />
               <div className={styles.offerMediaBox}>
                 <img
@@ -146,7 +236,8 @@ export default function OffersMarquee({ settings, products = [] }) {
                 </span>
               </div>
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
