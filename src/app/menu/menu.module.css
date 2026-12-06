@@ -72,6 +72,86 @@
   color: var(--color-black);
 }
 
+.offerBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(174, 147, 87, 0.38);
+  background: linear-gradient(135deg, rgba(174, 147, 87, 0.1), rgba(14, 15, 20, 0.85));
+  flex-wrap: wrap;
+}
+
+.offerBannerMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 240px;
+}
+
+.offerBannerBadge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-gold-light);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(174, 147, 87, 0.45);
+  background: rgba(174, 147, 87, 0.14);
+  flex-shrink: 0;
+}
+
+.offerBannerText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-body);
+}
+
+.offerBannerText strong {
+  color: var(--color-white);
+}
+
+.offerBannerSuccess {
+  color: #7cc79a;
+  font-weight: 500;
+}
+
+.offerBannerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.offerCartBtn {
+  height: 36px;
+  padding-inline: 16px;
+  font-size: 13px;
+}
+
+.offerDismissBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-edge);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.offerDismissBtn:hover {
+  color: var(--color-white);
+  border-color: var(--color-muted);
+}
+
 .productsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

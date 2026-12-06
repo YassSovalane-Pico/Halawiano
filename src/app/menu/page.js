@@ -1,31 +1,39 @@
 import { Suspense } from 'react';
-import { connectDB } from '@/lib/db';
-import Category from '@/models/Category';
-import Product from '@/models/Product';
+import { getCachedActiveCatalog } from '@/lib/catalog';
+import { getEffectiveStoreSettings } from '@/app/api/settings/route';
 import MenuClient from './MenuClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export const metadata = {
   title: 'المنيو | حلويانو',
 };
 
 export default async function MenuPage() {
-  await connectDB();
-  const categories = await Category.find({ isActive: true })
-    .sort({ sortOrder: 1, createdAt: 1 })
-    .lean();
-  const activeIds = categories.map((c) => c._id);
-  const products = await Product.find({ categoryId: { $in: activeIds } })
-    .populate('categoryId', 'name slug')
-    .sort({ isAvailable: -1, soldCount: -1, createdAt: -1 })
-    .lean();
+  let categories = [];
+  let products = [];
+  let settings = null;
+
+  try {
+    const [catalog, effectiveSettings] = await Promise.all([
+      getCachedActiveCatalog(),
+      getEffectiveStoreSettings().catch(() => null),
+    ]);
+    categories = catalog.categories;
+    products = catalog.products;
+    settings = effectiveSettings;
+  } catch {
+    categories = [];
+    products = [];
+    settings = null;
+  }
 
   return (
     <Suspense fallback={<div className="container" style={{ paddingBlock: 40 }}>جاري تحميل المنيو...</div>}>
       <MenuClient
-        initialCategories={JSON.parse(JSON.stringify(categories))}
-        initialProducts={JSON.parse(JSON.stringify(products))}
+        initialCategories={categories}
+        initialProducts={products}
+        initialSettings={settings}
       />
     </Suspense>
   );
