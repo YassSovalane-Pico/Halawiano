@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/db';
@@ -6,6 +7,72 @@ import StoreSettings from '@/models/StoreSettings';
 import { getEffectiveStoreSettings } from '@/app/api/settings/route';
 import { asPlainString, getClientIp, sanitizeText, verifySameOrigin } from '@/lib/security';
 import { logAuditEvent } from '@/lib/audit';
+
+function isSafeOfferImage(url) {
+  if (!url) return false;
+  if (url.startsWith('/images/') || url.startsWith('/uploads/')) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && parsed.hostname === 'res.cloudinary.com';
+  } catch {
+    return false;
+  }
+}
+
+function sanitizePromoBundles(rawBundles) {
+  if (!Array.isArray(rawBundles)) return [];
+  const cleaned = [];
+
+  for (let i = 0; i < Math.min(rawBundles.length, 24); i++) {
+    const item = rawBundles[i];
+    if (!item || typeof item !== 'object') continue;
+
+    const title = sanitizeText(asPlainString(item.title || ''), 120);
+    if (!title) continue;
+
+    const rawId = asPlainString(item.id || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '');
+    const id = rawId || `offer-${i + 1}`;
+
+    const badge = sanitizeText(asPlainString(item.badge || ''), 40);
+    const highlight = sanitizeText(asPlainString(item.highlight || ''), 24);
+    const description = sanitizeText(asPlainString(item.description || ''), 280);
+    const rawImg = asPlainString(item.image || '').trim();
+    const image = isSafeOfferImage(rawImg) ? rawImg : '';
+
+    const rawHref = asPlainString(item.categoryHref || '').trim();
+    const categoryHref = rawHref.startsWith('/menu') ? rawHref.slice(0, 120) : '/menu';
+
+    const productIds = Array.isArray(item.productIds)
+      ? Array.from(
+          new Set(
+            item.productIds
+              .map((pid) => asPlainString(pid || '').trim())
+              .filter((pid) => mongoose.Types.ObjectId.isValid(pid))
+          )
+        ).slice(0, 20)
+      : [];
+
+    const targetQty = Math.min(30, Math.max(1, Math.floor(Number(item.targetQty || 3))));
+    const isActive = item.isActive !== false;
+
+    cleaned.push({
+      id,
+      badge,
+      highlight,
+      title,
+      description,
+      image,
+      categoryHref,
+      productIds,
+      targetQty,
+      isActive,
+    });
+  }
+
+  return cleaned;
+}
 
 export async function GET() {
   const { errorResponse } = await requireAdmin();
@@ -44,25 +111,29 @@ export async function PATCH(request) {
       );
     }
 
+    const updateSet = {
+      key: 'default',
+      whatsappPhone,
+      offersEnabled,
+      tier1MinQty,
+      tier1DiscountPct,
+      tier2MinQty,
+      tier2DiscountPct,
+      tier3MinQty,
+      tier3DiscountPct,
+      giftMinQty,
+      giftLabel,
+      giftWrapMinAmount,
+    };
+
+    if (Array.isArray(body.promoBundles)) {
+      updateSet.promoBundles = sanitizePromoBundles(body.promoBundles);
+    }
+
     await connectDB();
     await StoreSettings.findOneAndUpdate(
       { key: 'default' },
-      {
-        $set: {
-          key: 'default',
-          whatsappPhone,
-          offersEnabled,
-          tier1MinQty,
-          tier1DiscountPct,
-          tier2MinQty,
-          tier2DiscountPct,
-          tier3MinQty,
-          tier3DiscountPct,
-          giftMinQty,
-          giftLabel,
-          giftWrapMinAmount,
-        },
-      },
+      { $set: updateSet },
       { upsert: true, new: true }
     );
 
@@ -72,12 +143,15 @@ export async function PATCH(request) {
       actorRole: user.role,
       targetType: 'StoreSettings',
       targetId: 'default',
-      details: `تحديث إعدادات العروض والواتساب (مفعّلة: ${offersEnabled ? 'نعم' : 'لا'})`,
+      details: `تحديث إعدادات العروض والواتساب (مفعّلة: ${offersEnabled ? 'نعم' : 'لا'}، باقات مخصصة: ${
+        Array.isArray(updateSet.promoBundles) ? updateSet.promoBundles.length : 'بدون تغيير'
+      })`,
       ip: getClientIp(request),
     });
 
     const settings = await getEffectiveStoreSettings();
     revalidatePath('/');
+    revalidatePath('/menu');
     return NextResponse.json({ settings });
   } catch (error) {
     console.error('PATCH /api/admin/settings error:', error);

@@ -1,7 +1,39 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { buildPromotionalOffers } from '@/lib/offers';
 import styles from '../admin.module.css';
+
+function normalizeBundlesForEditor(settingsData, catalogProducts) {
+  const custom = settingsData?.promoBundles;
+  if (Array.isArray(custom) && custom.length > 0) {
+    return custom.map((b) => ({
+      id: b.id || '',
+      badge: b.badge || '',
+      highlight: b.highlight || '',
+      title: b.title || '',
+      description: b.description || '',
+      image: b.image || '',
+      categoryHref: b.categoryHref || '/menu',
+      productIds: Array.isArray(b.productIds) ? b.productIds.map(String) : [],
+      targetQty: Number(b.targetQty || 3),
+      isActive: b.isActive !== false,
+    }));
+  }
+
+  return buildPromotionalOffers(settingsData, catalogProducts).map((offer) => ({
+    id: offer.id,
+    badge: offer.badge || '',
+    highlight: offer.highlight || '',
+    title: offer.title || '',
+    description: offer.description || '',
+    image: offer.image || '',
+    categoryHref: (offer.categoryHref || '/menu').split('?offer=')[0].replace(/&offer=[^&]+/, ''),
+    productIds: (offer.resolvedItems || []).map((entry) => String(entry.product._id)),
+    targetQty: Number(offer.targetQty || 3),
+    isActive: true,
+  }));
+}
 
 export default function AdminSettingsPage() {
   const [form, setForm] = useState({
@@ -16,30 +48,45 @@ export default function AdminSettingsPage() {
     giftMinQty: 4,
     giftLabel: 'كوكيز شوكولاتة دبل تشيب (هدية مجانية)',
     giftWrapMinAmount: 500,
+    promoBundles: [],
   });
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [expandedIdx, setExpandedIdx] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
-    async function loadSettings() {
+    async function loadAll() {
       try {
-        const res = await fetch('/api/admin/settings', { cache: 'no-store' });
-        const data = await res.json();
-        if (res.ok && data.settings) {
+        const [settingsRes, productsRes] = await Promise.all([
+          fetch('/api/admin/settings', { cache: 'no-store' }),
+          fetch('/api/products', { cache: 'no-store' }),
+        ]);
+
+        const settingsData = await settingsRes.json();
+        const productsData = await productsRes.json();
+        const productsList = Array.isArray(productsData.products)
+          ? productsData.products
+          : [];
+        setCatalogProducts(productsList);
+
+        if (settingsRes.ok && settingsData.settings) {
+          const s = settingsData.settings;
           setForm({
-            whatsappPhone: data.settings.whatsappPhone || '',
-            offersEnabled: Boolean(data.settings.offersEnabled),
-            tier1MinQty: data.settings.tier1MinQty ?? 3,
-            tier1DiscountPct: data.settings.tier1DiscountPct ?? 10,
-            tier2MinQty: data.settings.tier2MinQty ?? 5,
-            tier2DiscountPct: data.settings.tier2DiscountPct ?? 15,
-            tier3MinQty: data.settings.tier3MinQty ?? 7,
-            tier3DiscountPct: data.settings.tier3DiscountPct ?? 20,
-            giftMinQty: data.settings.giftMinQty ?? 4,
-            giftLabel: data.settings.giftLabel || '',
-            giftWrapMinAmount: data.settings.giftWrapMinAmount ?? 500,
+            whatsappPhone: s.whatsappPhone || '',
+            offersEnabled: Boolean(s.offersEnabled),
+            tier1MinQty: s.tier1MinQty ?? 3,
+            tier1DiscountPct: s.tier1DiscountPct ?? 10,
+            tier2MinQty: s.tier2MinQty ?? 5,
+            tier2DiscountPct: s.tier2DiscountPct ?? 15,
+            tier3MinQty: s.tier3MinQty ?? 7,
+            tier3DiscountPct: s.tier3DiscountPct ?? 20,
+            giftMinQty: s.giftMinQty ?? 4,
+            giftLabel: s.giftLabel || '',
+            giftWrapMinAmount: s.giftWrapMinAmount ?? 500,
+            promoBundles: normalizeBundlesForEditor(s, productsList),
           });
         }
       } catch {
@@ -48,8 +95,79 @@ export default function AdminSettingsPage() {
         setLoading(false);
       }
     }
-    loadSettings();
+    loadAll();
   }, []);
+
+  const imageChoices = useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    for (const p of catalogProducts) {
+      if (p.image && !seen.has(p.image)) {
+        seen.add(p.image);
+        list.push({ label: p.name, value: p.image });
+      }
+    }
+    return list;
+  }, [catalogProducts]);
+
+  const updateBundle = (idx, patch) => {
+    setForm((prev) => ({
+      ...prev,
+      promoBundles: prev.promoBundles.map((b, i) => (i === idx ? { ...b, ...patch } : b)),
+    }));
+  };
+
+  const toggleBundleProduct = (bundleIdx, productId) => {
+    const targetId = String(productId);
+    setForm((prev) => ({
+      ...prev,
+      promoBundles: prev.promoBundles.map((b, i) => {
+        if (i !== bundleIdx) return b;
+        const exists = b.productIds.includes(targetId);
+        return {
+          ...b,
+          productIds: exists
+            ? b.productIds.filter((id) => id !== targetId)
+            : [...b.productIds, targetId],
+        };
+      }),
+    }));
+  };
+
+  const addNewBundle = () => {
+    const nextIdx = form.promoBundles.length + 1;
+    const newBundle = {
+      id: `custom-offer-${Date.now().toString(36)}`,
+      badge: 'عرض جديد',
+      highlight: `${form.tier1DiscountPct}%`,
+      title: `باقة مخصصة ${nextIdx}`,
+      description: 'اختر أصناف الباقة وحدد نسبة الخصم أو الميزة الخاصة بها.',
+      image: imageChoices[0]?.value || '/images/products/chocolate-ganache-cake.jpg',
+      categoryHref: '/menu',
+      productIds: catalogProducts.slice(0, 3).map((p) => String(p._id)),
+      targetQty: 3,
+      isActive: true,
+    };
+    setForm((prev) => ({
+      ...prev,
+      promoBundles: [newBundle, ...prev.promoBundles],
+    }));
+    setExpandedIdx(0);
+  };
+
+  const removeBundle = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      promoBundles: prev.promoBundles.filter((_, i) => i !== idx),
+    }));
+    setExpandedIdx(null);
+  };
+
+  const resetDefaultBundles = () => {
+    const defaults = normalizeBundlesForEditor({ ...form, promoBundles: [] }, catalogProducts);
+    setForm((prev) => ({ ...prev, promoBundles: defaults }));
+    setExpandedIdx(null);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -68,7 +186,7 @@ export default function AdminSettingsPage() {
         setError(data.error || 'تعذر حفظ الإعدادات.');
         return;
       }
-      setMessage('تم حفظ إعدادات العروض والواتساب بنجاح.');
+      setMessage('تم حفظ إعدادات العروض والباقات والواتساب بنجاح.');
     } catch {
       setError('حدث خطأ في الاتصال بالخادم.');
     } finally {
@@ -86,7 +204,7 @@ export default function AdminSettingsPage() {
         <div>
           <h1 className={styles.pageTitle}>إعدادات العروض والواتساب</h1>
           <p className={styles.pageSubtitle}>
-            التحكم في رقم واتساب التواصل ونسب الخصم والهدايا التلقائية في السلة
+            التحكم في رقم واتساب التواصل ونسب الخصم وباقات العروض التفاعلية في المتجر
           </p>
         </div>
       </div>
@@ -97,7 +215,7 @@ export default function AdminSettingsPage() {
       <form
         onSubmit={handleSubmit}
         className="display-case"
-        style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}
+        style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 22 }}
       >
         <div className="masked-rim" aria-hidden="true" />
 
@@ -223,9 +341,272 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* قسم إدارة باقات العروض المتحركة */}
+        <div
+          style={{
+            borderTop: '1px solid var(--color-rule)',
+            paddingTop: 22,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--color-white)' }}>
+                إدارة باقات وعروض الشريط المتحرك ({form.promoBundles.length})
+              </h2>
+              <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 4 }}>
+                عدّل العناوين والمكونات والصور أو أضف باقة جديدة لتظهر فوراً في الصفحة الرئيسية والمنيو.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={addNewBundle}
+                className="btn btn-secondary"
+              >
+                + إضافة عرض جديد
+              </button>
+              <button
+                type="button"
+                onClick={resetDefaultBundles}
+                className="btn btn-outline"
+              >
+                استعادة الافتراضي
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {form.promoBundles.map((bundle, idx) => {
+              const isOpen = expandedIdx === idx;
+              return (
+                <div
+                  key={`${bundle.id}-${idx}`}
+                  style={{
+                    borderRadius: 10,
+                    border: '1px solid rgba(174, 147, 87, 0.25)',
+                    background: 'rgba(255, 255, 255, 0.025)',
+                    padding: '14px 16px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <input
+                        type="checkbox"
+                        checked={bundle.isActive}
+                        onChange={(e) => updateBundle(idx, { isActive: e.target.checked })}
+                        aria-label={`تفعيل ${bundle.title}`}
+                      />
+                      {bundle.image && (
+                        <img
+                          src={bundle.image}
+                          alt={bundle.title}
+                          style={{ width: 42, height: 42, borderRadius: 6, objectFit: 'cover' }}
+                        />
+                      )}
+                      <div>
+                        <div style={{ fontWeight: 600, color: 'var(--color-white)', fontSize: 15 }}>
+                          {bundle.title || 'بدون عنوان'}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>
+                          {bundle.badge || 'عرض'} • {bundle.highlight || 'خصم'} • {bundle.productIds.length} أصناف
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIdx(isOpen ? null : idx)}
+                        className="btn btn-secondary"
+                        style={{ height: 34, paddingInline: 12, fontSize: 13 }}
+                      >
+                        {isOpen ? 'إغلاق التعديل' : 'تعديل المكونات'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeBundle(idx)}
+                        className="btn btn-outline"
+                        style={{ height: 34, paddingInline: 12, fontSize: 13, color: '#f87171' }}
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+
+                  {isOpen && (
+                    <div
+                      style={{
+                        marginTop: 16,
+                        paddingTop: 16,
+                        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 14,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                          gap: 12,
+                        }}
+                      >
+                        <div className="field-group">
+                          <label className="field-label">عنوان العرض</label>
+                          <input
+                            type="text"
+                            className="field-input"
+                            value={bundle.title}
+                            onChange={(e) => updateBundle(idx, { title: e.target.value })}
+                          />
+                        </div>
+                        <div className="field-group">
+                          <label className="field-label">الشارة (Badge)</label>
+                          <input
+                            type="text"
+                            className="field-input"
+                            value={bundle.badge}
+                            onChange={(e) => updateBundle(idx, { badge: e.target.value })}
+                          />
+                        </div>
+                        <div className="field-group">
+                          <label className="field-label">الرقم/الميزة البارزة</label>
+                          <input
+                            type="text"
+                            className="field-input"
+                            value={bundle.highlight}
+                            onChange={(e) => updateBundle(idx, { highlight: e.target.value })}
+                          />
+                        </div>
+                        <div className="field-group">
+                          <label className="field-label">عدد القطع المستهدف</label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="30"
+                            className="field-input"
+                            value={bundle.targetQty}
+                            onChange={(e) => updateBundle(idx, { targetQty: e.target.value })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label">وصف العرض</label>
+                        <input
+                          type="text"
+                          className="field-input"
+                          value={bundle.description}
+                          onChange={(e) => updateBundle(idx, { description: e.target.value })}
+                        />
+                      </div>
+
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                          gap: 12,
+                        }}
+                      >
+                        <div className="field-group">
+                          <label className="field-label">صورة الكرت</label>
+                          <select
+                            className="field-input"
+                            value={bundle.image}
+                            onChange={(e) => updateBundle(idx, { image: e.target.value })}
+                          >
+                            <option value="">اختر صورة صنف...</option>
+                            {imageChoices.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="field-group">
+                          <label className="field-label">رابط القسم في المنيو</label>
+                          <input
+                            type="text"
+                            className="field-input"
+                            value={bundle.categoryHref}
+                            onChange={(e) => updateBundle(idx, { categoryHref: e.target.value })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label">
+                          الأصناف المشمولة داخل الباقة ({bundle.productIds.length} محدد):
+                        </label>
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                            gap: 8,
+                            maxHeight: 210,
+                            overflowY: 'auto',
+                            padding: 10,
+                            borderRadius: 8,
+                            border: '1px solid var(--color-edge)',
+                            background: 'rgba(0, 0, 0, 0.25)',
+                          }}
+                        >
+                          {catalogProducts.map((prod) => {
+                            const checked = bundle.productIds.includes(String(prod._id));
+                            return (
+                              <label
+                                key={prod._id}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 8,
+                                  fontSize: 13,
+                                  color: checked ? 'var(--color-gold-light)' : 'var(--color-body)',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleBundleProduct(idx, prod._id)}
+                                />
+                                <span>{prod.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <div>
           <button type="submit" disabled={saving} className="btn btn-primary">
-            {saving ? 'جاري الحفظ...' : 'حفظ الإعدادات'}
+            {saving ? 'جاري الحفظ...' : 'حفظ الإعدادات والباقات'}
           </button>
         </div>
       </form>

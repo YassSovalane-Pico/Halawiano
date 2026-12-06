@@ -10,6 +10,7 @@ export const DEFAULT_STORE_SETTINGS = {
   giftMinQty: 4,
   giftLabel: 'كوكيز شوكولاتة دبل تشيب (هدية مجانية)',
   giftWrapMinAmount: 500,
+  promoBundles: [],
 };
 
 /**
@@ -80,47 +81,11 @@ export function calculateOrderBenefits({ items = [], settings = DEFAULT_STORE_SE
 }
 
 /**
- * مطابقة أصناف الباقة الترويجية بالمنتجات الحقيقية المتاحة في المتجر
+ * العروض الافتراضية الجاهزة قبل تخصيصها من لوحة الإدارة
  */
-function resolveBundleItems(keywords = [], products = [], targetQty = 3) {
-  const available = Array.isArray(products)
-    ? products.filter((p) => p && p.isAvailable !== false)
-    : [];
-
-  if (available.length === 0) return [];
-
-  const chosen = [];
-  const usedIds = new Set();
-
-  for (const kw of keywords) {
-    const found = available.find(
-      (p) => !usedIds.has(String(p._id)) && String(p.name || '').includes(kw)
-    );
-    if (found) {
-      usedIds.add(String(found._id));
-      chosen.push({ product: found, quantity: 1 });
-    }
-  }
-
-  for (const item of available) {
-    if (chosen.length >= targetQty) break;
-    if (!usedIds.has(String(item._id))) {
-      usedIds.add(String(item._id));
-      chosen.push({ product: item, quantity: 1 });
-    }
-  }
-
-  return chosen;
-}
-
-/**
- * بناء قائمة العروض الموسّعة المعروضة في الشريط المتحرك بالصفحة الرئيسية
- * مع ربط كل عرض بمكوناته الفعلية وحساب التوفير المباشر
- */
-export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, products = []) {
+export function getDefaultPromoBundles(settings = DEFAULT_STORE_SETTINGS) {
   const cfg = { ...DEFAULT_STORE_SETTINGS, ...(settings || {}) };
-
-  const rawOffers = [
+  return [
     {
       id: 'night-bundle',
       badge: 'باقة السهرة',
@@ -131,6 +96,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, produc
       categoryHref: '/menu?category=cakes',
       keywords: ['تورتة شوكولاتة جاناش', 'بوكس دوناتس مشكل', 'كوكيز شوكولاتة دبل تشيب'],
       targetQty: Math.max(3, Number(cfg.tier1MinQty) || 3),
+      isActive: true,
     },
     {
       id: 'oriental-feast',
@@ -142,39 +108,43 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, produc
       categoryHref: '/menu?category=oriental',
       keywords: ['كنافة بالمانجو', 'بقلاوة بالفستق', 'كنافة نابلسية', 'بسبوسة بالبندق'],
       targetQty: Math.max(4, Number(cfg.giftMinQty) || 4),
+      isActive: true,
     },
     {
       id: 'choco-lovers',
       badge: 'عشاق الشوكولاتة',
       highlight: `${cfg.tier1DiscountPct}%`,
       title: 'بوكس الكاكاو والجاناش',
-      description: `براونيز دارك تشوكليت + دوناتس محشية نوتيلا + سان سيباستيان بالجاناش + كوكيز دبل تشيب.`,
+      description: 'براونيز دارك تشوكليت + دوناتس محشية نوتيلا + سان سيباستيان بالجاناش + كوكيز دبل تشيب.',
       image: '/images/products/hazelnut-brownies.jpg',
       categoryHref: '/menu?category=cookies',
       keywords: ['براونيز', 'نوتيلا', 'سان سيباستيان', 'كوكيز شوكولاتة دبل تشيب'],
       targetQty: 4,
+      isActive: true,
     },
     {
       id: 'pistachio-gold',
       badge: 'نخبة الفستق',
       highlight: 'فاخر',
       title: 'توليفة الفستق الحلبي الذهبية',
-      description: `تورتة فستق وكراميل + تشيز كيك فستق + دوناتس فستق + بقلاوة بالفستق الحلبي بتغليف هدايا مجاني.`,
+      description: 'تورتة فستق وكراميل + تشيز كيك فستق + دوناتس فستق + بقلاوة بالفستق الحلبي بتغليف هدايا مجاني.',
       image: '/images/products/pistachio-caramel-cake.jpg',
       categoryHref: '/menu?category=cakes',
       keywords: ['تورتة فستق', 'تشيز كيك فستق', 'دوناتس فستق', 'بقلاوة بالفستق'],
       targetQty: 4,
+      isActive: true,
     },
     {
       id: 'coffee-cheesecake',
       badge: 'مزاج القهوة',
       highlight: `${cfg.tier1DiscountPct}%`,
       title: 'مختارات القهوة والتشيز كيك',
-      description: `تيراميسو إيطالي + تشيز كيك توت أزرق + كوكيز لوتس محشي كراميل جاهزة للطلب الفوري.`,
+      description: 'تيراميسو إيطالي + تشيز كيك توت أزرق + كوكيز لوتس محشي كراميل جاهزة للطلب الفوري.',
       image: '/images/products/tiramisu-cake.jpg',
       categoryHref: '/menu?category=cheesecake',
       keywords: ['تيراميسو', 'تشيز كيك توت أزرق', 'كوكيز لوتس'],
       targetQty: 3,
+      isActive: true,
     },
     {
       id: 'donuts-party',
@@ -186,6 +156,7 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, produc
       categoryHref: '/menu?category=donuts',
       keywords: ['بوكس دوناتس مشكل', 'كراميل مملح', 'دوناتس محشية نوتيلا', 'دوناتس فستق', 'قرفة'],
       targetQty: Math.max(5, Number(cfg.tier2MinQty) || 5),
+      isActive: true,
     },
     {
       id: 'celebration-max',
@@ -205,17 +176,19 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, produc
         'طاجن أم علي',
       ],
       targetQty: Math.max(7, Number(cfg.tier3MinQty) || 7),
+      isActive: true,
     },
     {
       id: 'lotus-caramel-duo',
       badge: 'مذاق الكراميل',
       highlight: 'هدية',
       title: 'باقة اللوتس والكراميل الذهبية',
-      description: `تشيز كيك لوتس + كوكيز لوتس محشي + دوناتس كراميل مملح + تشيز كيك مانجو مع هدية الدار.`,
+      description: 'تشيز كيك لوتس + كوكيز لوتس محشي + دوناتس كراميل مملح + تشيز كيك مانجو مع هدية الدار.',
       image: '/images/products/lotus-cheesecake.jpg',
       categoryHref: '/menu?category=cheesecake',
       keywords: ['تشيز كيك لوتس', 'كوكيز لوتس', 'كراميل مملح', 'تشيز كيك مانجو'],
       targetQty: 4,
+      isActive: true,
     },
     {
       id: 'tasting-starter',
@@ -227,19 +200,92 @@ export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, produc
       categoryHref: '/menu',
       keywords: ['تشيز كيك توت أزرق', 'أم علي', 'كوكيز ريد فيلفيت'],
       targetQty: Math.max(3, Number(cfg.tier1MinQty) || 3),
+      isActive: true,
     },
   ];
+}
 
-  return rawOffers.map((offer) => {
-    const resolvedItems = resolveBundleItems(offer.keywords, products, offer.targetQty);
+/**
+ * مطابقة أصناف الباقة الترويجية سواء عبر معرفات المنتجات المحفوظة أو الكلمات الدلالية
+ */
+function resolveBundleItems({ productIds = [], keywords = [] }, products = [], targetQty = 3) {
+  const available = Array.isArray(products)
+    ? products.filter((p) => p && p.isAvailable !== false)
+    : [];
+
+  if (available.length === 0) return [];
+
+  const byId = new Map(available.map((p) => [String(p._id), p]));
+  const chosen = [];
+  const usedIds = new Set();
+
+  if (Array.isArray(productIds) && productIds.length > 0) {
+    for (const rawId of productIds) {
+      const id = String(rawId || '');
+      const prod = byId.get(id);
+      if (prod && !usedIds.has(id)) {
+        usedIds.add(id);
+        chosen.push({ product: prod, quantity: 1 });
+      }
+    }
+  }
+
+  if (chosen.length === 0 && Array.isArray(keywords)) {
+    for (const kw of keywords) {
+      const found = available.find(
+        (p) => !usedIds.has(String(p._id)) && String(p.name || '').includes(kw)
+      );
+      if (found) {
+        usedIds.add(String(found._id));
+        chosen.push({ product: found, quantity: 1 });
+      }
+    }
+  }
+
+  for (const item of available) {
+    if (chosen.length >= targetQty) break;
+    if (!usedIds.has(String(item._id))) {
+      usedIds.add(String(item._id));
+      chosen.push({ product: item, quantity: 1 });
+    }
+  }
+
+  return chosen;
+}
+
+/**
+ * إضافة معرف العرض لرابط القسم في المنيو لتشغيل شريط المتابعة الحي
+ */
+function appendOfferParam(baseHref = '/menu', offerId = '') {
+  const cleanBase = String(baseHref || '/menu').startsWith('/') ? String(baseHref || '/menu') : '/menu';
+  if (!offerId) return cleanBase;
+  const sep = cleanBase.includes('?') ? '&' : '?';
+  return `${cleanBase}${sep}offer=${encodeURIComponent(offerId)}`;
+}
+
+/**
+ * بناء قائمة العروض المعروضة في الشريط المتحرك بالصفحة الرئيسية وشريط المنيو
+ */
+export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, products = []) {
+  const cfg = { ...DEFAULT_STORE_SETTINGS, ...(settings || {}) };
+  const hasCustomBundles = Array.isArray(cfg.promoBundles) && cfg.promoBundles.length > 0;
+  const sourceBundles = hasCustomBundles
+    ? cfg.promoBundles.filter((b) => b && b.isActive !== false)
+    : getDefaultPromoBundles(cfg);
+
+  return sourceBundles.map((offer) => {
+    const resolvedItems = resolveBundleItems(offer, products, Number(offer.targetQty) || 3);
     const flatItems = resolvedItems.map(({ product, quantity }) => ({
       price: product.price,
       quantity,
     }));
     const benefits = calculateOrderBenefits({ items: flatItems, settings: cfg });
+    const fallbackImage = resolvedItems[0]?.product?.image || '/images/products/chocolate-ganache-cake.jpg';
 
     return {
       ...offer,
+      image: offer.image || fallbackImage,
+      categoryHref: appendOfferParam(offer.categoryHref || '/menu', offer.id),
       resolvedItems,
       benefits,
     };

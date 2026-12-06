@@ -1,5 +1,21 @@
 import mongoose from 'mongoose';
 
+const promoBundleSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    badge: { type: String, trim: true, default: '' },
+    highlight: { type: String, trim: true, default: '' },
+    title: { type: String, required: true, trim: true },
+    description: { type: String, trim: true, default: '' },
+    image: { type: String, trim: true, default: '' },
+    categoryHref: { type: String, trim: true, default: '/menu' },
+    productIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+    targetQty: { type: Number, default: 3, min: 1 },
+    isActive: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
 const storeSettingsSchema = new mongoose.Schema(
   {
     key: {
@@ -29,6 +45,10 @@ const storeSettingsSchema = new mongoose.Schema(
       default: 'كوكيز شوكولاتة دبل تشيب (هدية مجانية)',
     },
     giftWrapMinAmount: { type: Number, default: 500, min: 0 },
+    promoBundles: {
+      type: [promoBundleSchema],
+      default: [],
+    },
   },
   { timestamps: true }
 );

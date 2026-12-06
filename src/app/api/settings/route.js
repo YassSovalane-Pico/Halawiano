@@ -19,9 +19,12 @@ export async function getEffectiveStoreSettings() {
     contactPhone = adminUser?.phone || '';
   }
 
+  const plain = doc ? JSON.parse(JSON.stringify(doc)) : {};
+
   return {
     ...DEFAULT_STORE_SETTINGS,
-    ...doc,
+    ...plain,
+    promoBundles: Array.isArray(plain.promoBundles) ? plain.promoBundles : [],
     whatsappPhone: contactPhone,
     whatsappUrl: buildWhatsAppUrl(contactPhone),
   };
