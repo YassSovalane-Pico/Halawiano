@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
 import { useLanguage } from '@/components/common/LanguageContext';
+import LocationPicker from '@/components/store/LocationPicker';
 import styles from './profile.module.css';
 
 /**
@@ -65,7 +66,13 @@ export default function ProfilePage() {
 
   const [stats, setStats] = useState({ orderCount: 0, totalSpent: 0 });
   const [fullName, setFullName] = useState('');
-  const [defaultAddress, setDefaultAddress] = useState('');
+  const [location, setLocation] = useState({
+    formattedAddress: '',
+    lat: null,
+    lng: null,
+    locationToken: '',
+    buildingDetails: '',
+  });
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
@@ -78,7 +85,24 @@ export default function ProfilePage() {
   useEffect(() => {
     if (user) {
       setFullName(user.fullName || '');
-      setDefaultAddress(user.defaultAddress || '');
+      if (
+        user.defaultAddressVerified &&
+        Number.isFinite(Number(user.defaultLat)) &&
+        Number.isFinite(Number(user.defaultLng)) &&
+        user.defaultLocationToken
+      ) {
+        setLocation((prev) =>
+          prev.locationToken
+            ? prev
+            : {
+                formattedAddress: user.defaultAddress || '',
+                lat: user.defaultLat,
+                lng: user.defaultLng,
+                locationToken: user.defaultLocationToken,
+                buildingDetails: '',
+              }
+        );
+      }
     }
   }, [user]);
 
@@ -170,10 +194,15 @@ export default function ProfilePage() {
     setSavingInfo(true);
 
     try {
+      const payload = { fullName };
+      if (location?.locationToken && location?.formattedAddress) {
+        payload.location = location;
+      }
+
       const res = await fetch('/api/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fullName, defaultAddress }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -373,16 +402,8 @@ export default function ProfilePage() {
           </div>
 
           <div className="field-group">
-            <label htmlFor="profile-address" className="field-label">
-              {t.profile.defaultAddress}
-            </label>
-            <textarea
-              id="profile-address"
-              rows={3}
-              className="field-textarea"
-              value={defaultAddress}
-              onChange={(e) => setDefaultAddress(e.target.value)}
-            />
+            <span className="field-label">{t.profile.defaultAddress}</span>
+            <LocationPicker value={location} onChange={setLocation} />
           </div>
 
           <div>

@@ -31,3 +31,10 @@ export function formatDate(dateValue) {
     minute: '2-digit',
   });
 }
+
+export function buildGoogleMapsUrl(lat, lng) {
+  const latNum = Number(lat);
+  const lngNum = Number(lng);
+  if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return '';
+  return `https://www.google.com/maps?q=${latNum.toFixed(6)},${lngNum.toFixed(6)}`;
+}

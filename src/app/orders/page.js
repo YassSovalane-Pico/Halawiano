@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ACTIVE_ORDER_STEPS, ORDER_STATUS_MAP } from '@/lib/constants';
+import { ACTIVE_ORDER_STEPS, ORDER_STATUS_MAP, buildGoogleMapsUrl } from '@/lib/constants';
 import { useLanguage } from '@/components/common/LanguageContext';
 import { PackageIcon } from '@/components/common/Icons';
 import styles from './orders.module.css';
@@ -146,6 +146,19 @@ function OrdersContent() {
                 <div className={styles.orderBottom}>
                   <div className={styles.addressText}>
                     <strong>{t.orders.addressLabel}</strong> {order.deliveryAddress}
+                    {order.deliveryLat != null && order.deliveryLng != null && (
+                      <>
+                        {' · '}
+                        <a
+                          href={buildGoogleMapsUrl(order.deliveryLat, order.deliveryLng)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: 'var(--color-gold-light)', textDecoration: 'underline' }}
+                        >
+                          {lang === 'en' ? 'View on Map' : 'عرض على الخريطة'}
+                        </a>
+                      </>
+                    )}
                   </div>
                   <div className={styles.totalText}>
                     {t.orders.totalLabel} <strong>{fmtPrice(order.totalAmount)}</strong>

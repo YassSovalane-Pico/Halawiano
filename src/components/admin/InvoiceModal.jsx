@@ -2,7 +2,7 @@
 
 import Logo from '@/components/common/Logo';
 import { PrintIcon } from '@/components/common/Icons';
-import { ORDER_STATUS_MAP, formatDate, formatPrice } from '@/lib/constants';
+import { ORDER_STATUS_MAP, buildGoogleMapsUrl, formatDate, formatPrice } from '@/lib/constants';
 import styles from './InvoiceModal.module.css';
 
 export default function InvoiceModal({ order, onClose }) {
@@ -51,6 +51,20 @@ export default function InvoiceModal({ order, onClose }) {
             </div>
             <div>
               <strong>عنوان التوصيل:</strong> {order.deliveryAddress}
+              {order.deliveryLat != null && order.deliveryLng != null && (
+                <>
+                  {' '}
+                  <a
+                    href={buildGoogleMapsUrl(order.deliveryLat, order.deliveryLng)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="no-print"
+                    style={{ color: '#ae9357', fontSize: '0.85em', textDecoration: 'underline' }}
+                  >
+                    (خريطة التوصيل)
+                  </a>
+                </>
+              )}
             </div>
             {order.notes && (
               <div>

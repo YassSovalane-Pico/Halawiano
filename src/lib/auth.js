@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { connectDB } from './db';
+import { signLocationToken } from './location';
 import User from '@/models/User';
 import { AUTH_COOKIE_NAME, signToken, verifyToken } from './jwt';
 
@@ -78,6 +79,17 @@ export function sanitizeUser(user) {
     defaultLat: user.defaultLat ?? null,
     defaultLng: user.defaultLng ?? null,
     defaultAddressVerified: Boolean(user.defaultAddressVerified),
+    defaultLocationToken:
+      user.defaultAddressVerified &&
+      Number.isFinite(Number(user.defaultLat)) &&
+      Number.isFinite(Number(user.defaultLng)) &&
+      user.defaultAddress
+        ? signLocationToken({
+            lat: user.defaultLat,
+            lng: user.defaultLng,
+            formattedAddress: user.defaultAddress,
+          })
+        : '',
     avatar: user.avatar || '',
     role: user.role,
     status: user.status,

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/common/AuthContext';
 import { useCart } from '@/components/store/CartContext';
 import { useLanguage } from '@/components/common/LanguageContext';
+import LocationPicker from '@/components/store/LocationPicker';
 import { CashIcon } from '@/components/common/Icons';
 import styles from './checkout.module.css';
 
@@ -22,10 +23,16 @@ export default function CheckoutPage() {
     totalAmount,
     clearCart,
   } = useCart();
-  const { t, fmtPrice, locProduct, locBenefit } = useLanguage();
+  const { lang, t, fmtPrice, locProduct, locBenefit } = useLanguage();
 
   const [phone, setPhone] = useState('');
-  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [location, setLocation] = useState({
+    formattedAddress: '',
+    lat: null,
+    lng: null,
+    locationToken: '',
+    buildingDetails: '',
+  });
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -33,7 +40,24 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (user) {
       setPhone((prev) => prev || user.phone || '');
-      setDeliveryAddress((prev) => prev || user.defaultAddress || '');
+      if (
+        user.defaultAddressVerified &&
+        Number.isFinite(Number(user.defaultLat)) &&
+        Number.isFinite(Number(user.defaultLng)) &&
+        user.defaultLocationToken
+      ) {
+        setLocation((prev) =>
+          prev.locationToken
+            ? prev
+            : {
+                formattedAddress: user.defaultAddress || '',
+                lat: user.defaultLat,
+                lng: user.defaultLng,
+                locationToken: user.defaultLocationToken,
+                buildingDetails: '',
+              }
+        );
+      }
     }
   }, [user]);
 
@@ -72,6 +96,16 @@ export default function CheckoutPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!location?.locationToken || !location?.formattedAddress) {
+      setError(
+        lang === 'en'
+          ? 'Please pick a verified delivery location from the search bar, map pin, or GPS.'
+          : 'يرجى تحديد موقع التوصيل الفعلي عبر البحث أو الخريطة أو زر GPS قبل تأكيد الطلب.'
+      );
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -80,7 +114,7 @@ export default function CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phone,
-          deliveryAddress,
+          location,
           notes,
           items: items.map((i) => ({
             productId: i.productId,
@@ -129,17 +163,8 @@ export default function CheckoutPage() {
           </div>
 
           <div className="field-group">
-            <label htmlFor="checkout-address" className="field-label">
-              {t.checkout.address}
-            </label>
-            <textarea
-              id="checkout-address"
-              rows={3}
-              className="field-textarea"
-              value={deliveryAddress}
-              onChange={(e) => setDeliveryAddress(e.target.value)}
-              required
-            />
+            <span className="field-label">{t.checkout.address}</span>
+            <LocationPicker value={location} onChange={setLocation} />
           </div>
 
           <div className="field-group">

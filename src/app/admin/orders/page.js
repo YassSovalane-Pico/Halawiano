@@ -6,6 +6,7 @@ import { PrintIcon } from '@/components/common/Icons';
 import {
   ORDER_STATUS_LIST,
   ORDER_STATUS_MAP,
+  buildGoogleMapsUrl,
   formatDate,
   formatPrice,
 } from '@/lib/constants';
@@ -145,6 +146,16 @@ export default function AdminOrdersPage() {
                         <div style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
                           {order.deliveryAddress}
                         </div>
+                        {order.deliveryLat != null && order.deliveryLng != null && (
+                          <a
+                            href={buildGoogleMapsUrl(order.deliveryLat, order.deliveryLng)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ fontSize: '0.78rem', color: 'var(--color-gold-light)', textDecoration: 'underline' }}
+                          >
+                            عرض الموقع على الخريطة ←
+                          </a>
+                        )}
                       </td>
                       <td>
                         {order.items.map((item, idx) => (

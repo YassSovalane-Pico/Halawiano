@@ -9,6 +9,7 @@ import Product from '@/models/Product';
 import '@/models/Category';
 import { getEffectiveStoreSettings } from '@/app/api/settings/route';
 import { calculateOrderBenefits } from '@/lib/offers';
+import { verifyLocationPayload } from '@/lib/location';
 import {
   asPlainString,
   getClientIp,
@@ -53,17 +54,33 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
-    const deliveryAddress = sanitizeText(asPlainString(body.deliveryAddress), 300);
-    const phone = normalizePhone(asPlainString(body.phone) || user.phone);
-    const notes = sanitizeText(asPlainString(body.notes), 250);
-    const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
+    const rawLoc = body.location && typeof body.location === 'object' ? body.location : null;
+    const verifiedLoc = rawLoc
+      ? verifyLocationPayload({
+          lat: rawLoc.lat,
+          lng: rawLoc.lng,
+          formattedAddress: rawLoc.formattedAddress,
+          locationToken: rawLoc.locationToken,
+        })
+      : { valid: false };
 
-    if (deliveryAddress.length < 5) {
+    if (!verifiedLoc.valid) {
       return NextResponse.json(
-        { error: 'يرجى كتابة عنوان التوصيل بالتفصيل.' },
+        {
+          error:
+            'يرجى تحديد موقع التوصيل الفعلي عبر البحث أو الخريطة أو GPS (غير مسموح بكتابة عنوان عشوائي).',
+        },
         { status: 400 }
       );
     }
+
+    const buildingDetails = sanitizeText(asPlainString(rawLoc?.buildingDetails || ''), 120);
+    const deliveryAddress = buildingDetails
+      ? `${verifiedLoc.formattedAddress} — ${buildingDetails}`
+      : verifiedLoc.formattedAddress;
+    const phone = normalizePhone(asPlainString(body.phone) || user.phone);
+    const notes = sanitizeText(asPlainString(body.notes), 250);
+    const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
 
     if (!/^\+?[0-9]{8,15}$/.test(phone)) {
       return NextResponse.json(
@@ -151,6 +168,8 @@ export async function POST(request) {
       freeGift: benefits.freeGift,
       totalAmount: benefits.totalAmount,
       deliveryAddress,
+      deliveryLat: verifiedLoc.lat,
+      deliveryLng: verifiedLoc.lng,
       phone,
       notes,
       paymentMethod: 'cod',

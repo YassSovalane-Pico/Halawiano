@@ -15,6 +15,7 @@ import {
   validateStrongPassword,
   verifySameOrigin,
 } from '@/lib/security';
+import { verifyLocationPayload } from '@/lib/location';
 
 export async function GET() {
   const { user, errorResponse } = await requireUser();
@@ -71,8 +72,26 @@ export async function PATCH(request) {
       dbUser.fullName = fullName;
     }
 
-    if (body.defaultAddress !== undefined) {
-      dbUser.defaultAddress = sanitizeText(asPlainString(body.defaultAddress), 250);
+    if (body.location && typeof body.location === 'object') {
+      const verifiedLoc = verifyLocationPayload({
+        lat: body.location.lat,
+        lng: body.location.lng,
+        formattedAddress: body.location.formattedAddress,
+        locationToken: body.location.locationToken,
+      });
+      if (!verifiedLoc.valid) {
+        return NextResponse.json(
+          { error: 'يرجى اختيار موقعك الافتراضي من الخريطة أو البحث أو GPS.' },
+          { status: 400 }
+        );
+      }
+      const details = sanitizeText(asPlainString(body.location.buildingDetails || ''), 120);
+      dbUser.defaultAddress = details
+        ? `${verifiedLoc.formattedAddress} — ${details}`
+        : verifiedLoc.formattedAddress;
+      dbUser.defaultLat = verifiedLoc.lat;
+      dbUser.defaultLng = verifiedLoc.lng;
+      dbUser.defaultAddressVerified = true;
     }
 
     // السماح بحذف الصورة الشخصية عند تمرير نص فارغ
