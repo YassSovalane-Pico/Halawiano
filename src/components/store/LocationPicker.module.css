@@ -1,0 +1,175 @@
+.pickerRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.controlsRow {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.searchSpinner {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 12px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid rgba(174, 147, 87, 0.25);
+  border-top-color: var(--color-gold-light);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 600;
+  border-radius: 10px;
+  border: 1px solid rgba(174, 147, 87, 0.45);
+  background: rgba(14, 15, 20, 0.98);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  max-height: 230px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 4px;
+}
+
+.suggestionItem {
+  text-align: start;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-body);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition),
+    border-color var(--transition);
+}
+
+.suggestionItem:hover {
+  background: rgba(174, 147, 87, 0.14);
+  border-color: rgba(174, 147, 87, 0.35);
+  color: var(--color-white);
+}
+
+.gpsBtn {
+  height: 44px;
+  padding-inline: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mapShell {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(174, 147, 87, 0.32);
+  background: #0b0c0e;
+}
+
+.mapCanvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.mapHintOverlay {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-start: 10px;
+  z-index: 400;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(10, 11, 14, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.verifiedBox {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(121, 210, 166, 0.35);
+  background: rgba(46, 173, 109, 0.1);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-label);
+}
+
+.verifiedTag {
+  color: #79d2a6;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.unverifiedBox {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(174, 147, 87, 0.45);
+  background: rgba(174, 147, 87, 0.06);
+  font-size: 13px;
+  color: var(--color-gold-light);
+}
+
+.geoError {
+  font-size: 12px;
+  color: var(--color-danger);
+}
+
+.mapCanvas :global(.leaflet-container) {
+  background: #0b0c0e;
+  font-family: inherit;
+}
+
+.mapCanvas :global(.leaflet-control-attribution) {
+  background: rgba(10, 11, 14, 0.72) !important;
+  color: #777a88 !important;
+  font-size: 10px !important;
+}
+
+.mapCanvas :global(.leaflet-control-attribution a) {
+  color: #ae9357 !important;
+}
+
+.mapCanvas :global(.leaflet-bar a) {
+  background-color: #14161c !important;
+  color: #e2e3e9 !important;
+  border-color: #2e3038 !important;
+}
+
+.mapCanvas :global(.leaflet-bar a:hover) {
+  background-color: #1f222b !important;
+  color: #fff0cc !important;
+}
