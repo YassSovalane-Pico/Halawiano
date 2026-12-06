@@ -4,7 +4,7 @@ const cspHeader = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org",
+  "img-src 'self' data: blob: https://res.cloudinary.com",
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",

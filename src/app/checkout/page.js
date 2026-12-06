@@ -100,8 +100,8 @@ export default function CheckoutPage() {
     if (!location?.locationToken || !location?.formattedAddress) {
       setError(
         lang === 'en'
-          ? 'Please pick a verified delivery location from the search bar, map pin, or GPS.'
-          : 'يرجى تحديد موقع التوصيل الفعلي عبر البحث أو الخريطة أو زر GPS قبل تأكيد الطلب.'
+          ? 'Please type your street or district and pick one of the suggested addresses.'
+          : 'يرجى كتابة المنطقة أو الشارع واختيار عنوان من قائمة الأماكن المتاحة.'
       );
       return;
     }
