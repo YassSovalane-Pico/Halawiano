@@ -76,6 +76,10 @@ html {
   color-scheme: dark;
 }
 
+html[lang='en'] {
+  --font-serif-display: var(--font-bodoni), var(--font-amiri), 'Bodoni Moda', Georgia, serif;
+}
+
 body {
   font-family: var(--font-sans-ui);
   background-color: var(--color-canvas);

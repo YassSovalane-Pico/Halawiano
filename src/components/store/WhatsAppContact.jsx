@@ -1,15 +1,18 @@
 'use client';
 
 import { useCart } from './CartContext';
+import { useLanguage } from '@/components/common/LanguageContext';
 import { WhatsAppIcon } from '@/components/common/Icons';
 import { buildWhatsAppUrl } from '@/lib/offers';
 
 export default function WhatsAppContact({
   variant = 'button',
   className = '',
-  label = 'تواصل معنا عبر واتساب',
+  label,
 }) {
   const { settings } = useCart();
+  const { t } = useLanguage();
+  const resolvedLabel = label || t.footer.whatsapp;
   const href =
     settings?.whatsappUrl ||
     buildWhatsAppUrl(settings?.whatsappPhone || '');
@@ -26,7 +29,7 @@ export default function WhatsAppContact({
         style={{ color: '#25d366', fontWeight: 500 }}
       >
         <WhatsAppIcon size={17} />
-        <span>{label}</span>
+        <span>{resolvedLabel}</span>
       </a>
     );
   }
@@ -54,7 +57,7 @@ export default function WhatsAppContact({
       >
         <WhatsAppIcon size={15} />
       </span>
-      <span>{label}</span>
+      <span>{resolvedLabel}</span>
     </a>
   );
 }

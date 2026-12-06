@@ -1,6 +1,7 @@
 import { Amiri, Bodoni_Moda, Cairo, Inter } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/components/common/AuthContext';
+import { LanguageProvider } from '@/components/common/LanguageContext';
 import { CartProvider } from '@/components/store/CartContext';
 import SiteShell from '@/components/common/SiteShell';
 
@@ -45,14 +46,17 @@ export default function RootLayout({ children }) {
     <html
       lang="ar"
       dir="rtl"
+      suppressHydrationWarning
       className={`${amiri.variable} ${bodoni.variable} ${inter.variable} ${cairo.variable}`}
     >
       <body>
-        <AuthProvider>
-          <CartProvider>
-            <SiteShell>{children}</SiteShell>
-          </CartProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <CartProvider>
+              <SiteShell>{children}</SiteShell>
+            </CartProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

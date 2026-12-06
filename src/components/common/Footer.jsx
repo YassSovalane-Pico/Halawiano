@@ -1,8 +1,13 @@
+'use client';
+
 import Logo from './Logo';
+import { useLanguage } from './LanguageContext';
 import WhatsAppContact from '../store/WhatsAppContact';
 import styles from './Footer.module.css';
 
 export default function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className={`${styles.footer} no-print`}>
       <div className={`container ${styles.inner}`}>
@@ -12,14 +17,14 @@ export default function Footer() {
             •
           </span>
           <span className={styles.copy}>
-            © {new Date().getFullYear()} دار حلويانو — جميع الحقوق محفوظة
+            © {new Date().getFullYear()} {t.footer.copyright}
           </span>
         </div>
 
         <WhatsAppContact
           variant="pill"
           className={styles.whatsappFooterBtn}
-          label="تواصل معنا عبر واتساب"
+          label={t.footer.whatsapp}
         />
       </div>
     </footer>
