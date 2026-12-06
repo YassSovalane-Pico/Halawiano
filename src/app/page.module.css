@@ -393,7 +393,7 @@
   display: flex;
   gap: 24px;
   width: max-content;
-  animation: offersMarquee 26s linear infinite;
+  animation: offersMarquee 34s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -415,6 +415,9 @@
   position: relative;
   z-index: 1;
   direction: rtl;
+  text-align: right;
+  font: inherit;
+  color: inherit;
   width: 396px;
   min-height: 404px;
   padding: 0;

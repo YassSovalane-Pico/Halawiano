@@ -80,75 +80,168 @@ export function calculateOrderBenefits({ items = [], settings = DEFAULT_STORE_SE
 }
 
 /**
- * بناء قائمة العروض الستة المعروضة في الشريط المتحرك بالصفحة الرئيسية
+ * مطابقة أصناف الباقة الترويجية بالمنتجات الحقيقية المتاحة في المتجر
  */
-export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS) {
-  const cfg = { ...DEFAULT_STORE_SETTINGS, ...(settings || {}) };
-  return [
-    {
-      id: 'tier-1',
-      badge: 'عرض الباقات',
-      highlight: `${cfg.tier1DiscountPct}%`,
-      title: `باقة التذوق (${cfg.tier1MinQty} قطع فأكثر)`,
-      description: `خصم تلقائي ${cfg.tier1DiscountPct}% يُطبق مباشرة في سلة المشتريات عند طلب ${cfg.tier1MinQty} قطع أو أكثر.`,
-      image: '/images/products/strawberry-cake.jpg',
-    },
-    {
-      id: 'gift-1',
-      badge: 'هدية الدار',
-      highlight: 'هدية',
-      title: `قطعة مجانية عند ${cfg.giftMinQty} قطع`,
-      description: `احصل على ${cfg.giftLabel} تلقائياً مع طلبك بمجرد وصول السلة إلى ${cfg.giftMinQty} قطع.`,
-      image: '/images/products/double-chip-cookies.jpg',
-    },
-    {
-      id: 'tier-2',
-      badge: 'باقة الضيافة',
-      highlight: `${cfg.tier2DiscountPct}%`,
-      title: `خصم الضيافة (${cfg.tier2MinQty} قطع فأكثر)`,
-      description: `وفّر ${cfg.tier2DiscountPct}% من إجمالي الفاتورة تلقائياً لتجمعات العائلة والزيارات الراقية.`,
-      image: '/images/products/chocolate-ganache-cake.jpg',
-    },
-    {
-      id: 'tier-3',
-      badge: 'باقة المناسبات',
-      highlight: `${cfg.tier3DiscountPct}%`,
-      title: `العرض الأكبر (${cfg.tier3MinQty} قطع فأكثر)`,
-      description: `أعلى خصم تلقائي ${cfg.tier3DiscountPct}% بالإضافة إلى هدية الدار المجانية في طلب واحد.`,
-      image: '/images/products/glazed-donuts-box.jpg',
-    },
-    {
-      id: 'wrap-1',
-      badge: 'تقديم فاخر',
-      highlight: 'مجاني',
-      title: `تغليف هدايا فاخر فوق ${cfg.giftWrapMinAmount} ج.م`,
-      description: `ترتيب وتغليف خاص للحلويات يحفظ شكلها وجودتها عند وصول الطلب إلى ${cfg.giftWrapMinAmount} ج.م.`,
-      image: '/images/products/blueberry-cheesecake.jpg',
-    },
-    {
-      id: 'cakes-duo',
-      badge: 'مختارات الدار',
-      highlight: 'مزدوج',
-      title: 'اجمع بين التورت والشرقي بخصم واحد',
-      description: 'اختر أي أصناف مختلفة من القائمة وتُحسب جميعها معاً للوصول إلى شريحة الخصم والهدية.',
-      image: '/images/products/mango-kunafa.jpg',
-    },
-  ];
+function resolveBundleItems(keywords = [], products = [], targetQty = 3) {
+  const available = Array.isArray(products)
+    ? products.filter((p) => p && p.isAvailable !== false)
+    : [];
+
+  if (available.length === 0) return [];
+
+  const chosen = [];
+  const usedIds = new Set();
+
+  for (const kw of keywords) {
+    const found = available.find(
+      (p) => !usedIds.has(String(p._id)) && String(p.name || '').includes(kw)
+    );
+    if (found) {
+      usedIds.add(String(found._id));
+      chosen.push({ product: found, quantity: 1 });
+    }
+  }
+
+  for (const item of available) {
+    if (chosen.length >= targetQty) break;
+    if (!usedIds.has(String(item._id))) {
+      usedIds.add(String(item._id));
+      chosen.push({ product: item, quantity: 1 });
+    }
+  }
+
+  return chosen;
 }
 
 /**
- * تحويل رقم الهاتف إلى رابط واتساب دولي صالح
+ * بناء قائمة العروض الموسّعة المعروضة في الشريط المتحرك بالصفحة الرئيسية
+ * مع ربط كل عرض بمكوناته الفعلية وحساب التوفير المباشر
  */
-export function buildWhatsAppUrl(rawPhone = '', text = 'مرحباً دار حلويانو، أود الاستفسار عن الطلبات والعروض.') {
-  const digits = String(rawPhone || '').replace(/[^\d]/g, '');
-  if (!digits) return '';
+export function buildPromotionalOffers(settings = DEFAULT_STORE_SETTINGS, products = []) {
+  const cfg = { ...DEFAULT_STORE_SETTINGS, ...(settings || {}) };
 
-  let intl = digits;
-  if (digits.startsWith('01') && digits.length === 11) {
-    intl = `20${digits.slice(1)}`;
-  } else if (digits.startsWith('00')) {
-    intl = digits.slice(2);
-  }
+  const rawOffers = [
+    {
+      id: 'night-bundle',
+      badge: 'باقة السهرة',
+      highlight: `${cfg.tier1DiscountPct}%`,
+      title: 'باقة السهرة الملكية (3 أصناف)',
+      description: `تورتة شوكولاتة جاناش + بوكس دوناتس مشكل + كوكيز دبل تشيب بخصم تلقائي ${cfg.tier1DiscountPct}%.`,
+      image: '/images/products/chocolate-ganache-cake.jpg',
+      categoryHref: '/menu?category=cakes',
+      keywords: ['تورتة شوكولاتة جاناش', 'بوكس دوناتس مشكل', 'كوكيز شوكولاتة دبل تشيب'],
+      targetQty: Math.max(3, Number(cfg.tier1MinQty) || 3),
+    },
+    {
+      id: 'oriental-feast',
+      badge: 'ضيافة شرقية',
+      highlight: 'هدية',
+      title: 'وليمة الشرق الفاخرة (4 أصناف + هدية)',
+      description: `كنافة بالمانجو + بقلاوة بالفستق + كنافة نابلسية + بسبوسة بالبندق مع خصم و${cfg.giftLabel}.`,
+      image: '/images/products/pistachio-baklava.jpg',
+      categoryHref: '/menu?category=oriental',
+      keywords: ['كنافة بالمانجو', 'بقلاوة بالفستق', 'كنافة نابلسية', 'بسبوسة بالبندق'],
+      targetQty: Math.max(4, Number(cfg.giftMinQty) || 4),
+    },
+    {
+      id: 'choco-lovers',
+      badge: 'عشاق الشوكولاتة',
+      highlight: `${cfg.tier1DiscountPct}%`,
+      title: 'بوكس الكاكاو والجاناش',
+      description: `براونيز دارك تشوكليت + دوناتس محشية نوتيلا + سان سيباستيان بالجاناش + كوكيز دبل تشيب.`,
+      image: '/images/products/hazelnut-brownies.jpg',
+      categoryHref: '/menu?category=cookies',
+      keywords: ['براونيز', 'نوتيلا', 'سان سيباستيان', 'كوكيز شوكولاتة دبل تشيب'],
+      targetQty: 4,
+    },
+    {
+      id: 'pistachio-gold',
+      badge: 'نخبة الفستق',
+      highlight: 'فاخر',
+      title: 'توليفة الفستق الحلبي الذهبية',
+      description: `تورتة فستق وكراميل + تشيز كيك فستق + دوناتس فستق + بقلاوة بالفستق الحلبي بتغليف هدايا مجاني.`,
+      image: '/images/products/pistachio-caramel-cake.jpg',
+      categoryHref: '/menu?category=cakes',
+      keywords: ['تورتة فستق', 'تشيز كيك فستق', 'دوناتس فستق', 'بقلاوة بالفستق'],
+      targetQty: 4,
+    },
+    {
+      id: 'coffee-cheesecake',
+      badge: 'مزاج القهوة',
+      highlight: `${cfg.tier1DiscountPct}%`,
+      title: 'مختارات القهوة والتشيز كيك',
+      description: `تيراميسو إيطالي + تشيز كيك توت أزرق + كوكيز لوتس محشي كراميل جاهزة للطلب الفوري.`,
+      image: '/images/products/tiramisu-cake.jpg',
+      categoryHref: '/menu?category=cheesecake',
+      keywords: ['تيراميسو', 'تشيز كيك توت أزرق', 'كوكيز لوتس'],
+      targetQty: 3,
+    },
+    {
+      id: 'donuts-party',
+      badge: 'عرض الدوناتس',
+      highlight: `${cfg.tier2DiscountPct}%`,
+      title: 'تشكيلة الدوناتس المتنوعة',
+      description: `اجمع نكهات الدوناتس (كراميل مملح، نوتيلا، فستق، قرفة، ومشكل) ووفّر ${cfg.tier2DiscountPct}% فوراً.`,
+      image: '/images/products/salted-caramel-donuts.jpg',
+      categoryHref: '/menu?category=donuts',
+      keywords: ['بوكس دوناتس مشكل', 'كراميل مملح', 'دوناتس محشية نوتيلا', 'دوناتس فستق', 'قرفة'],
+      targetQty: Math.max(5, Number(cfg.tier2MinQty) || 5),
+    },
+    {
+      id: 'celebration-max',
+      badge: 'باقة المناسبات',
+      highlight: `${cfg.tier3DiscountPct}%`,
+      title: `العرض الكبير (${cfg.tier3MinQty} أصناف بأقصى خصم)`,
+      description: `توليفة حفلات شاملة تمنحك خصم ${cfg.tier3DiscountPct}% + هدية مجانية + تغليف فاخر تلقائياً.`,
+      image: '/images/products/red-velvet-cake.jpg',
+      categoryHref: '/menu',
+      keywords: [
+        'تورتة فراولة',
+        'تورتة ريد فيلفيت',
+        'بوكس دوناتس مشكل',
+        'تشيز كيك لوتس',
+        'بقلاوة بالفستق',
+        'بوكس ميني كوكيز',
+        'طاجن أم علي',
+      ],
+      targetQty: Math.max(7, Number(cfg.tier3MinQty) || 7),
+    },
+    {
+      id: 'lotus-caramel-duo',
+      badge: 'مذاق الكراميل',
+      highlight: 'هدية',
+      title: 'باقة اللوتس والكراميل الذهبية',
+      description: `تشيز كيك لوتس + كوكيز لوتس محشي + دوناتس كراميل مملح + تشيز كيك مانجو مع هدية الدار.`,
+      image: '/images/products/lotus-cheesecake.jpg',
+      categoryHref: '/menu?category=cheesecake',
+      keywords: ['تشيز كيك لوتس', 'كوكيز لوتس', 'كراميل مملح', 'تشيز كيك مانجو'],
+      targetQty: 4,
+    },
+    {
+      id: 'tasting-starter',
+      badge: 'باقة التذوق',
+      highlight: `${cfg.tier1DiscountPct}%`,
+      title: `باقة التذوق السريعة (${cfg.tier1MinQty} قطع)`,
+      description: `بداية سريعة تجمع تشيز كيك توت أزرق + طاجن أم علي + كوكيز ريد فيلفيت بخصم ${cfg.tier1DiscountPct}%.`,
+      image: '/images/products/blueberry-cheesecake.jpg',
+      categoryHref: '/menu',
+      keywords: ['تشيز كيك توت أزرق', 'أم علي', 'كوكيز ريد فيلفيت'],
+      targetQty: Math.max(3, Number(cfg.tier1MinQty) || 3),
+    },
+  ];
 
-  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
+  return rawOffers.map((offer) => {
+    const resolvedItems = resolveBundleItems(offer.keywords, products, offer.targetQty);
+    const flatItems = resolvedItems.map(({ product, quantity }) => ({
+      price: product.price,
+      quantity,
+    }));
+    const benefits = calculateOrderBenefits({ items: flatItems, settings: cfg });
+
+    return {
+      ...offer,
+      resolvedItems,
+      benefits,
+    };
+  });
 }

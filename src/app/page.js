@@ -49,9 +49,9 @@ export default async function HomePage() {
               </div>
             </GsapReveal>
 
-            {/* المساحة اليسرى: مجسم تورتة الشوكولاتة ثلاثية الأبعاد على ستاند فاخر */}
+            {/* المساحة اليسرى: مسرح الحلويات التفاعلي ثلاثي الأبعاد */}
             <div className={styles.opening3DColumn}>
-              <CakeStage3D />
+              <CakeStage3D products={products} />
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export default async function HomePage() {
               </div>
             </GsapReveal>
           </div>
-          <OffersMarquee settings={settings} />
+          <OffersMarquee settings={settings} products={products} />
         </section>
       )}
 
