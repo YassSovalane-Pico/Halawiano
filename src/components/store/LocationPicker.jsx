@@ -6,7 +6,6 @@ import styles from './LocationPicker.module.css';
 
 /**
  * حقل إدخال العنوان مع الإكمال التلقائي للأماكن المتاحة (Nominatim / Photon)
- * يُظهر اقتراحات حقيقية أثناء الكتابة ويلزم باختيار أحد الأماكن المقترحة
  */
 export default function LocationPicker({ value, onChange }) {
   const { lang } = useLanguage();
@@ -80,7 +79,6 @@ export default function LocationPicker({ value, onChange }) {
     setInputText(nextText);
     setDropdownOpen(true);
 
-    // عند تعديل النص يدوياً، يُمسح التوثيق حتى يختار العميل مكاناً من القائمة
     if (value?.locationToken) {
       onChange?.({
         formattedAddress: '',
@@ -112,17 +110,12 @@ export default function LocationPicker({ value, onChange }) {
           type="text"
           autoComplete="off"
           className="field-input"
-          placeholder={
-            isEn
-              ? 'Type your area or street to choose from suggestions...'
-              : 'اكتب اسم المنطقة أو الشارع واختر من الأماكن المتاحة...'
-          }
           value={inputText}
           onFocus={() => {
             if (results.length > 0) setDropdownOpen(true);
           }}
           onChange={handleInputChange}
-          aria-label={isEn ? 'Street and area autocomplete' : 'البحث واختيار العنوان'}
+          aria-label={isEn ? 'Delivery address' : 'عنوان التوصيل'}
         />
         {searching && <span className={styles.searchSpinner} aria-hidden="true" />}
 
@@ -142,44 +135,29 @@ export default function LocationPicker({ value, onChange }) {
               ))
             ) : !searching ? (
               <div className={styles.emptyHint}>
-                {isEn
-                  ? 'No matching places found — try typing the district or main street name.'
-                  : 'لم يتم العثور على أماكن مطابقة — جرّب كتابة اسم الحي أو الشارع الرئيسي.'}
+                {isEn ? 'No matching places found' : 'لا توجد أماكن مطابقة'}
               </div>
             ) : null}
           </div>
         )}
       </div>
 
-      {isSelectedExact ? (
+      {isSelectedExact && (
         <div className={styles.verifiedBox}>
-          <span className={styles.verifiedTag}>
-            {isEn ? '✓ Selected Address:' : '✓ تم اختيار العنوان:'}
-          </span>
+          <span className={styles.verifiedTag}>✓</span>
           <span style={{ flex: 1 }}>{value.formattedAddress}</span>
         </div>
-      ) : (
-        <p className={styles.hintText}>
-          {isEn
-            ? 'Start typing your district or street, then click a suggested location from the list.'
-            : 'ابدأ بكتابة اسم الحي أو الشارع ثم اضغط لاختيار أحد العناوين المقترحة من القائمة.'}
-        </p>
       )}
 
       <div className="field-group">
         <label htmlFor="loc-building-details" className="field-label">
-          {isEn
-            ? 'Building / Floor / Apartment (optional)'
-            : 'تفاصيل إضافية: رقم العمارة / الدور / الشقة (اختياري)'}
+          {isEn ? 'Building / Floor / Apartment' : 'رقم العمارة / الدور / الشقة'}
         </label>
         <input
           id="loc-building-details"
           type="text"
           className="field-input"
           maxLength={120}
-          placeholder={
-            isEn ? 'e.g. Bldg 14, 3rd floor, Apt 6' : 'مثال: عمارة 14، الدور الثالث، شقة 6'
-          }
           value={value?.buildingDetails || ''}
           onChange={(e) =>
             onChange?.({
