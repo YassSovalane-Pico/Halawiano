@@ -194,6 +194,7 @@ export default function MenuClient({
             </button>
           ))}
         </div>
+        </div>
       </div>
 
       {effectiveSettings.offersEnabled !== false && (
